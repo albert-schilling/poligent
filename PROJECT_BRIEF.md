@@ -35,11 +35,13 @@ The DIP API is at `https://search.dip.bundestag.de/api/v1`, with its spec at `/o
 
 ## Architecture
 
-1. **Ingestion**: a scheduled job inside the backend.
+The backend is a modular monolith with three Spring Modulith modules: `ingestion`, `legislation` and `assessment` ([ADR 0005](docs/adr/0005-modular-monolith-with-spring-modulith.md)).
+
+1. **Ingestion** (`ingestion` hands data to `legislation`): a scheduled job.
    - First it backfills the whole Electoral term, then it runs a daily incremental sync.
    - It selects labor-law Procedures by the union of single-value Sachgebiet and deskriptor queries.
    - A new Procedure step is recorded as a Status change.
-   - It fetches the full text of Key documents, chunks it and embeds the chunks.
+   - It fetches the full text of Key documents. `legislation` chunks the text and embeds the chunks.
 2. **State mapping**: the DIP status is mapped to a Legislative state through a versioned, tested config.
    - Unmapped values become `UNKNOWN`.
    - A filled `verkuendung` always means `ENACTED`, and Entry into force dates are always shown.
@@ -54,36 +56,40 @@ The DIP API is at `https://search.dip.bundestag.de/api/v1`, with its spec at `/o
    - The chat cites Procedures, and a Procedure's detail view can open the chat about it.
    - The Profile is stored in the browser.
 
-**Data model (draft)**:
-- `procedures`, `procedure_steps` and `printed_papers` hold the structured DIP data.
-- `chunks` holds the text plus its pgvector embedding and references the Procedure and Printed paper it came from.
-- `sync_state` holds the incremental-sync high-water mark.
+**Data model (draft)**: each module owns its tables, and no module joins another module's tables.
+
+- `legislation`: `procedures`, `procedure_steps` and `printed_papers` hold the structured DIP data.
+- `legislation`: `chunks` is our own table, not Spring AI's `PgVectorStore`. It holds the text plus its pgvector embedding and references the Procedure and Printed paper it came from, so one SQL query can combine structured and semantic search.
+- `ingestion`: `sync_state` holds the incremental-sync high-water mark.
 
 ## Stack
 
 | Layer | Choice |
-|---|---|
+| --- | --- |
 | Monorepo | Nx (pnpm, Gradle via `@nx/gradle`), see [ADR 0002](docs/adr/0002-nx-with-gradle.md) |
-| Frontend | Vue, Vuetify, Vite, vue-i18n (German and English); typed client generated from OpenAPI |
-| Backend | Java with Quarkus: REST with OpenAPI, SSE, Scheduler, Hibernate Panache, Flyway; see [ADR 0001](docs/adr/0001-quarkus-langchain4j-and-vue.md) |
-| AI | Quarkus LangChain4j with OpenAI for chat and embeddings; Azure OpenAI is the documented switch |
+| Frontend | React, TanStack Router, TanStack Query, Vite, react-i18next (German and English); typed client generated from OpenAPI; component library still open |
+| Backend | Kotlin with Spring Boot and Spring Modulith: REST with springdoc-openapi, SSE, `@Scheduled`, Flyway; see [ADR 0001](docs/adr/0001-kotlin-spring-ai-and-react.md) |
+| AI | Spring AI with OpenAI for chat and embeddings; Azure OpenAI is the documented switch |
 | Database | PostgreSQL with pgvector, see [ADR 0003](docs/adr/0003-postgres-pgvector-single-store.md) |
-| Observability | OpenTelemetry sent to a self-hosted Langfuse |
+| Observability | Backend and frontend send metrics, traces and logs over OTLP to an OpenTelemetry Collector, which feeds Prometheus, Tempo and Loki, viewed in Grafana; see [ADR 0006](docs/adr/0006-grafana-observability-stack.md) |
 | Runtime | Docker Compose, everything local except LLM calls; see [ADR 0004](docs/adr/0004-local-first-except-llm.md) |
-| CI | GitHub Actions: `nx affected` lint, test and build against recorded DIP responses; eval runs on manual trigger or PR label |
+| CI | GitHub Actions: `nx affected` lint, test and build; tests use Testcontainers and recorded DIP responses (WireMock); eval runs on manual trigger or PR label |
 
 ## Evaluation (`eval/`)
 
 Built before the retrieval code and run with `nx eval`.
+
 - **Retrieval**: 15–20 questions, each with the Procedures it should find, scored as Recall@k.
 - **Relevance assessment**: about 10 labelled (Profile, Procedure) → Verdict cases, scored as exact agreement.
-- Scores are recorded in Langfuse.
+- Each run writes a report file and sends its scores as metrics, shown on a Grafana dashboard.
 
 ## Next steps
 
 - [ ] Extend `explore_dip_states.py` to also count `sachgebiet` and `deskriptor` values, then run it against Electoral term 21.
 - [ ] Use those results to write the labor-law filter values and the DIP status → Legislative state mapping.
-- [ ] Set up the Nx monorepo, the Compose stack (Postgres with pgvector, Langfuse) and the Quarkus and Vue skeletons.
+- [ ] Set up the Nx monorepo, the Compose stack (Postgres with pgvector, OpenTelemetry Collector, Prometheus, Tempo, Loki, Grafana) and the Spring Boot and React skeletons. Check the current Spring AI and Spring Boot versions first.
+- [ ] Research modern headless React component libraries that work well with AI coding agents, then pick one.
+- [ ] Research whether an MCP server makes sense for Poligent. A first evaluation is in [docs/research/mcp.md](docs/research/mcp.md).
 - [ ] Build the eval set.
 - [ ] Build the DIP client, with recorded fixtures for tests.
-- [ ] Spike: check whether Langfuse displays LangChain4j's `gen_ai.*` spans as LLM calls.
+- [ ] Spike: in Grafana, check that a metric links to its trace (exemplars), a trace links to its logs, Spring AI spans show prompt and completion text, and one trace runs from the browser to the LLM call.

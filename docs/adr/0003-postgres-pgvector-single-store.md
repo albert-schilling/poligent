@@ -5,3 +5,4 @@ Legislative data has structured relationships (a Procedure, its Procedure steps 
 ## Considered Options
 
 - **A dedicated vector database (Qdrant, Weaviate and similar).** Rejected because, at this corpus size, the second system to operate and keep in sync outweighs its query performance.
+- **Spring AI's `PgVectorStore`.** Rejected. It keeps vectors in its own table and filters only on JSON metadata, so it cannot join chunks to Procedures. We use our own `chunks` table, query it with SQL, and use Spring AI only for the embedding model.

@@ -1,8 +1,8 @@
-# Nx monorepo, with Gradle instead of Maven for the backend
+# Nx monorepo with Gradle for the backend
 
-The repo is an Nx monorepo that holds the backend, the frontend and the eval suite, so one task graph covers build, test and eval, and CI can use `nx affected` and caching. Nx only understands Java builds natively through the official `@nx/gradle` plugin. For that reason the Quarkus backend uses Gradle (Kotlin DSL), even though Maven is the Quarkus default and what most of its docs show.
+The repo is an Nx monorepo that holds the Kotlin backend, the TypeScript frontend and the eval suite. One task graph covers build, test and eval, and CI can use `nx affected` and caching. The backend builds with Gradle (Kotlin DSL), and Nx reads its tasks through the official `@nx/gradle` plugin.
 
 ## Considered Options
 
-- **Maven with Nx `run-commands` wrappers or a community plugin.** Rejected because task inputs and caching would need to be configured by hand and would be brittle.
+- **Gradle alone.** It is the standard for Kotlin and would be enough for the backend, but it doesn't cover the TypeScript frontend. Nx is worth its cost here because both languages share one repo.
 - **No Nx (pnpm workspaces plus a Makefile).** Simpler at 2–3 projects, but gives up the task graph and the CI story.

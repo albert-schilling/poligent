@@ -15,11 +15,11 @@ You describe your situation once, for example as an employee working shifts or a
 ## Stack
 
 | Layer | Technology |
-|---|---|
-| Frontend | Vue, Vuetify |
-| Backend | Java, Quarkus, LangChain4j |
+| --- | --- |
+| Frontend | React, TanStack Router |
+| Backend | Kotlin, Spring Boot, Spring Modulith, Spring AI |
 | Database | PostgreSQL with pgvector |
-| Tracing | Langfuse |
+| Observability | Grafana, Prometheus, Tempo, Loki, OpenTelemetry |
 | Tooling | Nx, Docker Compose |
 
 Everything runs locally in Docker. The only external calls go to the DIP API and to the LLM and embedding provider.
@@ -29,10 +29,11 @@ Everything runs locally in Docker. The only external calls go to the DIP API and
 - [PROJECT_BRIEF.md](PROJECT_BRIEF.md) covers scope, architecture and next steps.
 - [GLOSSARY.md](GLOSSARY.md) defines the domain terms.
 - [docs/adr/](docs/adr/) records the architecture decisions.
+- [docs/research/](docs/research/) holds research notes.
 
 ## Limitations
 
 - **Not legal advice.** Poligent is an informational aid only.
 - **Coverage:** federal law only. It does not cover state or EU law, or ministry drafts that have not yet reached parliament.
 - **Completeness:** relevance is a best-effort LLM assessment. Poligent cannot promise that you will never miss a change that affects you.
-- **Data:** traces of the questions and profiles you enter are stored locally, in Langfuse.
+- **Data:** traces and logs of the questions and profiles you enter are stored locally, in Tempo and Loki.
