@@ -1,3 +1,22 @@
+# AGENTS
+
+## Responses
+
+Keep responses short: the answer, the key facts and what you need from the user.
+
+## Implementing
+
+- Before implementing, search the web for the current versions and docs of the libraries involved.
+- Keep the suggested commit message up to date in `commit.md` at the repo root (git-excluded, no Co-Authored-By line). The user reviews and commits.
+
+## Conventions
+
+Before creating files, naming things, adding projects or changing API types, read `docs/conventions.md`.
+
+## Pull requests
+
+Every visible change gets before and after screenshots in its PR. Take them with Playwright.
+
 ## Agent skills
 
 ### Issue tracker
