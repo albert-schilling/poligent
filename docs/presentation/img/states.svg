@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 250" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="certainty" gradientUnits="userSpaceOnUse" x1="20" x2="1120" y1="0" y2="0">
+      <stop offset="0" stop-color="#d97706"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <g font-size="22" font-weight="700" text-anchor="middle">
+    <rect x="10" y="30" width="210" height="60" rx="30" fill="#fef3c7"/>
+    <text x="115" y="67" fill="#92400e">Introduced</text>
+    <rect x="240" y="30" width="210" height="60" rx="30" fill="#fef3c7"/>
+    <text x="345" y="67" fill="#92400e">In committee</text>
+    <rect x="470" y="30" width="210" height="60" rx="30" fill="#fef9c3"/>
+    <text x="575" y="67" fill="#854d0e">Vote pending</text>
+    <rect x="700" y="30" width="210" height="60" rx="30" fill="#ccfbf1"/>
+    <text x="805" y="67" fill="#115e59">Passed</text>
+    <rect x="930" y="30" width="210" height="60" rx="30" fill="#0f766e"/>
+    <text x="1035" y="67" fill="#ffffff">Law</text>
+  </g>
+
+  <line x1="20" y1="140" x2="1120" y2="140" stroke="url(#certainty)" stroke-width="8" stroke-linecap="round" marker-end="url(#arrow)"/>
+  <g font-size="22">
+    <text x="10" y="190" fill="#b45309" font-weight="700">Outcome open</text>
+    <text x="10" y="220" fill="#64748b">strong warning</text>
+    <text x="1140" y="190" fill="#0f766e" font-weight="700" text-anchor="end">Decided</text>
+    <text x="1140" y="220" fill="#64748b" text-anchor="end">with entry-into-force dates</text>
+  </g>
+</svg>

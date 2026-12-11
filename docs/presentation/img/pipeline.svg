@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 260" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <g font-size="20" fill="#64748b" text-anchor="middle">
+    <!-- 1 Ingest -->
+    <rect x="20" y="30" width="230" height="200" rx="20" fill="#f1f5f9"/>
+    <circle cx="135" cy="85" r="30" fill="#1e3a5f"/>
+    <text x="135" y="94" font-size="26" font-weight="700" fill="#ffffff">1</text>
+    <text x="135" y="152" font-size="28" font-weight="700" fill="#1e293b">Ingest</text>
+    <text x="135" y="185">daily from the</text>
+    <text x="135" y="210">Bundestag API</text>
+
+    <!-- 2 Map -->
+    <rect x="310" y="30" width="230" height="200" rx="20" fill="#f1f5f9"/>
+    <circle cx="425" cy="85" r="30" fill="#1e3a5f"/>
+    <text x="425" y="94" font-size="26" font-weight="700" fill="#ffffff">2</text>
+    <text x="425" y="152" font-size="28" font-weight="700" fill="#1e293b">Map</text>
+    <text x="425" y="185">raw status to</text>
+    <text x="425" y="210">clear states</text>
+
+    <!-- 3 Embed -->
+    <rect x="600" y="30" width="230" height="200" rx="20" fill="#f1f5f9"/>
+    <circle cx="715" cy="85" r="30" fill="#1e3a5f"/>
+    <text x="715" y="94" font-size="26" font-weight="700" fill="#ffffff">3</text>
+    <text x="715" y="152" font-size="28" font-weight="700" fill="#1e293b">Embed</text>
+    <text x="715" y="185">bill texts into</text>
+    <text x="715" y="210">pgvector</text>
+
+    <!-- 4 Assess -->
+    <rect x="890" y="30" width="240" height="200" rx="20" fill="#0f766e"/>
+    <circle cx="1010" cy="85" r="30" fill="#ffffff"/>
+    <text x="1010" y="94" font-size="26" font-weight="700" fill="#0f766e">4</text>
+    <text x="1010" y="152" font-size="28" font-weight="700" fill="#ffffff">Assess</text>
+    <text x="1010" y="185" fill="#ccfbf1">LLM Verdict</text>
+    <text x="1010" y="210" fill="#ccfbf1">with citations</text>
+  </g>
+
+  <g stroke="#94a3b8" stroke-width="5" marker-end="url(#arrow)">
+    <line x1="258" y1="130" x2="300" y2="130"/>
+    <line x1="548" y1="130" x2="590" y2="130"/>
+    <line x1="838" y1="130" x2="880" y2="130"/>
+  </g>
+</svg>

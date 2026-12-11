@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 430" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- Local Docker boundary -->
+  <rect x="10" y="10" width="830" height="410" rx="24" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="10 8"/>
+  <text x="34" y="46" font-size="18" fill="#64748b">Docker Compose, runs locally</text>
+
+  <!-- Frontend -->
+  <rect x="40" y="80" width="190" height="180" rx="18" fill="#f1f5f9"/>
+  <text x="135" y="150" font-size="26" font-weight="700" fill="#1e293b" text-anchor="middle">Web app</text>
+  <text x="135" y="185" font-size="19" fill="#64748b" text-anchor="middle">React</text>
+  <text x="135" y="212" font-size="19" fill="#64748b" text-anchor="middle">TanStack</text>
+
+  <!-- Backend -->
+  <rect x="290" y="80" width="300" height="180" rx="18" fill="#1e3a5f"/>
+  <text x="440" y="122" font-size="26" font-weight="700" fill="#ffffff" text-anchor="middle">Backend</text>
+  <text x="440" y="150" font-size="18" fill="#cbd5e1" text-anchor="middle">Kotlin, Spring Boot, Spring AI</text>
+  <g font-size="17" fill="#ffffff" text-anchor="middle">
+    <rect x="308" y="172" width="84" height="64" rx="10" fill="#2d5282"/>
+    <text x="350" y="210">ingest</text>
+    <rect x="398" y="172" width="84" height="64" rx="10" fill="#2d5282"/>
+    <text x="440" y="210">laws</text>
+    <rect x="488" y="172" width="84" height="64" rx="10" fill="#2d5282"/>
+    <text x="530" y="210">assess</text>
+  </g>
+
+  <!-- Database -->
+  <ellipse cx="725" cy="100" rx="85" ry="22" fill="#cbd5e1"/>
+  <rect x="640" y="100" width="170" height="140" fill="#f1f5f9"/>
+  <ellipse cx="725" cy="240" rx="85" ry="22" fill="#f1f5f9"/>
+  <ellipse cx="725" cy="100" rx="85" ry="22" fill="#e2e8f0"/>
+  <text x="725" y="170" font-size="24" font-weight="700" fill="#1e293b" text-anchor="middle">Postgres</text>
+  <text x="725" y="200" font-size="19" fill="#64748b" text-anchor="middle">+ pgvector</text>
+
+  <!-- Observability -->
+  <rect x="40" y="310" width="770" height="80" rx="18" fill="#fef3c7"/>
+  <text x="425" y="348" font-size="22" font-weight="700" fill="#92400e" text-anchor="middle">Observability: OpenTelemetry → Grafana</text>
+  <text x="425" y="375" font-size="18" fill="#92400e" text-anchor="middle">metrics, traces, logs, LLM tokens and costs</text>
+
+  <!-- External -->
+  <rect x="890" y="80" width="240" height="80" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+  <text x="1010" y="128" font-size="22" font-weight="700" fill="#1e293b" text-anchor="middle">Bundestag DIP</text>
+  <rect x="890" y="190" width="240" height="80" rx="18" fill="#0f766e"/>
+  <text x="1010" y="238" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">LLM provider</text>
+
+  <!-- Arrows -->
+  <g stroke="#94a3b8" stroke-width="4" fill="none">
+    <line x1="236" y1="170" x2="282" y2="170" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <line x1="596" y1="170" x2="632" y2="170" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path d="M590,95 C700,30 820,40 882,110" marker-end="url(#arrow)"/>
+    <path d="M590,250 C700,300 820,300 882,240" marker-end="url(#arrow)"/>
+  </g>
+</svg>

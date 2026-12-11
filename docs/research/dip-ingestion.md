@@ -107,30 +107,46 @@ The rules apply in this order:
 | Abgelehnt | `FAILED` | 32 | |
 | Für erledigt erklärt | `FAILED` | 7 | |
 | Einbringung abgelehnt | `FAILED` | 1 | The Bundesrat decided not to introduce the bill. |
-| Bundesrat hat Zustimmung versagt | `FAILED` | 1 | Final unless the Bundestag or government calls the Vermittlungsausschuss, which then changes the DIP status. |
+| Bundesrat hat Zustimmung versagt | `FAILED` | 1 | Final unless the Bundestag or government calls the mediation committee ("Vermittlungsausschuss"), which then changes the DIP status. |
 | Erledigt durch Ablauf der Wahlperiode | `FAILED` | 0 | Seen in earlier terms. |
 | Zurückgezogen | `FAILED` | 0 | Seen in earlier terms. |
-| Zusammengeführt mit... (siehe Vorgangsablauf) | `MERGED` | 0 | 9 cases in terms 18 and 20, for example a coalition bill merged into the identical government bill, or competing cross-party bills on assisted suicide. The outcome is that of the target Procedure. The link to the target isn't in `vorgang_verlinkung`; how to find it in the steps is still to check. |
+| Zusammengeführt mit... (siehe Vorgangsablauf) | `MERGED` | 0 | 9 cases in terms 18 and 20, for example a coalition bill merged into the identical government bill, or competing cross-party bills on assisted suicide. The outcome is that of the target Procedure. See "Finding the merge target" below. |
 | Abgeschlossen | `FAILED` | 0 | 2 cases in term 20, both without `verkuendung`. An enacted one is caught by rule 1. |
 | Für mit dem Grundgesetz unvereinbar erklärt | `ENACTED` | 0 | 1 case in term 20: the second supplementary budget 2021, which the Constitutional Court struck down. It has `verkuendung`, so rule 1 makes it `ENACTED`, which is correct for the legislative process. Whether the law still applies depends on the ruling, so the Procedure gets a court-ruling flag and answers must say so. |
+
+### Finding the merge target
+
+The link isn't in `vorgang_verlinkung`. It is in the `abstract` of the merged Procedure's "2. Beratung" step, as the Printed paper number of the target's Bill:
+
+> Zusammengeführt mit dem Gesetzentwurf der Bundesregierung 18/8829
+
+To resolve it:
+
+1. Take the number after "Zusammengeführt mit" from the step abstract (pattern `\d+/\d+`).
+2. Look it up with `/drucksache?f.dokumentnummer=18/8829`. Its `vorgangsbezug` gives the target Procedure ID, here 74545, the enacted Integrationsgesetz.
+3. Store the target in `merged_into_id`. The UI shows the target's Legislative state as the outcome.
+
+Checked on 4 of the 9 cases. Two of them are a cycle: the competing assisted-suicide bills of term 20 (Printed papers 20/2293 and 20/2332) were merged into each other, and the vote is recorded under their joint Committee recommendation. If the target is itself `MERGED` back, or the number can't be resolved, we store no target and treat the outcome as unknown.
+
+The step's `mitberaten` field lists all Procedures deliberated together. It isn't enough on its own, because it often lists several.
 
 ## Labor-law filter
 
 ### Findings
 
-- Sachgebiet "Arbeit und Beschäftigung" alone finds 22 Procedures in term 21 and 51 in term 20. They are all labor law.
-- Matching labor-law deskriptor values in addition finds 57 in term 21 and 101 in term 20. Most of the extra hits are Artikelgesetze (laws that amend many laws at once) that only make small follow-up changes to a labor law, for example the Arbeitsgerichtsgesetz in court digitalization bills, or SGB III in many bills.
-- Each deskriptor has a `fundstelle` flag. With `fundstelle: true` only, the deskriptor values add just 3 Procedures in term 21 and 2 in term 20, for example the BEEG reform and the AGG amendment. Only one is borderline: an EU internal-market emergency law that touches Arbeitsschutz.
+- The Subject area ("Sachgebiet") "Arbeit und Beschäftigung" alone finds 22 Procedures in term 21 and 51 in term 20. They are all labor law.
+- Matching labor-law Descriptors ("Deskriptor") in addition finds 57 in term 21 and 101 in term 20. Most of the extra hits are Omnibus bills that only make small follow-up changes to a labor law, for example the Arbeitsgerichtsgesetz in court digitalization bills, or SGB III in many bills.
+- Each Descriptor has a `fundstelle` flag, which marks it as a Central descriptor. With Central descriptors only, they add just 3 Procedures in term 21 and 2 in term 20, for example the BEEG reform and the AGG amendment. Only one is borderline: an EU internal-market emergency law that touches occupational safety.
 - The API can't filter on `fundstelle`. But term 21 has only about 460 Gesetzgebung Procedures (5 pages), so fetching all of them and filtering locally is cheaper and simpler than one query per value.
 
 ### Proposed rule
 
 A Procedure is labor law if one of these is true:
 
-- its `sachgebiet` contains "Arbeit und Beschäftigung", or
-- it has a deskriptor with `fundstelle: true` whose name is in the list below.
+- its Subject areas (`sachgebiet`) contain "Arbeit und Beschäftigung", or
+- it has a Central descriptor (`fundstelle: true`) whose name is in the list below.
 
-Candidate deskriptor list:
+Candidate Descriptor list:
 
 - **Sachbegriffe**: Arbeitsrecht, Arbeitsschutz, Arbeitnehmer, Arbeitgeber, Arbeitsverhältnis, Arbeitsvertrag, Befristetes Arbeitsverhältnis, Arbeitsbedingungen, Arbeitszeit, Mindestlohn, Tarifvertrag, Tarifrecht, Tarifbindung, Leiharbeit, Teilzeitarbeit, Mitbestimmung, Betriebsrat, Arbeitnehmerschutz, Arbeitnehmervertretung, Telearbeit, Elternzeit, Mutterschutz, Urlaub, Betriebliche Altersversorgung, Schwarzarbeit, Illegale Beschäftigung, Kurzarbeitergeld, Geringfügige Beschäftigung, Arbeitsunfall
 - **Rechtsmaterialien**: Arbeitszeitgesetz, Mindestlohngesetz, Tarifvertragsgesetz, Kündigungsschutzgesetz, Teilzeit- und Befristungsgesetz, Arbeitnehmerüberlassungsgesetz, Betriebsverfassungsgesetz, Arbeitsschutzgesetz, Arbeitnehmer-Entsendegesetz, Nachweisgesetz, Bundesurlaubsgesetz, Mutterschutzgesetz, Bundeselterngeld- und Elternzeitgesetz, Entgeltfortzahlungsgesetz, Betriebsrentengesetz, Jugendarbeitsschutzgesetz, Allgemeines Gleichbehandlungsgesetz, Heimarbeitsgesetz, Altersteilzeitgesetz, Pflegezeitgesetz, Familienpflegezeitgesetz, Bundestariftreuegesetz, Wissenschaftszeitvertragsgesetz, Entgelttransparenzgesetz
@@ -141,6 +157,6 @@ Open questions:
 
 Decided:
 
-- **Artikelgesetze** with a real labor article but no labor `fundstelle` are missed by the rule. The Scope classifier handles the Procedures the rule rejects ([ADR 0007](../adr/0007-llm-scope-classifier-and-affected-groups.md)).
+- **Omnibus bills** with a real labor article but no labor `fundstelle` are missed by the rule. The Scope classifier handles the Procedures the rule rejects ([ADR 0007](../adr/0007-llm-scope-classifier-and-affected-groups.md)).
 
 - **"Soziale Sicherung"** (20 Procedures in term 21, pensions and benefits) is planned for v1.5, not v1.
