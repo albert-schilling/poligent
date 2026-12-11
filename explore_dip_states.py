@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Count distinct `beratungsstand` and `vorgangstyp` values in the DIP API.
+"""Count distinct `beratungsstand`, `vorgangstyp`, `sachgebiet` and `deskriptor` values in the DIP API.
 
-Purpose: derive the raw-status -> internal-state mapping from real data
-instead of assumptions (see "Legislative State Model" in PROJECT_BRIEF.md).
+Purpose: derive the DIP status -> Legislative state mapping and the labor-law
+filter values from real data instead of assumptions.
 
 Usage:
-    export DIP_API_KEY=...        # public key from https://dip.bundestag.de/über-dip/hilfe/api
+    export DIP_API_KEY=...        # public key, see the ApiKeyHeader example in openapi.yaml
     python explore_dip_states.py --wahlperiode 21 --out dip_states.json
     python explore_dip_states.py --wahlperiode 21 --vorgangstyp Gesetzgebung
 
 Notes:
 - Standard library only, no dependencies.
-- Parameter names (f.wahlperiode, f.vorgangstyp, cursor) and the auth header
-  follow the DIP API documentation as I know it. Confirm them against
-  https://search.dip.bundestag.de/api/v1/openapi.yaml before relying on results.
+- Parameter names and the auth header were checked against openapi.yaml v1.5.
+- If you get CERTIFICATE_VERIFY_FAILED, your Python's CA store lacks the
+  Let's Encrypt root DIP uses. macOS's /usr/bin/python3 works.
 - Be polite: small delay between requests. Rate limits are not published.
 """
 
@@ -50,6 +50,7 @@ def main() -> int:
     parser.add_argument("--vorgangstyp", default=None, help='optional filter, e.g. "Gesetzgebung"')
     parser.add_argument("--max-pages", type=int, default=200, help="safety limit on pagination")
     parser.add_argument("--delay", type=float, default=0.3, help="seconds between requests")
+    parser.add_argument("--top", type=int, default=50, help="deskriptor values to print (all go to --out)")
     parser.add_argument("--out", default=None, help="write full result as JSON to this path")
     args = parser.parse_args()
 
@@ -65,6 +66,8 @@ def main() -> int:
     by_status = Counter()
     by_type = Counter()
     by_pair = Counter()  # (vorgangstyp, beratungsstand)
+    by_sachgebiet = Counter()
+    by_deskriptor = Counter()  # (name, typ)
     examples: dict[str, str] = {}
     total = 0
     last_cursor = None
@@ -90,6 +93,8 @@ def main() -> int:
             by_type[vtype] += 1
             by_pair[(vtype, status)] += 1
             examples.setdefault(status, doc.get("titel", ""))
+            by_sachgebiet.update(doc.get("sachgebiet") or ["<none>"])
+            by_deskriptor.update((d["name"], d.get("typ", "")) for d in doc.get("deskriptor") or [])
             total += 1
 
         cursor = data.get("cursor")
@@ -111,6 +116,14 @@ def main() -> int:
     for value, count in by_status.most_common():
         print(f"{count:6d}  {value}")
 
+    print("\n== sachgebiet ==")
+    for value, count in by_sachgebiet.most_common():
+        print(f"{count:6d}  {value}")
+
+    print(f"\n== deskriptor (top {args.top} of {len(by_deskriptor)}) ==")
+    for (name, typ), count in by_deskriptor.most_common(args.top):
+        print(f"{count:6d}  {name} ({typ})")
+
     if args.out:
         result = {
             "wahlperiode": args.wahlperiode,
@@ -123,6 +136,11 @@ def main() -> int:
                 for (t, s), c in by_pair.most_common()
             ],
             "example_title_per_beratungsstand": examples,
+            "sachgebiet": dict(by_sachgebiet.most_common()),
+            "deskriptor": [
+                {"name": n, "typ": t, "count": c}
+                for (n, t), c in by_deskriptor.most_common()
+            ],
         }
         with open(args.out, "w", encoding="utf-8") as handle:
             json.dump(result, handle, ensure_ascii=False, indent=2)

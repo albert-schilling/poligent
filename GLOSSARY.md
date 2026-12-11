@@ -33,11 +33,25 @@ DIP's own free-text label for where a Procedure currently stands. It is raw sour
 _Avoid_: Status (ambiguous with Legislative state)
 
 **Legislative state**:
-Our own small, stable classification of where a Procedure stands: `INTRODUCED`, `IN_DELIBERATION`, `DECISION_READY`, `PASSED`, `ENACTED`, `FAILED` or `UNKNOWN`. It sets how strongly an answer must warn that the outcome is still open. `UNKNOWN` means we could not classify the DIP status, and it carries the strongest warning.
+Our own small, stable classification of where a Procedure stands. It sets how strongly an answer must warn that the outcome is still open. It doesn't say which Chamber the Procedure is in; that comes from its latest Procedure step.
+
+- `INTRODUCED`: a Bill exists, but the Bundestag hasn't referred it to a committee yet. This includes a government bill's first pass in the Bundesrat.
+- `IN_DELIBERATION`: the Bundestag has referred the Bill to its committees, or the mediation committee of both chambers ("Vermittlungsausschuss") is working on it.
+- `DECISION_READY`: the Committee recommendation is published, and the Bundestag's final vote is pending.
+- `PASSED`: the Bundestag has passed the law, but it isn't promulgated yet. The Bundesrat's second pass, signing or promulgation may still be pending. If the law needs the Bundesrat's consent (_zustimmungsbedürftig_), the Bundesrat can still stop it.
+- `ENACTED`: the law has been promulgated (see Enacted).
+- `MERGED`: the Procedure was merged into another Procedure and continues there. Its outcome is the outcome of that other Procedure.
+- `FAILED`: the Procedure ended without its law being promulgated: rejected, withdrawn, declared settled, refused consent by the Bundesrat, or lapsed.
+- `UNKNOWN`: we couldn't classify the DIP status. It carries the strongest warning.
+
 _Avoid_: Status, stage, phase
 
+**Chamber**:
+The body a Procedure step belongs to: Bundestag or Bundesrat (DIP: _zuordnung_ `BT` or `BR`). A Procedure can be in the Bundesrat both before and after the Bundestag.
+_Avoid_: House, parliament
+
 **Enacted**:
-The Legislative state of a Procedure whose law has been promulgated. It says nothing about when the law takes effect, which can differ between its articles (see Entry into force).
+The Legislative state of a Procedure whose law has been promulgated. It says nothing about when the law takes effect, which can differ between its articles (see Entry into force), or whether the Constitutional Court later struck it down.
 _Avoid_: In force, valid
 
 **Entry into force** (DIP: _Inkrafttreten_):
@@ -48,6 +62,26 @@ _Avoid_: Effective date, validity
 The appearance of a new Procedure step for a Procedure we track.
 _Avoid_: Update, change
 
+**Scope classifier**:
+The LLM step that decides whether a Procedure the DIP-tag rule rejected is still a Labor-law procedure, for example an Omnibus bill with one labor article.
+_Avoid_: Filter (that is the DIP-tag rule)
+
+**Omnibus bill** (German: _Artikelgesetz_):
+A bill that amends several laws at once, one article per law. A labor change can hide in one article of an Omnibus bill about something else.
+_Avoid_: Artikelgesetz
+
+**Subject area** (DIP: _Sachgebiet_):
+One of about 30 broad topics DIP assigns to a Procedure, such as "Arbeit und Beschäftigung" (labor and employment). A Procedure can have several.
+_Avoid_: Category, topic
+
+**Descriptor** (DIP: _Deskriptor_):
+A keyword from the Bundestag's controlled thesaurus that DIP indexers attach to a Procedure. It is either a concept (DIP: _Sachbegriff_), a law (DIP: _Rechtsmaterial_) or an institution.
+_Avoid_: Tag, keyword
+
+**Central descriptor** (DIP: `fundstelle: true`):
+A Descriptor the indexers marked as central to the Procedure. Other Descriptors only appear in passing, for example a law an Omnibus bill changes as a side effect.
+_Avoid_: Main descriptor
+
 **Electoral term** (DIP: _Wahlperiode_):
 One term of the Bundestag. When a term ends, every unfinished Procedure lapses.
 _Avoid_: Legislative period, session
@@ -57,7 +91,7 @@ The ending of every unfinished Procedure at the end of an Electoral term. A laps
 _Avoid_: Expiry
 
 **Labor-law procedure**:
-A Procedure of type Gesetzgebung in the current Electoral term that DIP files under a labor-related Sachgebiet or deskriptor. Only these are tracked.
+A legislative Procedure (DIP type "Gesetzgebung") in the current Electoral term that is about labor law. It is one if DIP files it under the Subject area "Arbeit und Beschäftigung", if it has a labor-related Central descriptor, or if our Scope classifier decides so. Only these are tracked.
 _Avoid_: Relevant procedure (relevance is per person, see Relevance assessment)
 
 ## Personal relevance
@@ -67,7 +101,7 @@ The few facts about a person's situation that we use to judge relevance: exactly
 _Avoid_: User, account, persona
 
 **Employment status**:
-A person's single role in working life: employee, self-employed/freelancer, apprentice, civil servant or employer.
+A person's single role in working life: employee, self-employed/freelancer, apprentice, civil servant, employer or unemployed/job-seeking.
 _Avoid_: Job type, role
 
 **Circumstance**:
@@ -77,6 +111,10 @@ _Avoid_: Flag, tag, attribute
 **Relevance assessment**:
 A grounded judgement of whether a Procedure may affect someone with a given Profile. It consists of a Verdict, its reasoning, and the passages it cites.
 _Avoid_: Relevance score, match, confidence
+
+**Affected group**:
+An Employment status or Circumstance that a Procedure may affect, with how it affects it and the passage from a Key document that shows it. It is extracted once per Key document, not per person.
+_Avoid_: Target group, audience
 
 **Verdict**:
 The outcome of a Relevance assessment: relevant, possibly relevant or not relevant. A Verdict without a cited passage can be at most "possibly relevant".

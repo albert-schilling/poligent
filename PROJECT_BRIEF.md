@@ -15,6 +15,7 @@ Existing tools, such as gesetze-im-internet.de and buzer.de, search enacted law.
 ## Scope (v1)
 
 - **In scope**: Procedures of type Gesetzgebung in Electoral term 21, limited to labor-law Procedures.
+- **Planned for v1.5**: Procedures in the Subject area "Soziale Sicherung" (social security: pensions and benefits).
 - **Out of scope**: enacted-law paragraphs from gesetze-im-internet.de, ministry drafts (Referentenentwürfe), earlier Electoral terms, state, EU and international law, user accounts and notifications.
 
 ## Data source: DIP API
@@ -26,7 +27,7 @@ The DIP API is at `https://search.dip.bundestag.de/api/v1`, with its spec at `/o
 - **Filters**:
   - `f.wahlperiode`, `f.vorgangstyp`.
   - `f.sachgebiet` and `f.deskriptor` combine with AND, so each value needs its own query.
-  - `f.aktualisiert.start` supports incremental sync.
+  - `f.aktualisiert.start` supports incremental sync. There are no webhooks or change feeds.
 - **Enactment data**: `verkuendung[]` and `inkrafttreten[]` are structured fields.
 - **Free-text fields**: `beratungsstand` (the DIP status) and `sachgebiet` are free strings with no fixed list of values.
 - **Full text**: available from `/drucksache-text`.
@@ -38,10 +39,15 @@ The DIP API is at `https://search.dip.bundestag.de/api/v1`, with its spec at `/o
 The backend is a modular monolith with three Spring Modulith modules: `ingestion`, `legislation` and `assessment` ([ADR 0005](docs/adr/0005-modular-monolith-with-spring-modulith.md)).
 
 1. **Ingestion** (`ingestion` hands data to `legislation`): a scheduled job.
-   - First it backfills the whole Electoral term, then it runs a daily incremental sync.
-   - It selects labor-law Procedures by the union of single-value Sachgebiet and deskriptor queries.
-   - A new Procedure step is recorded as a Status change.
+   - First it backfills the whole Electoral term. Then it runs a daily incremental sync.
+   - DIP has no change events. The daily sync polls `/vorgang` and `/vorgangsposition` with `f.aktualisiert.start`, because a step update often doesn't update its Procedure's `aktualisiert`.
+   - It fetches all Gesetzgebung Procedures of the term and selects labor-law Procedures locally, since the API can't filter on Central descriptors (`fundstelle` flag). The Scope classifier, an LLM step, checks the Procedures this rule rejects ([ADR 0007](docs/adr/0007-llm-scope-classifier-and-affected-groups.md)).
+   - It diffs by DIP IDs: a new Procedure step is recorded as a Status change, and a changed known step is a silent correction.
+   - DIP doesn't report deletions. A daily count check compares DIP's `numFound` with an index of all in-scope IDs. Only if the counts differ does it list all IDs to find deleted or missed ones.
+   - The client sends one request at a time, about 1 per second, and backs off on 429 and 5xx errors.
+   - Details are in [docs/research/dip-ingestion.md](docs/research/dip-ingestion.md).
    - It fetches the full text of Key documents. `legislation` chunks the text and embeds the chunks.
+   - For each new Key document, `legislation` extracts the Affected groups with an LLM, each with a cited passage ([ADR 0007](docs/adr/0007-llm-scope-classifier-and-affected-groups.md)).
 2. **State mapping**: the DIP status is mapped to a Legislative state through a versioned, tested config.
    - Unmapped values become `UNKNOWN`.
    - A filled `verkuendung` always means `ENACTED`, and Entry into force dates are always shown.
@@ -52,15 +58,11 @@ The backend is a modular monolith with three Spring Modulith modules: `ingestion
    - Chat is multi-turn but not persisted.
    - Answers follow the UI language, and quotes stay in the German original.
 4. **UI**:
-   - A list of Procedures showing each one's Legislative state and a "changed since your last visit" highlight, plus a detail view for each Procedure.
+   - A list of Procedures showing each one's Legislative state and a "changed since your last visit" highlight, filterable by the Profile's Affected groups, plus a detail view for each Procedure.
    - The chat cites Procedures, and a Procedure's detail view can open the chat about it.
    - The Profile is stored in the browser.
 
-**Data model (draft)**: each module owns its tables, and no module joins another module's tables.
-
-- `legislation`: `procedures`, `procedure_steps` and `printed_papers` hold the structured DIP data.
-- `legislation`: `chunks` is our own table, not Spring AI's `PgVectorStore`. It holds the text plus its pgvector embedding and references the Procedure and Printed paper it came from, so one SQL query can combine structured and semantic search.
-- `ingestion`: `sync_state` holds the incremental-sync high-water mark.
+**Data model**: see [docs/data-model.md](docs/data-model.md). Each module owns its tables, and no module joins another module's tables.
 
 ## Stack
 
@@ -71,7 +73,7 @@ The backend is a modular monolith with three Spring Modulith modules: `ingestion
 | Backend | Kotlin with Spring Boot and Spring Modulith: REST with springdoc-openapi, SSE, `@Scheduled`, Flyway; see [ADR 0001](docs/adr/0001-kotlin-spring-ai-and-react.md) |
 | AI | Spring AI with OpenAI for chat and embeddings; Azure OpenAI is the documented switch |
 | Database | PostgreSQL with pgvector, see [ADR 0003](docs/adr/0003-postgres-pgvector-single-store.md) |
-| Observability | Backend and frontend send metrics, traces and logs over OTLP to an OpenTelemetry Collector, which feeds Prometheus, Tempo and Loki, viewed in Grafana; see [ADR 0006](docs/adr/0006-grafana-observability-stack.md) |
+| Observability | Backend and frontend send metrics, traces and logs over OTLP to an OpenTelemetry Collector, which feeds Prometheus, Tempo and Loki, viewed in Grafana; see [ADR 0006](docs/adr/0006-grafana-observability-stack.md). Every LLM call records duration and token usage, including cached tokens, for cost and latency |
 | Runtime | Docker Compose, everything local except LLM calls; see [ADR 0004](docs/adr/0004-local-first-except-llm.md) |
 | CI | GitHub Actions: `nx affected` lint, test and build; tests use Testcontainers and recorded DIP responses (WireMock); eval runs on manual trigger or PR label |
 
@@ -80,13 +82,15 @@ The backend is a modular monolith with three Spring Modulith modules: `ingestion
 Built before the retrieval code and run with `nx eval`.
 
 - **Retrieval**: 15–20 questions, each with the Procedures it should find, scored as Recall@k.
+- **Scope classifier**: about 50 hand-labelled Procedures, scored as precision and recall against the DIP-tag rule alone.
+- **Affected groups**: about 10–15 hand-labelled Procedures, scored as precision and recall of the groups, and every cited passage must exist verbatim in the Key document.
 - **Relevance assessment**: about 10 labelled (Profile, Procedure) → Verdict cases, scored as exact agreement.
 - Each run writes a report file and sends its scores as metrics, shown on a Grafana dashboard.
 
 ## Next steps
 
-- [ ] Extend `explore_dip_states.py` to also count `sachgebiet` and `deskriptor` values, then run it against Electoral term 21.
-- [ ] Use those results to write the labor-law filter values and the DIP status → Legislative state mapping.
+- [x] Extend `explore_dip_states.py` to also count `sachgebiet` and `deskriptor` values, then run it against Electoral term 21.
+- [ ] Use those results to write the labor-law filter values and the DIP status → Legislative state mapping. A draft is in [docs/research/dip-ingestion.md](docs/research/dip-ingestion.md).
 - [ ] Set up the Nx monorepo, the Compose stack (Postgres with pgvector, OpenTelemetry Collector, Prometheus, Tempo, Loki, Grafana) and the Spring Boot and React skeletons. Check the current Spring AI and Spring Boot versions first.
 - [ ] Research modern headless React component libraries that work well with AI coding agents, then pick one.
 - [ ] Research whether an MCP server makes sense for Poligent. A first evaluation is in [docs/research/mcp.md](docs/research/mcp.md).
