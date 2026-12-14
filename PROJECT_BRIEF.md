@@ -16,6 +16,7 @@ Existing tools, such as gesetze-im-internet.de and buzer.de, search enacted law.
 
 - **In scope**: Procedures of type Gesetzgebung in Electoral term 21, limited to labor-law Procedures.
 - **Planned for v1.5**: Procedures in the Subject area "Soziale Sicherung" (social security: pensions and benefits).
+- **Idea for a later version**: broader effects of a Procedure, shown on its page, kept apart from matching and marked as an estimate. First from the bill's own impact section (compliance costs, other costs, effects on prices: "Erfüllungsaufwand", "Weitere Kosten", "Gesetzesfolgen"), quoted with sources. Later an LLM analysis of possible ripple effects, labelled as speculation.
 - **Idea for v2.0 or later**: who shaped a bill. Who worked on it and who influenced it, as far as plenary protocols, the lobby register and other sources show it. Needs deep research into how bills are drafted, influenced and passed first.
 - **Out of scope**: enacted-law paragraphs from gesetze-im-internet.de, ministry drafts (Referentenentwürfe), earlier Electoral terms, state, EU and international law, user accounts and notifications.
 
@@ -48,7 +49,7 @@ The backend is a modular monolith with three Spring Modulith modules: `ingestion
    - The client sends one request at a time, about 1 per second, and backs off on 429 and 5xx errors.
    - Details are in [docs/research/dip-ingestion.md](docs/research/dip-ingestion.md).
    - It fetches the full text of Key documents. `legislation` chunks the text and embeds the chunks.
-   - For each new Key document, `legislation` extracts the Affected groups with an LLM, each with a cited passage ([ADR 0007](docs/adr/0007-llm-scope-classifier-and-affected-groups.md)).
+   - For each new Key document, `legislation` extracts the Effects with an LLM: whom the Procedure addresses (an Affected group of Criteria over Profile attributes), how, and a cited passage ([ADR 0007](docs/adr/0007-llm-scope-classifier-and-affected-groups.md), [ADR 0008](docs/adr/0008-normalized-affected-groups.md)).
 2. **State mapping**: the DIP status is mapped to a Legislative state through a versioned, tested config.
    - Unmapped values become `UNKNOWN`.
    - A filled `verkuendung` always means `ENACTED`, and Entry into force dates are always shown.
@@ -59,11 +60,11 @@ The backend is a modular monolith with three Spring Modulith modules: `ingestion
    - Chat is multi-turn but not persisted.
    - Answers follow the UI language, and quotes stay in the German original.
 4. **UI**:
-   - A list of Procedures showing each one's Legislative state and a "changed since your last visit" highlight, filterable by the Profile's Affected groups, plus a detail view for each Procedure.
+   - A list of Procedures showing each one's Legislative state and a "changed since your last visit" highlight, by default only those that Match the Profile, ranked by Impact level, plus a detail view for each Procedure.
    - The chat cites Procedures, and a Procedure's detail view can open the chat about it.
    - The Profile is stored in the browser.
 
-**Data model**: see [docs/data-model.md](docs/data-model.md). Each module owns its tables, and no module joins another module's tables.
+**Data model**: see [docs/data-model.md](docs/data-model.md). Each module owns its tables, and by default no module joins another module's tables.
 
 ## Stack
 
@@ -83,15 +84,15 @@ The backend is a modular monolith with three Spring Modulith modules: `ingestion
 Built before the retrieval code and run with `nx eval`.
 
 - **Retrieval**: 15–20 questions, each with the Procedures it should find, scored as Recall@k.
-- **Scope classifier**: about 50 hand-labelled Procedures, scored as precision and recall against the DIP-tag rule alone.
-- **Affected groups**: about 10–15 hand-labelled Procedures, scored as precision and recall of the groups, and every cited passage must exist verbatim in the Key document.
+- **Scope classifier**: about 50 hand-labelled Procedures, scored as precision and recall against the Scope rule alone.
+- **Effects**: about 10–15 hand-labelled Procedures, scored as precision and recall of the Effects and their Criteria, and every cited passage must exist verbatim in the Key document.
 - **Relevance assessment**: about 10 labelled (Profile, Procedure) → Verdict cases, scored as exact agreement.
 - Each run writes a report file and sends its scores as metrics, shown on a Grafana dashboard.
 
 ## Next steps
 
 - [x] Extend `explore_dip_states.py` to also count `sachgebiet` and `deskriptor` values, then run it against Electoral term 21.
-- [ ] Use those results to write the labor-law filter values and the DIP status → Legislative state mapping. A draft is in [docs/research/dip-ingestion.md](docs/research/dip-ingestion.md).
+- [ ] Use those results to write the Scope rule values and the DIP status → Legislative state mapping. A draft is in [docs/research/dip-ingestion.md](docs/research/dip-ingestion.md).
 - [ ] Set up the Nx monorepo, the Compose stack (Postgres with pgvector, OpenTelemetry Collector, Prometheus, Tempo, Loki, Grafana) and the Spring Boot and React skeletons. Check the current Spring AI and Spring Boot versions first.
 - [ ] Research modern headless React component libraries that work well with AI coding agents, then pick one.
 - [ ] Research whether an MCP server makes sense for Poligent. A first evaluation is in [docs/research/mcp.md](docs/research/mcp.md).

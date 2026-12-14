@@ -62,9 +62,13 @@ _Avoid_: Effective date, validity
 The appearance of a new Procedure step for a Procedure we track.
 _Avoid_: Update, change
 
+**Scope rule**:
+The deterministic rule that decides from a source's tags whether a Procedure is a Labor-law procedure. For DIP: the Subject area "Arbeit und Beschäftigung" or a labor-related Central descriptor. Its lists live in the scope rules file in the repo, together with manual inclusions and exclusions.
+_Avoid_: DIP-tag rule, labor-law filter, filter
+
 **Scope classifier**:
-The LLM step that decides whether a Procedure the DIP-tag rule rejected is still a Labor-law procedure, for example an Omnibus bill with one labor article.
-_Avoid_: Filter (that is the DIP-tag rule)
+The LLM step that decides whether a Procedure the Scope rule rejected is still a Labor-law procedure, for example an Omnibus bill with one labor article.
+_Avoid_: Filter
 
 **Omnibus bill** (German: _Artikelgesetz_):
 A bill that amends several laws at once, one article per law. A labor change can hide in one article of an Omnibus bill about something else.
@@ -75,7 +79,7 @@ One of about 30 broad topics DIP assigns to a Procedure, such as "Arbeit und Bes
 _Avoid_: Category, topic
 
 **Descriptor** (DIP: _Deskriptor_):
-A keyword from the Bundestag's controlled thesaurus that DIP indexers attach to a Procedure. It is either a concept (DIP: _Sachbegriff_), a law (DIP: _Rechtsmaterial_) or an institution.
+A keyword from the Bundestag's controlled thesaurus that DIP indexers attach to a Procedure. It is a concept (DIP: _Sachbegriff_), a law (DIP: _Rechtsmaterial_), an institution, a place, a person or a free keyword.
 _Avoid_: Tag, keyword
 
 **Central descriptor** (DIP: `fundstelle: true`):
@@ -91,33 +95,49 @@ The ending of every unfinished Procedure at the end of an Electoral term. A laps
 _Avoid_: Expiry
 
 **Labor-law procedure**:
-A legislative Procedure (DIP type "Gesetzgebung") in the current Electoral term that is about labor law. It is one if DIP files it under the Subject area "Arbeit und Beschäftigung", if it has a labor-related Central descriptor, or if our Scope classifier decides so. Only these are tracked.
+A legislative Procedure (DIP type "Gesetzgebung") in the current Electoral term that is about labor law. It is one if the Scope rule accepts it (the Subject area "Arbeit und Beschäftigung" or a labor-related Central descriptor), if our Scope classifier decides so, or if it is included by hand. Only these are tracked.
 _Avoid_: Relevant procedure (relevance is per person, see Relevance assessment)
 
 ## Personal relevance
 
 **Profile**:
-The few facts about a person's situation that we use to judge relevance: exactly one Employment status plus any number of Circumstances. A Profile is not an account.
+The few facts about a person's situation that we use to judge relevance: values for some Profile attributes. A missing value means unknown. A Profile is not an account.
 _Avoid_: User, account, persona
 
-**Employment status**:
-A person's single role in working life: employee, self-employed/freelancer, apprentice, civil servant, employer or unemployed/job-seeking.
-_Avoid_: Job type, role
+**Profile attribute**:
+One kind of fact a Profile can hold, with a type: pick one, pick several, yes or no, or a number. We define the list, for example Employment, Education, company size, job-seeking, retired or caring for relatives. The LLM may only describe Affected groups with these.
+_Avoid_: Trait, condition, Circumstance, field
 
-**Circumstance**:
-A situation that can apply alongside any Employment status: parent or caring for relatives, shift or night work, part-time or mini-job.
-_Avoid_: Flag, tag, attribute
+**Employment**:
+The Profile attribute for how a person works. Several can apply at once: employee, intern, civil servant, self-employed/freelancer, employer. Job-seeking and retired are separate yes/no attributes, because they can come with work.
+_Avoid_: Employment status, job type, role
+
+**Education**:
+The Profile attribute for the one stage of education or training a person is in, if any: pupil, apprentice, dual student or student.
+_Avoid_: Training status
 
 **Relevance assessment**:
 A grounded judgement of whether a Procedure may affect someone with a given Profile. It consists of a Verdict, its reasoning, and the passages it cites.
-_Avoid_: Relevance score, match, confidence
+_Avoid_: Relevance score, confidence, Match (that is the result computed in code)
+
+**Criterion**:
+One condition on one Profile attribute, for example "company size at least 50" or "not in the public sector". The Criteria of a group must all hold.
+_Avoid_: Rule, filter
 
 **Affected group**:
-An Employment status or Circumstance that a Procedure may affect, with how it affects it, its Impact level and the passage from a Key document that shows it. It is extracted once per Key document, not per person.
+Whom a law addresses, as a unique set of Criteria that must all hold, for example "employers with 50 or more staff". It exists once and is shared by every Procedure that addresses it. It says nothing about how they are affected; that is the Effect.
 _Avoid_: Target group, audience
 
+**Effect**:
+How one Procedure affects one Affected group, extracted once per Key document, not per person: what changes for them, its Impact level, the passage that shows it and a quote of whom the law addresses. It exists whenever the law text changes a right, duty, entitlement or protection of the group, directly or through someone else's duty. Economic consequences the text doesn't state are not Effects. It is not fully mapped if the law addresses a narrower group than our Profile attributes can express.
+_Avoid_: Impact (ambiguous with Impact level), consequence
+
+**Match**:
+The result of comparing a Profile with an Affected group, in code and without an LLM: yes, possibly or no. "Possibly" if the Profile lacks a value the group needs, if its range spans a threshold, or if the Effect isn't fully mapped.
+_Avoid_: Verdict (that is the chat's LLM judgement), score
+
 **Impact level**:
-How strongly a Procedure would change things for one Affected group: high, medium or low, set against a fixed rubric when the Affected group is extracted. It ranks and filters the Procedure list, so users see the most important Procedures first. It is not personal; whether a Procedure matters to one person is the Relevance assessment.
+How strongly a Procedure would change things for one Affected group, set per Effect: high, medium or low, set against a fixed rubric when the Effect is extracted. It ranks and filters the Procedure list, so users see the most important Procedures first. It is not personal; whether a Procedure matters to one person is the Relevance assessment.
 
 - `HIGH`: changes pay, working time, job security or benefits, or adds a duty with sanctions.
 - `MEDIUM`: noticeably changes other rights or duties, such as leave, information rights or documentation duties with real effort.

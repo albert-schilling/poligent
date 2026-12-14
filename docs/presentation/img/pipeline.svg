@@ -14,21 +14,21 @@
     <text x="135" y="185">daily from the</text>
     <text x="135" y="210">Bundestag API</text>
 
-    <!-- 2 Map -->
+    <!-- 2 Retrieve -->
     <rect x="310" y="30" width="230" height="200" rx="20" fill="#f1f5f9"/>
     <circle cx="425" cy="85" r="30" fill="#1e3a5f"/>
     <text x="425" y="94" font-size="26" font-weight="700" fill="#ffffff">2</text>
-    <text x="425" y="152" font-size="28" font-weight="700" fill="#1e293b">Map</text>
-    <text x="425" y="185">raw status to</text>
-    <text x="425" y="210">clear states</text>
+    <text x="425" y="152" font-size="28" font-weight="700" fill="#1e293b">Retrieve</text>
+    <text x="425" y="185">structured and</text>
+    <text x="425" y="210">semantic search</text>
 
-    <!-- 3 Embed -->
+    <!-- 3 Match -->
     <rect x="600" y="30" width="230" height="200" rx="20" fill="#f1f5f9"/>
     <circle cx="715" cy="85" r="30" fill="#1e3a5f"/>
     <text x="715" y="94" font-size="26" font-weight="700" fill="#ffffff">3</text>
-    <text x="715" y="152" font-size="28" font-weight="700" fill="#1e293b">Embed</text>
-    <text x="715" y="185">bill texts into</text>
-    <text x="715" y="210">pgvector</text>
+    <text x="715" y="152" font-size="28" font-weight="700" fill="#1e293b">Match</text>
+    <text x="715" y="185">your Profile,</text>
+    <text x="715" y="210">in code</text>
 
     <!-- 4 Assess -->
     <rect x="890" y="30" width="240" height="200" rx="20" fill="#0f766e"/>

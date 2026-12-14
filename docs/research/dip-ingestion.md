@@ -1,4 +1,4 @@
-# DIP ingestion: sync, labor-law filter and Legislative state mapping (draft)
+# DIP ingestion: sync, Scope rule and Legislative state mapping (draft)
 
 Status: draft, based on `explore_dip_states.py` runs on 2026-12-09 against Gesetzgebung Procedures in Electoral terms 18 to 21 (spec v1.5). Electoral term 21 has 463 Procedures.
 
@@ -23,9 +23,11 @@ flowchart TD
     q2 --> merge
     merge --> refetch["Re-fetch each Procedure<br/>and all its steps"]
     refetch --> index[Update ID index of all in-scope<br/>Procedures and steps]
-    index --> filter{Labor-law filter<br/>applied locally}
-    filter -- no --> skip[Keep only in the ID index]
+    index --> filter{Scope rule<br/>applied locally}
     filter -- yes --> diff{Diff by DIP ID}
+    filter -- no --> classifier{"Scope classifier<br/>(LLM, cached)"}
+    classifier -- yes --> diff
+    classifier -- no --> skip[Keep only in the ID index]
     diff -- new step --> change[Record Status change]
     diff -- changed step --> fix[Silent correction]
     diff -- changed status or verkuendung --> state[Remap Legislative state]
@@ -49,7 +51,7 @@ The first backfill pages through all Gesetzgebung Procedures of the term and the
 1. Query `/vorgang` and `/vorgangsposition` with `f.wahlperiode=21`, `f.vorgangstyp=Gesetzgebung` and `f.aktualisiert.start` set to the stored high-water mark minus one day of overlap.
 2. Merge the Procedure IDs from both results. Re-fetch those Procedures and all their steps.
 3. Update the ID index. It is a small table in `ingestion` (`source_records`) with the DIP ID, the Procedure ID and `aktualisiert` of every in-scope Procedure and step, labor law or not.
-4. Apply the labor-law filter locally. A Procedure can start or stop matching it.
+4. Apply the Scope rule locally, and the Scope classifier to the Procedures it rejects. A Procedure can start or stop matching.
 5. Diff tracked Procedures against the database:
    - A step ID we haven't stored is a Status change.
    - A known step with changed content is a correction. Update it without a Status change.
@@ -130,7 +132,7 @@ Checked on 4 of the 9 cases. Two of them are a cycle: the competing assisted-sui
 
 The step's `mitberaten` field lists all Procedures deliberated together. It isn't enough on its own, because it often lists several.
 
-## Labor-law filter
+## Scope rule
 
 ### Findings
 
@@ -157,7 +159,7 @@ Left out because they add mostly noise: Sozialgesetzbuch III and IV, Arbeitsgeri
 
 The rule's lists live in a file in the repo, not in code or the database. The same file holds the manual fixes:
 
-- Procedures to include or exclude by hand, when the rule or the Scope classifier is wrong. They get `included_by = manual`.
+- Procedures to include or exclude by hand, when the rule or the Scope classifier is wrong. They get `included_by = MANUAL`.
 - Merge targets that can't be found automatically.
 
 Changes go through a pull request, so every fix is reviewed and has a history. An admin UI is only worth it once the file grows.

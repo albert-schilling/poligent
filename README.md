@@ -10,7 +10,8 @@ You describe your situation once, for example as an employee working shifts or a
 
 1. **Ingest.** Poligent fetches labor-law bills from the Bundestag's [DIP API](https://dip.bundestag.de/über-dip/hilfe/api). It maps their raw status to a small set of legislative states and embeds the key documents.
 2. **Retrieve.** It combines structured and semantic search over one Postgres + pgvector store.
-3. **Assess.** For each bill, an LLM decides *relevant*, *possibly relevant* or *not relevant* for your profile. It must give its reasoning and cite the passages it relies on.
+3. **Match.** Once per bill, an LLM extracts whom it affects and how, with a cited passage. Your profile is matched against that in code, without an LLM: *yes*, *possibly* or *no*.
+4. **Assess.** In the chat, an LLM decides whether a bill is *relevant*, *possibly relevant* or *not relevant* for your profile. It must give its reasoning and cite the passages it relies on.
 
 ## Stack
 
@@ -36,4 +37,4 @@ Everything runs locally in Docker. The only external calls go to the DIP API and
 - **Not legal advice.** Poligent is an informational aid only.
 - **Coverage:** federal law only. It does not cover state or EU law, or ministry drafts that have not yet reached parliament.
 - **Completeness:** relevance is a best-effort LLM assessment. Poligent cannot promise that you will never miss a change that affects you.
-- **Data:** traces and logs of the questions and profiles you enter are stored locally, in Tempo and Loki.
+- **Data:** your profile stays in your browser. Traces of your questions and profile are stored locally, in Tempo. Logs never contain them.

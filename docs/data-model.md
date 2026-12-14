@@ -2,7 +2,7 @@
 
 Status: draft. No code or migration exists yet. Update this file in the same change as any schema change (Flyway migration).
 
-Each backend module owns its tables ([ADR 0005](adr/0005-modular-monolith-with-spring-modulith.md)). No module reads or joins another module's tables, and there are no foreign keys between them. Naming, IDs, value sets and constraints follow [conventions.md](conventions.md).
+Each backend module owns its tables ([ADR 0005](adr/0005-modular-monolith-with-spring-modulith.md)). By default, no module reads or joins another module's tables, and there are no foreign keys between them. Exceptions need an ADR. Naming, IDs, value sets and constraints follow [conventions.md](conventions.md).
 
 ## Diagram
 
@@ -17,9 +17,11 @@ erDiagram
     descriptors ||--o{ procedure_descriptors : tags
     procedure_steps }o--o| printed_papers : cites
     printed_papers ||--o{ chunks : "split into"
-    printed_papers ||--o{ affected_groups : "extracted from"
-    procedures ||--o{ affected_groups : has
-    affected_groups ||--|{ affected_group_criteria : "defined by"
+    procedures ||--o{ procedure_effects : has
+    printed_papers ||--o{ procedure_effects : "extracted from"
+    affected_groups ||--o{ procedure_effects : "affected by"
+    affected_groups ||--|{ affected_group_criteria : combines
+    profile_attributes ||--o{ affected_group_criteria : "checked by"
 
     procedures {
         uuid id PK
@@ -99,23 +101,34 @@ erDiagram
         vector embedding
         text embedding_model
     }
+    profile_attributes {
+        uuid id PK
+        text name UK
+        text type "ENUM, ENUM_SET, BOOLEAN, NUMBER"
+    }
     affected_groups {
+        uuid id PK
+        text criteria_key UK
+    }
+    affected_group_criteria {
+        uuid affected_group_id PK
+        uuid profile_attribute_id PK
+        text operator PK
+        text value PK
+    }
+    procedure_effects {
         uuid id PK
         uuid procedure_id FK
         uuid printed_paper_id FK
-        text description
+        uuid affected_group_id FK
+        text addressee_quote
         text effect
         text impact_level
+        bool fully_mapped
         text cited_passage
         text model
         text prompt_version
-    }
-    affected_group_criteria {
-        uuid id PK
-        uuid affected_group_id FK
-        text attribute
-        text operator
-        text value
+        text attributes_version
     }
     sync_state {
         text source PK
@@ -239,7 +252,7 @@ A Printed paper linked from a Procedure step: bills, committee recommendations, 
 | `published_on` | Publication date printed on the paper. |
 | `pdf_url` | Link to the official PDF. |
 | `key_document` | We analyse its full text: it is the Bill or the Committee recommendation. Other papers are only listed with their link. |
-| `full_text` | Text extracted from the PDF, only for Key documents. It is the source for `chunks` and Affected group extraction, and the reference for checking that cited passages exist verbatim. |
+| `full_text` | Text extracted from the PDF, only for Key documents. It is the source for `chunks` and Effect extraction, and the reference for checking that cited passages exist verbatim. |
 
 ### `chunks`
 
@@ -255,29 +268,57 @@ Key document text cut into pieces of a few hundred words for semantic search. Th
 | `embedding` | Its vector (pgvector), for similarity search. |
 | `embedding_model` | The model that produced the vector. Chunks are re-embedded when it changes. |
 
-### `affected_groups` and `affected_group_criteria`
+### Matching tables
 
-The LLM-extracted Affected groups ([ADR 0007](adr/0007-llm-scope-classifier-and-affected-groups.md)). Draft: how Procedures, conditions and Profiles relate is still open for a brainstorm.
+Whom a Procedure affects, and how ([ADR 0008](adr/0008-normalized-affected-groups.md)). An Affected group only says *who*, as a set of Criteria, and is shared by every Procedure that addresses it. An Effect says *how* one Procedure affects one group. Groups are derived data: when the attribute list changes in meaning, the affected Key documents are extracted again.
+
+#### `profile_attributes`
+
+The kinds of facts a Profile can hold. Filled by a Flyway migration. At startup, the backend checks the table against the Kotlin attribute list and refuses to start if they differ. Allowed values of `ENUM` and `ENUM_SET` attributes are checked in Kotlin.
+
+| Column | Meaning |
+| --- | --- |
+| `id` | Our ID. |
+| `name` | For example `employment` or `company_size`. Unique. |
+| `type` | `ENUM` (pick one), `ENUM_SET` (pick several), `BOOLEAN` (yes or no) or `NUMBER` (a number, or a range in the Profile). |
+
+`age` is not an attribute of its own: the Profile stores `birth_year`, and matching derives the age on the day it runs. Criteria can use either, for example `age LT 18` or `birth_year LT 1964`.
+
+The backend serves the attribute list (types, allowed values, labels) through the API. The frontend builds the Profile form from it, and the backend rejects Profiles that don't fit it.
+
+#### `affected_groups` and `affected_group_criteria`
+
+An Affected group is a unique set of Criteria, joined by AND. Each row of the link table is one Criterion of the group. Groups never change: different criteria make a different group.
+
+| Column | Meaning |
+| --- | --- |
+| `affected_groups.id` | Our ID. |
+| `affected_groups.criteria_key` | The group's criteria as one canonical text: each `profile_attribute_id operator value`, sorted and joined. Unique, so each set exists once. A database can't enforce uniqueness of a set of rows in a link table, so this key does it. Written once, together with the link rows. |
+| `profile_attribute_id` | The attribute the Criterion checks. |
+| `operator` | `EQ`, `NEQ` (for `ENUM`, `BOOLEAN`, `NUMBER`), `CONTAINS`, `NOT_CONTAINS` (for `ENUM_SET`), `GT`, `GTE`, `LT`, `LTE` (for `NUMBER`). |
+| `value` | The value to compare with, in canonical text form, for example `EMPLOYER`, `true` or `50`. |
+
+A group can have two Criteria on the same attribute, for example `company_size GT 10` and `company_size LT 50`. Groups that no Effect points to anymore are deleted. Renaming an allowed value means one `UPDATE` on `value` plus recomputing the affected keys, in the same migration.
+
+#### `procedure_effects`
+
+How one Procedure affects one Affected group, extracted by the LLM from one Key document ([ADR 0007](adr/0007-llm-scope-classifier-and-affected-groups.md)). A Procedure can have several Effects, also several on the same group.
 
 | Column | Meaning |
 | --- | --- |
 | `id` | Our ID. |
 | `procedure_id` | The Procedure. |
 | `printed_paper_id` | The Key document it was extracted from. |
-| `description` | Who is affected, in words, for example "employers with 50 or more staff". |
+| `affected_group_id` | Whom it affects. |
+| `addressee_quote` | Whom the law addresses, quoted verbatim from the Key document, for example "Arbeitnehmerinnen und Arbeitnehmer". Checked like `cited_passage`. |
 | `effect` | How the Procedure affects them, in one or two sentences. |
 | `impact_level` | Impact level: `HIGH`, `MEDIUM` or `LOW`. |
-| `cited_passage` | The verbatim passage from the Key document that shows the effect. Required. |
-| `model`, `prompt_version` | Which model and prompt produced the row, so results stay reproducible and can be recomputed. |
+| `fully_mapped` | False if the law addresses a narrower group than our attributes can express, for example minimum-wage earners when the Profile has no wage. Then a Profile matches at most `POSSIBLY`. |
+| `cited_passage` | The verbatim passage from the Key document that shows the Effect. Required. |
+| `model`, `prompt_version` | Which model and prompt produced the row. |
+| `attributes_version` | A hash of the attribute list (names, types, allowed values) the extraction used, computed at startup. A changed hash tells us the attribute list changed, not the prompt, so only the Effects that use the changed attributes, or are not fully mapped, are extracted again. |
 
-Each group has one or more criteria. A Profile matches a group if it meets all of them.
-
-| Column | Meaning |
-| --- | --- |
-| `affected_group_id` | The group. |
-| `attribute` | What the criterion checks, for example `employment_status`, `circumstance` or `company_size`. |
-| `operator` | `EQ`, `GTE` or `LTE`. |
-| `value` | The value to compare with, for example `EMPLOYER` or `50`. |
+When a Key document is extracted again, its Effects are replaced in one transaction. If the new result fails a check, the old one stays.
 
 ## `ingestion` module
 

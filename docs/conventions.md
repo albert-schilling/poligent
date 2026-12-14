@@ -25,13 +25,13 @@ The backend is a Spring Modulith modular monolith ([ADR 0005](adr/0005-modular-m
 - **Source data.** Raw values from a source start with `source_`, for example `source_status`. Everything else is ours.
 - **Time.** A `date` column ends in `_on` (`published_on`), a `timestamptz` column in `_at` (`first_ingested_at`).
 - **Booleans** read as statements without an `is_` prefix (`consent_required`, `key_document`).
-- **Fixed value sets** (Legislative state, Impact level, …) are `text` with a `CHECK` constraint and a Kotlin enum of the same `UPPER_SNAKE` values. Not Postgres enum types: their values can't be removed, and they add mapping friction. A lookup table is only worth it when values carry their own data and change without a deploy.
+- **Fixed value sets** (Legislative state, Impact level, …) are `text` with a `CHECK` constraint and a Kotlin enum of the same `UPPER_SNAKE` values. Not Postgres enum types: their values can't be removed, and they add mapping friction. A lookup table is only worth it when values carry their own data and change without a deploy, or when other tables need foreign keys to them, like `profile_attributes`. Such a table is filled by a migration and checked against the Kotlin list at startup.
 - **Constraints.** Keys, foreign keys, unique and check constraints come with the table. Indexes come with the queries that need them.
 - **Migrations** are Flyway files. Every schema change updates [data-model.md](data-model.md) in the same change.
 
 ## Personal data
 
-- The backend stores no personal data. The Profile lives in the browser and is only sent with a request.
+- The backend stores no personal data. The Profile lives in the browser and is only sent with a request, always in the body of a `POST`, never in the URL, because URLs end up in access logs and traces.
 - Logs and metrics never contain the Profile or the user's questions. Traces do, through the prompt text, but only while they stay local ([ADR 0006](adr/0006-grafana-observability-stack.md)).
 
 ## API types
@@ -42,7 +42,7 @@ The backend is a Spring Modulith modular monolith ([ADR 0005](adr/0005-modular-m
 ## LLM calls
 
 - Every LLM and embedding call records its duration, model, input tokens, output tokens and cached input tokens (plus reasoning tokens where the model reports them) as metrics and span attributes, so costs and latency show up in Grafana.
-- Every stored LLM result records its `model` and `prompt_version`.
+- Every stored LLM result records its `model` and `prompt_version`. Results that depend on the Profile attribute list also record its hash (`attributes_version`).
 
 ## Docs
 

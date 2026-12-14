@@ -20,7 +20,7 @@ flowchart LR
 
         subgraph be [Backend: Kotlin + Spring Boot, one deployable]
             ingestion[ingestion<br/>source clients, sync,<br/>scope rule, Scope classifier]
-            legislation[legislation<br/>Procedures, state mapping,<br/>chunks, search,<br/>Affected group extraction]
+            legislation[legislation<br/>Procedures, state mapping,<br/>chunks, search,<br/>Effect extraction, matching]
             assessment[assessment<br/>chat, Relevance assessment]
         end
 
@@ -56,14 +56,14 @@ The backend is a modular monolith ([ADR 0005](adr/0005-modular-monolith-with-spr
 | Module | Does | Talks to |
 | --- | --- | --- |
 | `ingestion` | Syncs sources daily, applies the scope rule and the Scope classifier, and translates source data into our model. One client per source. | DIP, LLM API, `legislation` |
-| `legislation` | Stores Procedures and their documents, maps Legislative states, chunks and embeds Key documents, extracts Affected groups, and offers search. Publishes an event for each Status change. | LLM API |
+| `legislation` | Stores Procedures and their documents, maps Legislative states, chunks and embeds Key documents, extracts Effects, matches Profiles, and offers search. Publishes an event for each Status change. | LLM API |
 | `assessment` | Runs the chat and the Relevance assessment for a Profile. Stores nothing. | `legislation`, LLM API |
 
 ## Flows
 
-**Daily sync.** `ingestion` asks DIP for everything changed since the last run, keeps its own ID list up to date, and decides which Procedures are labor law. It hands those to `legislation`, which stores them, maps the Legislative state, and for new Key documents fetches the text, chunks and embeds it, and extracts Affected groups. Details are in [dip-ingestion.md](research/dip-ingestion.md).
+**Daily sync.** `ingestion` asks DIP for everything changed since the last run, keeps its own ID list up to date, and decides which Procedures are labor law. It hands those to `legislation`, which stores them, maps the Legislative state, and for new Key documents fetches the text, chunks and embeds it, and extracts Effects. Details are in [dip-ingestion.md](research/dip-ingestion.md).
 
-**Procedure list.** The frontend sends the Profile with the request. `legislation` matches it against the Affected groups' criteria and returns the Procedures ranked by Impact level.
+**Procedure list.** The frontend sends the Profile in the body of a `POST` request; the backend doesn't store it. `legislation` matches it against the Affected groups ([ADR 0008](adr/0008-normalized-affected-groups.md)) and returns the Procedures ranked by Match and Impact level.
 
 **Chat.** The frontend sends the question and the Profile. `assessment` finds Procedures and chunks through `legislation`'s search (structured and semantic in one query, [ADR 0003](adr/0003-postgres-pgvector-single-store.md)), asks the LLM for a Relevance assessment with cited passages, and streams the answer back over SSE.
 

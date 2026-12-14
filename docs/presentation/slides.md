@@ -47,25 +47,25 @@ gesetze-im-internet.de and buzer.de search enacted law. The Bundestag publishes 
 
 ---
 
-## One Profile, a Verdict for every bill
+## One Profile, a Match for every bill
 
-![w:1050 Profile plus bill gives relevant, possibly relevant or not relevant](img/idea.svg)
+![w:1050 Profile plus bill gives affects you, possibly or does not affect you](img/idea.svg)
 
 <!--
-The Profile stays in the browser. Every Verdict comes with its reasoning and the passages it cites from the official documents. There is no numeric confidence score.
+The Profile stays in the browser. Once per bill, an LLM extracts whom it affects and how. Matching your Profile against that runs in code: yes, possibly or no. In the chat, an LLM gives a Verdict with its reasoning and the passages it cites from the official documents. There is no numeric confidence score.
 -->
 
 ---
 
 ## Four steps from Bundestag data to an answer
 
-![w:1100 Pipeline: ingest, map, embed, assess](img/pipeline.svg)
+![w:1100 Pipeline: ingest, retrieve, match, assess](img/pipeline.svg)
 
 <!--
-1. Ingest: daily incremental sync of the DIP API, a labor-law filter and an LLM scope classifier for edge cases.
-2. Map: the free-text DIP status becomes one of a few Legislative states, through a tested, versioned config.
-3. Embed: the bill and the committee recommendation are chunked and embedded.
-4. Assess: structured and semantic search, then an LLM Verdict grounded only in retrieved text.
+1. Ingest: daily incremental sync of the DIP API, the Scope rule and an LLM Scope classifier for edge cases. The free-text DIP status becomes one of a few Legislative states. Key documents are chunked and embedded.
+2. Retrieve: structured and semantic search over one Postgres and pgvector store.
+3. Match: once per bill, an LLM extracts the Effects with cited passages. Profiles are matched against them in code, without an LLM.
+4. Assess: in the chat, an LLM Verdict grounded only in retrieved text.
 -->
 
 ---
@@ -85,14 +85,14 @@ The earlier the state, the stronger the warning. UNKNOWN carries the strongest w
 ![w:1050 Web app, backend and Postgres in Docker, calling the DIP API and an LLM provider](img/architecture.svg)
 
 <!--
-Spring Modulith keeps three modules: ingestion, legislation and assessment. Each module owns its tables. The only external calls go to the DIP API and the LLM provider. Every LLM call records duration and tokens, so cost and latency show up in Grafana.
+Spring Modulith keeps three modules: ingestion, legislation and assessment. By default, each module owns its tables. The only external calls go to the DIP API and the LLM provider. Every LLM call records duration and tokens, so cost and latency show up in Grafana.
 -->
 
 ---
 
 ## Quality is measured, not assumed
 
-![w:1100 Four evals: retrieval, scope classifier, affected groups, verdicts](img/evals.svg)
+![w:1100 Four evals: retrieval, scope classifier, effects, verdicts](img/evals.svg)
 
 <!--
 The eval set is built before the retrieval code and runs with nx eval. Each run writes a report and sends its scores to Grafana.
@@ -105,7 +105,7 @@ The eval set is built before the retrieval code and runs with nx eval. Each run 
 ![w:1100 Roadmap: design done, data rules in progress, skeleton and first answers next](img/roadmap.svg)
 
 <!--
-Done: project brief, glossary and seven ADRs. Next: the labor-law filter and state mapping, then the Nx monorepo and Docker stack, then the eval set and DIP client.
+Done: project brief, glossary, eight ADRs and the data model. Next: the Scope rule and state mapping, then the Nx monorepo and Docker stack, then the eval set and DIP client.
 -->
 
 ---
