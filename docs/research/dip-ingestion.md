@@ -48,7 +48,7 @@ The first backfill pages through all Gesetzgebung Procedures of the term and the
 
 1. Query `/vorgang` and `/vorgangsposition` with `f.wahlperiode=21`, `f.vorgangstyp=Gesetzgebung` and `f.aktualisiert.start` set to the stored high-water mark minus one day of overlap.
 2. Merge the Procedure IDs from both results. Re-fetch those Procedures and all their steps.
-3. Update the ID index. It is a small table in `ingestion` with the DIP ID, the Procedure ID and `aktualisiert` of every in-scope Procedure and step, labor law or not.
+3. Update the ID index. It is a small table in `ingestion` (`source_records`) with the DIP ID, the Procedure ID and `aktualisiert` of every in-scope Procedure and step, labor law or not.
 4. Apply the labor-law filter locally. A Procedure can start or stop matching it.
 5. Diff tracked Procedures against the database:
    - A step ID we haven't stored is a Status change.
@@ -126,7 +126,7 @@ To resolve it:
 2. Look it up with `/drucksache?f.dokumentnummer=18/8829`. Its `vorgangsbezug` gives the target Procedure ID, here 74545, the enacted Integrationsgesetz.
 3. Store the target in `merged_into_id`. The UI shows the target's Legislative state as the outcome.
 
-Checked on 4 of the 9 cases. Two of them are a cycle: the competing assisted-suicide bills of term 20 (Printed papers 20/2293 and 20/2332) were merged into each other, and the vote is recorded under their joint Committee recommendation. If the target is itself `MERGED` back, or the number can't be resolved, we store no target and treat the outcome as unknown.
+Checked on 4 of the 9 cases. Two of them are a cycle: the competing assisted-suicide bills of term 20 (Printed papers 20/2293 and 20/2332) were merged into each other, and the vote is recorded under their joint Committee recommendation. If the target is itself `MERGED` back, or the number can't be resolved, we store no target and treat the outcome as unknown, until someone sets the target by hand in the scope rules file (see below).
 
 The step's `mitberaten` field lists all Procedures deliberated together. It isn't enough on its own, because it often lists several.
 
@@ -153,7 +153,14 @@ Candidate Descriptor list:
 
 Left out because they add mostly noise: Sozialgesetzbuch III and IV, Arbeitsgerichtsgesetz, Arbeitsmarkt, Arbeitsförderung, Sozialversicherungsbeitrag.
 
-Open questions:
+### Scope rules file
+
+The rule's lists live in a file in the repo, not in code or the database. The same file holds the manual fixes:
+
+- Procedures to include or exclude by hand, when the rule or the Scope classifier is wrong. They get `included_by = manual`.
+- Merge targets that can't be found automatically.
+
+Changes go through a pull request, so every fix is reviewed and has a history. An admin UI is only worth it once the file grows.
 
 Decided:
 

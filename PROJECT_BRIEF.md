@@ -16,6 +16,7 @@ Existing tools, such as gesetze-im-internet.de and buzer.de, search enacted law.
 
 - **In scope**: Procedures of type Gesetzgebung in Electoral term 21, limited to labor-law Procedures.
 - **Planned for v1.5**: Procedures in the Subject area "Soziale Sicherung" (social security: pensions and benefits).
+- **Idea for v2.0 or later**: who shaped a bill. Who worked on it and who influenced it, as far as plenary protocols, the lobby register and other sources show it. Needs deep research into how bills are drafted, influenced and passed first.
 - **Out of scope**: enacted-law paragraphs from gesetze-im-internet.de, ministry drafts (Referentenentwürfe), earlier Electoral terms, state, EU and international law, user accounts and notifications.
 
 ## Data source: DIP API
@@ -36,7 +37,7 @@ The DIP API is at `https://search.dip.bundestag.de/api/v1`, with its spec at `/o
 
 ## Architecture
 
-The backend is a modular monolith with three Spring Modulith modules: `ingestion`, `legislation` and `assessment` ([ADR 0005](docs/adr/0005-modular-monolith-with-spring-modulith.md)).
+The backend is a modular monolith with three Spring Modulith modules: `ingestion`, `legislation` and `assessment` ([ADR 0005](docs/adr/0005-modular-monolith-with-spring-modulith.md)). The diagram and flows are in [docs/architecture.md](docs/architecture.md).
 
 1. **Ingestion** (`ingestion` hands data to `legislation`): a scheduled job.
    - First it backfills the whole Electoral term. Then it runs a daily incremental sync.
@@ -72,7 +73,7 @@ The backend is a modular monolith with three Spring Modulith modules: `ingestion
 | Frontend | React, TanStack Router, TanStack Query, Vite, react-i18next (German and English); typed client generated from OpenAPI; component library still open |
 | Backend | Kotlin with Spring Boot and Spring Modulith: REST with springdoc-openapi, SSE, `@Scheduled`, Flyway; see [ADR 0001](docs/adr/0001-kotlin-spring-ai-and-react.md) |
 | AI | Spring AI with OpenAI for chat and embeddings; Azure OpenAI is the documented switch |
-| Database | PostgreSQL with pgvector, see [ADR 0003](docs/adr/0003-postgres-pgvector-single-store.md) |
+| Database | PostgreSQL 18 or newer (for `uuidv7()`) with pgvector, see [ADR 0003](docs/adr/0003-postgres-pgvector-single-store.md) |
 | Observability | Backend and frontend send metrics, traces and logs over OTLP to an OpenTelemetry Collector, which feeds Prometheus, Tempo and Loki, viewed in Grafana; see [ADR 0006](docs/adr/0006-grafana-observability-stack.md). Every LLM call records duration and token usage, including cached tokens, for cost and latency |
 | Runtime | Docker Compose, everything local except LLM calls; see [ADR 0004](docs/adr/0004-local-first-except-llm.md) |
 | CI | GitHub Actions: `nx affected` lint, test and build; tests use Testcontainers and recorded DIP responses (WireMock); eval runs on manual trigger or PR label |

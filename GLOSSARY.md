@@ -113,8 +113,17 @@ A grounded judgement of whether a Procedure may affect someone with a given Prof
 _Avoid_: Relevance score, match, confidence
 
 **Affected group**:
-An Employment status or Circumstance that a Procedure may affect, with how it affects it and the passage from a Key document that shows it. It is extracted once per Key document, not per person.
+An Employment status or Circumstance that a Procedure may affect, with how it affects it, its Impact level and the passage from a Key document that shows it. It is extracted once per Key document, not per person.
 _Avoid_: Target group, audience
+
+**Impact level**:
+How strongly a Procedure would change things for one Affected group: high, medium or low, set against a fixed rubric when the Affected group is extracted. It ranks and filters the Procedure list, so users see the most important Procedures first. It is not personal; whether a Procedure matters to one person is the Relevance assessment.
+
+- `HIGH`: changes pay, working time, job security or benefits, or adds a duty with sanctions.
+- `MEDIUM`: noticeably changes other rights or duties, such as leave, information rights or documentation duties with real effort.
+- `LOW`: formal or procedural changes, such as reporting formats, the responsible authority or clarifications.
+
+_Avoid_: Severity, priority, impact score
 
 **Verdict**:
 The outcome of a Relevance assessment: relevant, possibly relevant or not relevant. A Verdict without a cited passage can be at most "possibly relevant".

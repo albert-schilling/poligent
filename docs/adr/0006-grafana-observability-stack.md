@@ -6,7 +6,7 @@ All telemetry goes into one self-hosted Grafana stack, so metrics, traces and lo
 - **The Collector** passes metrics to Prometheus, traces to Tempo and logs to Loki.
 - **Grafana** shows all three. A latency spike links to its trace through exemplars, and a span links to the logs written during it.
 - **The frontend** uses the OpenTelemetry JS web SDK and sends traces and error logs to the Collector's OTLP HTTP endpoint, with CORS allowed for the frontend. Its API calls carry a `traceparent` header, so a single trace runs from the click in the browser to the LLM call. Before any public deployment, this endpoint needs rate limiting.
-- **Spring AI's model calls** appear as spans in Tempo. Prompt and completion text are off by default in Spring AI, so we turn them on explicitly.
+- **Spring AI's model calls** appear as spans in Tempo. Prompt and completion text are off by default in Spring AI, so we turn them on explicitly. Prompts contain the Profile and the user's question, which is acceptable only because traces stay on the local machine ([ADR 0004](0004-local-first-except-llm.md)). Before any public deployment, prompt and completion text must be turned off or the Profile removed from them.
 - **Eval runs** write a report file and also send their scores as metrics, so a Grafana dashboard tracks quality across runs.
 
 ## Considered Options
