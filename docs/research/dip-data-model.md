@@ -110,13 +110,13 @@ flowchart LR
 
 How our Legislative states map onto it:
 
-| Path | Legislative state |
-| --- | --- |
-| Bundesrat first pass, then Bundestag before committee referral | `INTRODUCED` |
-| Bundestag committees | `IN_DELIBERATION` |
-| Committee recommendation published | `DECISION_READY` |
-| Bundestag passed it, Bundesrat second pass and promulgation pending | `PASSED` |
-| Promulgated | `ENACTED` |
+| Path                                                                | Legislative state |
+| ------------------------------------------------------------------- | ----------------- |
+| Bundesrat first pass, then Bundestag before committee referral      | `INTRODUCED`      |
+| Bundestag committees                                                | `IN_DELIBERATION` |
+| Committee recommendation published                                  | `DECISION_READY`  |
+| Bundestag passed it, Bundesrat second pass and promulgation pending | `PASSED`          |
+| Promulgated                                                         | `ENACTED`         |
 
 Notes:
 

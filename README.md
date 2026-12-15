@@ -1,6 +1,6 @@
 # Poligent
 
-Poligent tracks German federal **labor-law legislation while it is still going through parliament** and answers one question: *could this affect me?*
+Poligent tracks German federal **labor-law legislation while it is still going through parliament** and answers one question: _could this affect me?_
 
 You describe your situation once, for example as an employee working shifts or as a freelancer who is also a parent. Poligent then assesses the bills in progress in the Bundestag against that description. Each answer cites the official documents it relies on and states clearly how open the outcome still is.
 
@@ -10,18 +10,18 @@ You describe your situation once, for example as an employee working shifts or a
 
 1. **Ingest.** Poligent fetches labor-law bills from the Bundestag's [DIP API](https://dip.bundestag.de/über-dip/hilfe/api). It maps their raw status to a small set of legislative states and embeds the key documents.
 2. **Retrieve.** It combines structured and semantic search over one Postgres + pgvector store.
-3. **Match.** Once per bill, an LLM extracts whom it affects and how, with a cited passage. Your profile is matched against that in code, without an LLM: *yes*, *possibly* or *no*.
-4. **Assess.** In the chat, an LLM decides whether a bill is *relevant*, *possibly relevant* or *not relevant* for your profile. It must give its reasoning and cite the passages it relies on.
+3. **Match.** Once per bill, an LLM extracts whom it affects and how, with a cited passage. Your profile is matched against that in code, without an LLM: _yes_, _possibly_ or _no_.
+4. **Assess.** In the chat, an LLM decides whether a bill is _relevant_, _possibly relevant_ or _not relevant_ for your profile. It must give its reasoning and cite the passages it relies on.
 
 ## Stack
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React, TanStack Router |
-| Backend | Kotlin, Spring Boot, Spring Modulith, Spring AI |
-| Database | PostgreSQL with pgvector |
+| Layer         | Technology                                      |
+| ------------- | ----------------------------------------------- |
+| Frontend      | React, TanStack Router                          |
+| Backend       | Kotlin, Spring Boot, Spring Modulith, Spring AI |
+| Database      | PostgreSQL with pgvector                        |
 | Observability | Grafana, Prometheus, Tempo, Loki, OpenTelemetry |
-| Tooling | Nx, Docker Compose |
+| Tooling       | Nx, Docker Compose                              |
 
 Everything runs locally in Docker. The only external calls go to the DIP API and to the LLM and embedding provider.
 

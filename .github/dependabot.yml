@@ -1,0 +1,30 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        update-types: [minor, patch]
+    ignore:
+      # Nx minors and majors go through `nx migrate`.
+      - dependency-name: nx
+        update-types: [version-update:semver-minor, version-update:semver-major]
+      - dependency-name: "@nx/*"
+        update-types: [version-update:semver-minor, version-update:semver-major]

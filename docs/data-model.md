@@ -172,21 +172,21 @@ Our own model of the legislative data, the same for every source. The rest of th
 
 One tracked Labor-law procedure.
 
-| Column | Meaning |
-| --- | --- |
-| `id` | Our ID. |
-| `source`, `source_id` | Where it comes from, for example `DIP` and the DIP Procedure ID. |
-| `electoral_term` | Electoral term, for example 21. |
-| `title`, `abstract` | The source's title and summary, in German. |
-| `source_status` | The source's status, stored raw. For DIP the DIP status ("Beratungsstand"). Input for `legislative_state`. |
-| `legislative_state` | Our Legislative state, mapped from `source_status` and `promulgated_on`. |
-| `merged_into_id` | The Procedure this one was merged into, found automatically or set by hand in the scope rules file. |
-| `consent_required` | The law needs the Bundesrat's consent ("zustimmungsbedürftig"), so the Bundesrat can still stop it after the Bundestag passed it. Empty for sources without a Bundesrat. |
-| `court_ruling` | The Federal Constitutional Court declared the law incompatible with the Basic Law after it was enacted. |
-| `promulgated_on` | Date the law was published in the Federal Law Gazette. |
-| `promulgation_citation` | Where it was published, for example "BGBl. I 2026 Nr. 225". |
-| `included_by` | Why we track it: `RULE` (source tags matched), `CLASSIFIER` (only the Scope classifier included it) or `MANUAL` (scope rules file). The UI marks the last two. |
-| `source_updated_at` | When the source last changed the record. |
+| Column                  | Meaning                                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`                    | Our ID.                                                                                                                                                                  |
+| `source`, `source_id`   | Where it comes from, for example `DIP` and the DIP Procedure ID.                                                                                                         |
+| `electoral_term`        | Electoral term, for example 21.                                                                                                                                          |
+| `title`, `abstract`     | The source's title and summary, in German.                                                                                                                               |
+| `source_status`         | The source's status, stored raw. For DIP the DIP status ("Beratungsstand"). Input for `legislative_state`.                                                               |
+| `legislative_state`     | Our Legislative state, mapped from `source_status` and `promulgated_on`.                                                                                                 |
+| `merged_into_id`        | The Procedure this one was merged into, found automatically or set by hand in the scope rules file.                                                                      |
+| `consent_required`      | The law needs the Bundesrat's consent ("zustimmungsbedürftig"), so the Bundesrat can still stop it after the Bundestag passed it. Empty for sources without a Bundesrat. |
+| `court_ruling`          | The Federal Constitutional Court declared the law incompatible with the Basic Law after it was enacted.                                                                  |
+| `promulgated_on`        | Date the law was published in the Federal Law Gazette.                                                                                                                   |
+| `promulgation_citation` | Where it was published, for example "BGBl. I 2026 Nr. 225".                                                                                                              |
+| `included_by`           | Why we track it: `RULE` (source tags matched), `CLASSIFIER` (only the Scope classifier included it) or `MANUAL` (scope rules file). The UI marks the last two.           |
+| `source_updated_at`     | When the source last changed the record.                                                                                                                                 |
 
 Constraints:
 
@@ -200,22 +200,22 @@ Constraints:
 
 A source's broad topics, such as DIP's Subject areas, and which Procedure has which. About 30 rows for DIP. Each source keeps its own list; we don't map them onto a shared one.
 
-| Column | Meaning |
-| --- | --- |
-| `id` | Our ID. |
+| Column           | Meaning                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| `id`             | Our ID.                                                                                    |
 | `source`, `name` | The source and its original name, for example "Arbeit und Beschäftigung". Unique together. |
-| `label_en` | English label for the UI, curated in the migration. |
+| `label_en`       | English label for the UI, curated in the migration.                                        |
 
 ### `descriptors` and `procedure_descriptors`
 
 The source's controlled keywords, such as DIP's Descriptors, and which Procedure has which. DIP gives Descriptors no ID, so `(source, name, type)` is unique.
 
-| Column | Meaning |
-| --- | --- |
-| `id` | Our ID. |
-| `source`, `name` | The source and the original keyword, for example "Mindestlohn". |
-| `type` | Our mapping of the source's type: `CONCEPT` (DIP: "Sachbegriffe"), `LAW` ("Rechtsmaterialien"), `INSTITUTION` ("Institutionen"), `PLACE` ("Geograph. Begriffe"), `PERSON` ("Personen") or `FREE` ("Freier Deskriptor"). |
-| `central` | On the link table: it is a Central descriptor of this Procedure (DIP: `fundstelle: true`). |
+| Column           | Meaning                                                                                                                                                                                                                 |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | Our ID.                                                                                                                                                                                                                 |
+| `source`, `name` | The source and the original keyword, for example "Mindestlohn".                                                                                                                                                         |
+| `type`           | Our mapping of the source's type: `CONCEPT` (DIP: "Sachbegriffe"), `LAW` ("Rechtsmaterialien"), `INSTITUTION` ("Institutionen"), `PLACE` ("Geograph. Begriffe"), `PERSON` ("Personen") or `FREE` ("Freier Deskriptor"). |
+| `central`        | On the link table: it is a Central descriptor of this Procedure (DIP: `fundstelle: true`).                                                                                                                              |
 
 Which Descriptors count as labor-related is not stored here. That belongs to the scope rule in `ingestion`.
 
@@ -223,72 +223,72 @@ Which Descriptors count as labor-related is not stored here. That belongs to the
 
 One Procedure step. A new row is a Status change.
 
-| Column | Meaning |
-| --- | --- |
-| `id` | Our ID. |
-| `source`, `source_id` | Source and the source's step ID. Unique together. |
-| `procedure_id` | The Procedure it belongs to. |
-| `title` | The kind of step, for example "1. Beratung" (first reading). |
-| `chamber` | The Chamber: `BUNDESTAG` or `BUNDESRAT` (DIP: `BT`, `BR`). |
-| `occurred_on` | The day the step happened in parliament. |
-| `printed_paper_id` | The Printed paper the step refers to. A DIP step refers to exactly one document ("fundstelle"); this is empty if that document is a plenary protocol, which we don't store. |
-| `first_ingested_at` | When `ingestion` first stored the step. Written once, never updated. DIP often adds a step days after `occurred_on`, so this, not `occurred_on`, decides what is new for the user and when a Status change event fires. |
-| `source_updated_at` | When the source last changed the record. A new value on a known step is a silent correction, not a Status change. |
+| Column                | Meaning                                                                                                                                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | Our ID.                                                                                                                                                                                                                 |
+| `source`, `source_id` | Source and the source's step ID. Unique together.                                                                                                                                                                       |
+| `procedure_id`        | The Procedure it belongs to.                                                                                                                                                                                            |
+| `title`               | The kind of step, for example "1. Beratung" (first reading).                                                                                                                                                            |
+| `chamber`             | The Chamber: `BUNDESTAG` or `BUNDESRAT` (DIP: `BT`, `BR`).                                                                                                                                                              |
+| `occurred_on`         | The day the step happened in parliament.                                                                                                                                                                                |
+| `printed_paper_id`    | The Printed paper the step refers to. A DIP step refers to exactly one document ("fundstelle"); this is empty if that document is a plenary protocol, which we don't store.                                             |
+| `first_ingested_at`   | When `ingestion` first stored the step. Written once, never updated. DIP often adds a step days after `occurred_on`, so this, not `occurred_on`, decides what is new for the user and when a Status change event fires. |
+| `source_updated_at`   | When the source last changed the record. A new value on a known step is a silent correction, not a Status change.                                                                                                       |
 
 ### `entries_into_force`
 
 When an enacted law starts to apply. One law can have several dates, for example most articles the day after promulgation and one article months later.
 
-| Column | Meaning |
-| --- | --- |
-| `id` | Our ID. |
-| `procedure_id` | The enacted Procedure. |
-| `applies_from` | The day these parts start to apply. |
-| `explanation` | Which parts, as the source states it, for example "Art. 1 bis 3". |
+| Column         | Meaning                                                           |
+| -------------- | ----------------------------------------------------------------- |
+| `id`           | Our ID.                                                           |
+| `procedure_id` | The enacted Procedure.                                            |
+| `applies_from` | The day these parts start to apply.                               |
+| `explanation`  | Which parts, as the source states it, for example "Art. 1 bis 3". |
 
 ### `printed_papers`
 
 A Printed paper linked from a Procedure step: bills, committee recommendations, Bundesrat decisions and so on.
 
-| Column | Meaning |
-| --- | --- |
-| `id` | Our ID. |
-| `source`, `source_id` | Source and the source's document ID. Unique together. |
-| `document_number` | The official number, for example "21/3207" (Bundestag) or "553/25" (Bundesrat). |
-| `source_type` | The source's document type, stored raw, for example "Gesetzentwurf". |
-| `document_type` | Our type, mapped from `source_type`: `BILL`, `COMMITTEE_RECOMMENDATION`, `AMENDMENT`, `STATEMENT`, `DECISION` or `OTHER`. The UI shows papers by this type. |
-| `chamber` | Chamber that published it. |
-| `published_on` | Publication date printed on the paper. |
-| `pdf_url` | Link to the official PDF. |
-| `key_document` | We analyse its full text: it is the Bill or the Committee recommendation. Other papers are only listed with their link. |
-| `full_text` | Text extracted from the PDF, only for Key documents. It is the source for `chunks` and Effect extraction, and the reference for checking that cited passages exist verbatim. |
+| Column                | Meaning                                                                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | Our ID.                                                                                                                                                                      |
+| `source`, `source_id` | Source and the source's document ID. Unique together.                                                                                                                        |
+| `document_number`     | The official number, for example "21/3207" (Bundestag) or "553/25" (Bundesrat).                                                                                              |
+| `source_type`         | The source's document type, stored raw, for example "Gesetzentwurf".                                                                                                         |
+| `document_type`       | Our type, mapped from `source_type`: `BILL`, `COMMITTEE_RECOMMENDATION`, `AMENDMENT`, `STATEMENT`, `DECISION` or `OTHER`. The UI shows papers by this type.                  |
+| `chamber`             | Chamber that published it.                                                                                                                                                   |
+| `published_on`        | Publication date printed on the paper.                                                                                                                                       |
+| `pdf_url`             | Link to the official PDF.                                                                                                                                                    |
+| `key_document`        | We analyse its full text: it is the Bill or the Committee recommendation. Other papers are only listed with their link.                                                      |
+| `full_text`           | Text extracted from the PDF, only for Key documents. It is the source for `chunks` and Effect extraction, and the reference for checking that cited passages exist verbatim. |
 
 ### `chunks`
 
 Key document text cut into pieces of a few hundred words for semantic search. They are derived from `full_text` and can be rebuilt at any time.
 
-| Column | Meaning |
-| --- | --- |
-| `id` | Our ID. |
-| `printed_paper_id` | The Key document the chunk comes from. |
-| `procedure_id` | Its Procedure, so a search can be limited to one Procedure. |
-| `position` | Order within the paper. Unique per paper. |
-| `text` | The chunk's text. |
-| `embedding` | Its vector (pgvector), for similarity search. |
-| `embedding_model` | The model that produced the vector. Chunks are re-embedded when it changes. |
+| Column             | Meaning                                                                     |
+| ------------------ | --------------------------------------------------------------------------- |
+| `id`               | Our ID.                                                                     |
+| `printed_paper_id` | The Key document the chunk comes from.                                      |
+| `procedure_id`     | Its Procedure, so a search can be limited to one Procedure.                 |
+| `position`         | Order within the paper. Unique per paper.                                   |
+| `text`             | The chunk's text.                                                           |
+| `embedding`        | Its vector (pgvector), for similarity search.                               |
+| `embedding_model`  | The model that produced the vector. Chunks are re-embedded when it changes. |
 
 ### Matching tables
 
-Whom a Procedure affects, and how ([ADR 0008](adr/0008-normalized-affected-groups.md)). An Affected group only says *who*, as a set of Criteria, and is shared by every Procedure that addresses it. An Effect says *how* one Procedure affects one group. Groups are derived data: when the attribute list changes in meaning, the affected Key documents are extracted again.
+Whom a Procedure affects, and how ([ADR 0008](adr/0008-normalized-affected-groups.md)). An Affected group only says _who_, as a set of Criteria, and is shared by every Procedure that addresses it. An Effect says _how_ one Procedure affects one group. Groups are derived data: when the attribute list changes in meaning, the affected Key documents are extracted again.
 
 #### `profile_attributes`
 
 The kinds of facts a Profile can hold. Filled by a Flyway migration. At startup, the backend checks the table against the Kotlin attribute list and refuses to start if they differ. Allowed values of `ENUM` and `ENUM_SET` attributes are checked in Kotlin.
 
-| Column | Meaning |
-| --- | --- |
-| `id` | Our ID. |
-| `name` | For example `employment` or `company_size`. Unique. |
+| Column | Meaning                                                                                                                |
+| ------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `id`   | Our ID.                                                                                                                |
+| `name` | For example `employment` or `company_size`. Unique.                                                                    |
 | `type` | `ENUM` (pick one), `ENUM_SET` (pick several), `BOOLEAN` (yes or no) or `NUMBER` (a number, or a range in the Profile). |
 
 `age` is not an attribute of its own: the Profile stores `birth_year`, and matching derives the age on the day it runs. Criteria can use either, for example `age LT 18` or `birth_year LT 1964`.
@@ -299,13 +299,13 @@ The backend serves the attribute list (types, allowed values, labels) through th
 
 An Affected group is a unique set of Criteria, joined by AND. Each row of the link table is one Criterion of the group. Groups never change: different criteria make a different group.
 
-| Column | Meaning |
-| --- | --- |
-| `affected_groups.id` | Our ID. |
+| Column                         | Meaning                                                                                                                                                                                                                                                                           |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `affected_groups.id`           | Our ID.                                                                                                                                                                                                                                                                           |
 | `affected_groups.criteria_key` | The group's criteria as one canonical text: each `profile_attribute_id operator value`, sorted and joined. Unique, so each set exists once. A database can't enforce uniqueness of a set of rows in a link table, so this key does it. Written once, together with the link rows. |
-| `profile_attribute_id` | The attribute the Criterion checks. |
-| `operator` | `EQ`, `NEQ` (for `ENUM`, `BOOLEAN`, `NUMBER`), `CONTAINS`, `NOT_CONTAINS` (for `ENUM_SET`), `GT`, `GTE`, `LT`, `LTE` (for `NUMBER`). |
-| `value` | The value to compare with, in canonical text form, for example `EMPLOYER`, `true` or `50`. |
+| `profile_attribute_id`         | The attribute the Criterion checks.                                                                                                                                                                                                                                               |
+| `operator`                     | `EQ`, `NEQ` (for `ENUM`, `BOOLEAN`, `NUMBER`), `CONTAINS`, `NOT_CONTAINS` (for `ENUM_SET`), `GT`, `GTE`, `LT`, `LTE` (for `NUMBER`).                                                                                                                                              |
+| `value`                        | The value to compare with, in canonical text form, for example `EMPLOYER`, `true` or `50`.                                                                                                                                                                                        |
 
 A group can have two Criteria on the same attribute, for example `company_size GT 10` and `company_size LT 50`. Groups that no Effect points to anymore are deleted. Renaming an allowed value means one `UPDATE` on `value` plus recomputing the affected keys, in the same migration.
 
@@ -313,19 +313,19 @@ A group can have two Criteria on the same attribute, for example `company_size G
 
 How one Procedure affects one Affected group, extracted by the LLM from one Key document ([ADR 0007](adr/0007-llm-scope-classifier-and-affected-groups.md)). A Procedure can have several Effects, also several on the same group.
 
-| Column | Meaning |
-| --- | --- |
-| `id` | Our ID. |
-| `procedure_id` | The Procedure. |
-| `printed_paper_id` | The Key document it was extracted from. |
-| `affected_group_id` | Whom it affects. |
-| `addressee_quote` | Whom the law addresses, quoted verbatim from the Key document, for example "Arbeitnehmerinnen und Arbeitnehmer". Checked like `cited_passage`. |
-| `effect` | How the Procedure affects them, in one or two sentences. |
-| `impact_level` | Impact level: `HIGH`, `MEDIUM` or `LOW`. |
-| `fully_mapped` | False if the law addresses a narrower group than our attributes can express, for example minimum-wage earners when the Profile has no wage. Then a Profile matches at most `POSSIBLY`. |
-| `cited_passage` | The verbatim passage from the Key document that shows the Effect. Required. |
-| `model`, `prompt_version` | Which model and prompt produced the row. |
-| `attributes_version` | A hash of the attribute list (names, types, allowed values) the extraction used, computed at startup. A changed hash tells us the attribute list changed, not the prompt, so only the Effects that use the changed attributes, or are not fully mapped, are extracted again. |
+| Column                    | Meaning                                                                                                                                                                                                                                                                      |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                      | Our ID.                                                                                                                                                                                                                                                                      |
+| `procedure_id`            | The Procedure.                                                                                                                                                                                                                                                               |
+| `printed_paper_id`        | The Key document it was extracted from.                                                                                                                                                                                                                                      |
+| `affected_group_id`       | Whom it affects.                                                                                                                                                                                                                                                             |
+| `addressee_quote`         | Whom the law addresses, quoted verbatim from the Key document, for example "Arbeitnehmerinnen und Arbeitnehmer". Checked like `cited_passage`.                                                                                                                               |
+| `effect`                  | How the Procedure affects them, in one or two sentences.                                                                                                                                                                                                                     |
+| `impact_level`            | Impact level: `HIGH`, `MEDIUM` or `LOW`.                                                                                                                                                                                                                                     |
+| `fully_mapped`            | False if the law addresses a narrower group than our attributes can express, for example minimum-wage earners when the Profile has no wage. Then a Profile matches at most `POSSIBLY`.                                                                                       |
+| `cited_passage`           | The verbatim passage from the Key document that shows the Effect. Required.                                                                                                                                                                                                  |
+| `model`, `prompt_version` | Which model and prompt produced the row.                                                                                                                                                                                                                                     |
+| `attributes_version`      | A hash of the attribute list (names, types, allowed values) the extraction used, computed at startup. A changed hash tells us the attribute list changed, not the prompt, so only the Effects that use the changed attributes, or are not fully mapped, are extracted again. |
 
 When a Key document is extracted again, its Effects are replaced in one transaction. If the new result fails a check, the old one stays.
 
@@ -339,11 +339,11 @@ Besides these tables, `ingestion` has a **scope rules file** in the repo, one pe
 
 Where the last sync stopped. One row per slice of a source that we sync.
 
-| Column | Meaning |
-| --- | --- |
-| `source`, `scope` | The slice, for example `DIP` and `wp21-gesetzgebung`: all legislative Procedures of term 21. |
+| Column            | Meaning                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `source`, `scope` | The slice, for example `DIP` and `wp21-gesetzgebung`: all legislative Procedures of term 21.                              |
 | `high_water_mark` | The latest change time seen. The next sync asks the source only for records changed since then, minus one day of overlap. |
-| `last_run_at` | When the last sync finished. An alert fires if it gets too old. |
+| `last_run_at`     | When the last sync finished. An alert fires if it gets too old.                                                           |
 
 ### `source_records`
 
@@ -353,24 +353,24 @@ Where the last sync stopped. One row per slice of a source that we sync.
 - tell a new step (Status change) from a changed one (correction);
 - notice when a Procedure we skipped gets labor-related tags later.
 
-| Column | Meaning |
-| --- | --- |
+| Column                        | Meaning                                                 |
+| ----------------------------- | ------------------------------------------------------- |
 | `source`, `kind`, `source_id` | The source, `PROCEDURE` or `STEP`, and the source's ID. |
-| `parent_source_id` | For a step, its Procedure's source ID. |
-| `source_updated_at` | When the source last changed the record. |
+| `parent_source_id`            | For a step, its Procedure's source ID.                  |
+| `source_updated_at`           | When the source last changed the record.                |
 
 ### `scope_decisions`
 
 The Scope classifier's decision for each Procedure the scope rule rejected. It stops us from asking the LLM twice about the same input.
 
-| Column | Meaning |
-| --- | --- |
-| `source`, `source_id` | The Procedure. |
-| `in_scope` | The decision: does the Procedure belong to the tracked scope (today: labor law)? |
-| `reason` | The classifier's short reason. |
-| `input_hash` | Hash of the classifier's input (title, abstract, Subject areas, Descriptors). The classifier only runs again if it changes. |
-| `model`, `prompt_version` | Which model and prompt decided. |
-| `decided_at` | When. |
+| Column                    | Meaning                                                                                                                     |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `source`, `source_id`     | The Procedure.                                                                                                              |
+| `in_scope`                | The decision: does the Procedure belong to the tracked scope (today: labor law)?                                            |
+| `reason`                  | The classifier's short reason.                                                                                              |
+| `input_hash`              | Hash of the classifier's input (title, abstract, Subject areas, Descriptors). The classifier only runs again if it changes. |
+| `model`, `prompt_version` | Which model and prompt decided.                                                                                             |
+| `decided_at`              | When.                                                                                                                       |
 
 ## `assessment` module
 

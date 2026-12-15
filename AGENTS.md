@@ -28,6 +28,7 @@ Keep responses short: the answer, the key facts and what you need from the user.
 
 - **Data model.** Every schema change (Flyway migration) updates `docs/data-model.md` and its diagram.
 - **Architecture.** Every change that adds, removes or rewires a module, an external system or a data flow updates `docs/architecture.md` and its diagram.
+- **Canon.** Every new or changed convention (in `docs/conventions/`, `AGENTS.md` or a tool config) that could help other repos gets an item in `canonize.md`, in the format the `canonize` skill describes.
 
 ## Agent skills
 
