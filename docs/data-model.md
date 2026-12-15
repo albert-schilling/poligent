@@ -1,6 +1,6 @@
 # Data model
 
-Status: draft. No code or migration exists yet. Update this file in the same change as any schema change (Flyway migration).
+Status: draft. The tables below are planned; so far the only migration (`V1__enable_pgvector.sql`) enables the pgvector extension. Update this file in the same change as any schema change (Flyway migration).
 
 Each backend module owns its tables ([ADR 0005](adr/0005-modular-monolith-with-spring-modulith.md)). By default, no module reads or joins another module's tables, and there are no foreign keys between them. Exceptions need an ADR. Naming, IDs, value sets and constraints follow [conventions](conventions/postgres.md).
 

@@ -6,3 +6,10 @@ node_modules/
 
 # Agent worktrees: a second copy of the repo confuses Nx and formatters
 .claude/worktrees/
+
+# Gradle and Kotlin build output
+.gradle/
+.kotlin/
+build/
+# Compile output of the VS Code Kotlin and Java extensions
+bin/

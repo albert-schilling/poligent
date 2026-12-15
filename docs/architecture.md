@@ -1,6 +1,6 @@
 # Architecture
 
-Status: draft. No code exists yet. Update this file in the same change as anything that adds, removes or rewires a module, an external system or a data flow. The ADRs in [docs/adr/](adr/) say why; this file shows how the system looks now.
+Status: draft. Only the skeleton exists: the backend in `apps/api` with three empty modules, and Postgres, both started by `compose.yaml`. The rest is planned. Update this file in the same change as anything that adds, removes or rewires a module, an external system or a data flow. The ADRs in [docs/adr/](adr/) say why; this file shows how the system looks now.
 
 ## Overview
 
