@@ -11,6 +11,7 @@ Applies to every repo.
 - Decision records (ADRs, PRDs, issues) name tools, not versions. `package.json` and the lockfiles pin versions. State a minimum only when a decision depends on it.
 - Comments give the reason in words. They cite no grilling question numbers or chat sessions. If a comment needs a source, name the document.
 - Config files stay close to tool defaults. Each deviation gets a one-line comment saying why.
+- Config files hold only what differs from the defaults. Don't add a setting or a file that repeats a default: generators often write them out, so remove them. Like this, every line in a config means something.
 
 ## Code
 

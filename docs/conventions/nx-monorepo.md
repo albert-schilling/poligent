@@ -21,3 +21,4 @@ The repo is an Nx monorepo for the backend, the web app and the eval suite ([ADR
 - Nx counts a file towards no project unless it lies under a project's folder, so a change only to such a file triggers no affected target. Make the folder a project without targets and add it to `implicitDependencies` where a check depends on it.
 - `nx affected` in CI needs the full git history (`fetch-depth: 0`) and `nrwl/nx-set-shas` to find the last green commit on main. That action needs `actions: read`.
 - `nx` and `lefthook` need no install script: Nx's only updates the Nx Cloud client, lefthook's only runs `lefthook install`, which the `prepare` script already does.
+- `@nx/gradle` names projects by their Gradle path (`:apps:api`). Include the Gradle project under a short name (`include("api")` with `projectDir` set), and give it a `project.json` with `name` and tags, like any other Nx project.

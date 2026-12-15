@@ -28,3 +28,21 @@ updates:
         update-types: [version-update:semver-minor, version-update:semver-major]
       - dependency-name: "@nx/*"
         update-types: [version-update:semver-minor, version-update:semver-major]
+
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      gradle:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories:
+      - /apps/api
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

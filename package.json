@@ -7,6 +7,7 @@
     "validate:repo": "oxfmt --check && nx sync:check"
   },
   "devDependencies": {
+    "@nx/gradle": "24.1.1",
     "lefthook": "2.3.2",
     "nx": "24.1.1",
     "oxfmt": "0.82.0",

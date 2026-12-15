@@ -1,0 +1,21 @@
+{
+  // Free setup for Kotlin and Gradle, without the Java language servers.
+  "recommendations": [
+    "jetbrains.kotlin-server",
+    "vscjava.vscode-gradle",
+    "ms-azuretools.vscode-containers",
+    "nrwl.angular-console",
+    "oxc.oxc-vscode",
+    "github.vscode-github-actions"
+  ],
+  // Overlap with kotlin-server, or need the Red Hat Java server, which we don't use.
+  "unwantedRecommendations": [
+    "redhat.java",
+    "oracle.oracle-java",
+    "vscjava.vscode-java-pack",
+    "vscjava.vscode-java-debug",
+    "vmware.vscode-spring-boot",
+    "vscjava.vscode-spring-boot-dashboard",
+    "jetbrains.intellij-server"
+  ]
+}
