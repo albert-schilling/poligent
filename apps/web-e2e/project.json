@@ -1,0 +1,14 @@
+{
+  "name": "web-e2e",
+  "tags": ["type:e2e", "scope:web"],
+  "implicitDependencies": ["web", "api"],
+  "targets": {
+    "lint": {
+      "command": "oxlint --type-aware --report-unused-disable-directives-severity=error apps/web-e2e",
+      "cache": true,
+      "configurations": {
+        "ci": { "args": "--deny-warnings" }
+      }
+    }
+  }
+}

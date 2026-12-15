@@ -50,3 +50,17 @@ Since 43db47b (last canonize run).
 - Source: apps/web/src/lib/test.ts
 - Topic: typescript.md
 - Wording: A Vitest fixture without dependencies needs `async ({}, use)`: Vitest reads the dependencies from that pattern. Disable `no-empty-pattern` on that line.
+
+## End-to-end tests run against the whole Compose stack
+
+- Status: open
+- Source: apps/web-e2e/, docs/conventions/web.md
+- Topic: web.md (replaces "`nx e2e` starts the dev server first")
+- Wording: Playwright for end-to-end tests, in their own project `apps/<app>-e2e` with `implicitDependencies` on the app and the backend, so `nx affected` runs them when either changes. They run against the whole Docker Compose stack, as users get it: Playwright's `webServer` runs `docker compose up --build`, waits until the backend answers through the web server, and stops it with SIGTERM. Locally, an already running stack is reused.
+
+## e2e projects get their own type tag
+
+- Status: open
+- Source: apps/web-e2e/project.json, docs/conventions/nx-monorepo.md
+- Topic: nx-monorepo.md
+- Wording: End-to-end projects get the tag `type:e2e`, next to `app`, `lib` and `tool`.

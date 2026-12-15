@@ -7,9 +7,11 @@ node_modules/
 # Agent worktrees: a second copy of the repo confuses Nx and formatters
 .claude/worktrees/
 
-# Web build output
+# Web build output and test reports
 dist/
 out-tsc/
+playwright-report/
+test-results/
 
 # Gradle and Kotlin build output
 .gradle/

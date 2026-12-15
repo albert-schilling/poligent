@@ -8,6 +8,8 @@
 **/build
 **/dist
 **/out-tsc
+**/playwright-report
+**/test-results
 **/bin
 .gradle
 .kotlin

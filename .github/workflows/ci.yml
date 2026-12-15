@@ -29,10 +29,29 @@ jobs:
           # nx affected compares against the last green commit on main.
           fetch-depth: 0
       - uses: ./.github/actions/setup
-      # Component tests run in Chromium, so install it only when the web app is affected.
-      - name: Install Chromium
-        run: |
-          if pnpm nx show projects --affected --json | grep -q '"web"'; then
-            pnpm --filter @poligent/web exec playwright install --with-deps chromium
-          fi
+      # Component tests run in Chromium.
+      - uses: ./.github/actions/chromium
       - run: pnpm validate
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # nx-set-shas reads past workflow runs to find the last green commit on main.
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # nx affected compares against the last green commit on main.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/chromium
+      # Playwright starts the whole stack with docker compose.
+      - run: pnpm nx affected -t e2e
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: apps/web-e2e/playwright-report/
+          retention-days: 7
