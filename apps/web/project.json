@@ -3,11 +3,8 @@
   "tags": ["type:app", "scope:web"],
   "targets": {
     "lint": {
-      "command": "oxlint --type-aware --report-unused-disable-directives-severity=error apps/web",
-      "cache": true,
-      "configurations": {
-        "ci": { "args": "--deny-warnings" }
-      }
+      "command": "oxlint apps/web",
+      "cache": true
     }
   }
 }

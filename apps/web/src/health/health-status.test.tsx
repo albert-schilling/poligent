@@ -2,7 +2,7 @@ import { HttpResponse, http } from "msw";
 import { describe, expect } from "vitest";
 import { renderWithProviders } from "#/lib/render-with-providers.tsx";
 import { test } from "#/lib/test.ts";
-import { HealthStatus } from "./HealthStatus.tsx";
+import { HealthStatus } from "./health-status.tsx";
 
 describe("HealthStatus", () => {
   test("shows the backend's status", async () => {

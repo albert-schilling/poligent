@@ -5,9 +5,10 @@ on:
   push:
     branches: [main]
 
+# Pull requests cancel older runs; runs on main always finish.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -18,7 +19,8 @@ env:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # About 2 min; cold Gradle and pnpm caches make it slower.
+    timeout-minutes: 10
     permissions:
       contents: read
       # nx-set-shas reads past workflow runs to find the last green commit on main.
@@ -29,13 +31,15 @@ jobs:
           # nx affected compares against the last green commit on main.
           fetch-depth: 0
       - uses: ./.github/actions/setup
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
       # Component tests run in Chromium.
       - uses: ./.github/actions/chromium
       - run: pnpm validate
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # About 3 min; building the Docker images without cache makes it slower.
+    timeout-minutes: 15
     permissions:
       contents: read
       # nx-set-shas reads past workflow runs to find the last green commit on main.
@@ -46,6 +50,7 @@ jobs:
           # nx affected compares against the last green commit on main.
           fetch-depth: 0
       - uses: ./.github/actions/setup
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
       - uses: ./.github/actions/chromium
       # Playwright starts the whole stack with docker compose.
       - run: pnpm nx affected -t e2e

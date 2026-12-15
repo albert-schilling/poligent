@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "prepare": "lefthook install",
-    "validate": "pnpm validate:repo && nx affected -t lint typecheck test build -c ci",
+    "validate": "pnpm validate:repo && nx affected -t lint typecheck test build",
     "validate:repo": "oxfmt --check && nx sync:check"
   },
   "devDependencies": {

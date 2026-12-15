@@ -1,5 +1,5 @@
 name: Setup
-description: Restores the Nx cache, installs Java, Gradle, pnpm, Node and dependencies, and sets the Nx base and head SHAs.
+description: Restores the Nx cache, installs Java, Gradle, pnpm, Node and dependencies.
 
 runs:
   using: composite
@@ -23,4 +23,3 @@ runs:
         cache: pnpm
     - run: pnpm install --frozen-lockfile
       shell: bash
-    - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0

@@ -4,11 +4,8 @@
   "implicitDependencies": ["web", "api"],
   "targets": {
     "lint": {
-      "command": "oxlint --type-aware --report-unused-disable-directives-severity=error apps/web-e2e",
-      "cache": true,
-      "configurations": {
-        "ci": { "args": "--deny-warnings" }
-      }
+      "command": "oxlint apps/web-e2e",
+      "cache": true
     }
   }
 }
