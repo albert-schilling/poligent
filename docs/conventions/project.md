@@ -1,0 +1,22 @@
+# Project
+
+Rules only this repo has. Domain terms are in [GLOSSARY.md](../../GLOSSARY.md), decisions in [docs/adr/](../adr/).
+
+## Language
+
+- **English first.** Use English terms in code, database and docs. Add the German or source original in brackets or quotes only where it helps, for example Subject area ("Sachgebiet"). The glossary lists the aliases.
+- Source field names (for example DIP's `aktualisiert`) only appear where we describe the source API. Our own columns and fields translate them (`source_updated_at`).
+
+## Backend modules
+
+- **References across modules.** `ingestion` refers to records by `(source, source_id)`, because that is all it knows. Other modules pass our own IDs that they got from `legislation`'s public API.
+
+## Personal data
+
+- The backend stores no personal data. The Profile lives in the browser and is only sent with a request, always in the body of a `POST`, never in the URL, because URLs end up in access logs and traces.
+- Logs and metrics never contain the Profile or the user's questions. Traces do, through the prompt text, but only while they stay local ([ADR 0006](../adr/0006-grafana-observability-stack.md)).
+
+## LLM calls
+
+- Every LLM and embedding call records its duration, model, input tokens, output tokens and cached input tokens (plus reasoning tokens where the model reports them) as metrics and span attributes, so costs and latency show up in Grafana.
+- Every stored LLM result records its `model` and `prompt_version`. Results that depend on the Profile attribute list also record its hash (`attributes_version`).

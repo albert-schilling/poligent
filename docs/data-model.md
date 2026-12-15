@@ -2,16 +2,16 @@
 
 Status: draft. No code or migration exists yet. Update this file in the same change as any schema change (Flyway migration).
 
-Each backend module owns its tables ([ADR 0005](adr/0005-modular-monolith-with-spring-modulith.md)). By default, no module reads or joins another module's tables, and there are no foreign keys between them. Exceptions need an ADR. Naming, IDs, value sets and constraints follow [conventions.md](conventions.md).
+Each backend module owns its tables ([ADR 0005](adr/0005-modular-monolith-with-spring-modulith.md)). By default, no module reads or joins another module's tables, and there are no foreign keys between them. Exceptions need an ADR. Naming, IDs, value sets and constraints follow [conventions](conventions/postgres.md).
 
 ## In short
 
 - **One store.** One Postgres database holds the relational data and, with pgvector, the embeddings ([ADR 0003](adr/0003-postgres-pgvector-single-store.md)).
 - **Normalized tables, owned by modules.** A Procedure has steps, printed papers and their chunks. Subject areas and descriptors are lookup tables with link tables. `ingestion` keeps the sync state and cached scope decisions, and `legislation` keeps the cleaned-up data.
-- **Ready for more sources.** Every record keeps its `source` and `source_id` next to our own UUIDv7 `id` ([conventions.md](conventions.md)).
+- **Ready for more sources.** Every record keeps its `source` and `source_id` next to our own UUIDv7 `id` ([conventions](conventions/postgres.md)).
 - **Matching is data, not LLM calls per user.** An LLM extracts Effects once per Key document. Each Effect points to an Affected group: Criteria over Profile attributes, stored once per distinct group. Matching a Profile is then a check in code ([ADR 0008](adr/0008-normalized-affected-groups.md)).
 - **EAV-style criteria.** `affected_group_criteria` stores rows of attribute, operator and value (entity-attribute-value), with the attributes listed in `profile_attributes`. A new attribute is one row added by a data migration plus Kotlin code, not a new column. The cost: `value` is text, so the code checks it against the attribute's type, not the database.
-- **No personal data.** The Profile stays in the browser and is never stored ([conventions.md](conventions.md)).
+- **No personal data.** The Profile stays in the browser and is never stored ([conventions](conventions/project.md)).
 
 ## Diagram
 

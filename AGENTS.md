@@ -11,16 +11,23 @@ Keep responses short: the answer, the key facts and what you need from the user.
 
 ## Conventions
 
-Before creating files, naming things, adding projects or changing API types, read `docs/conventions.md`. It covers language, module boundaries, database naming, API types and LLM telemetry.
+- Read `docs/conventions/general.md` before you write code, docs or config, file an issue or open a PR.
+- Read `docs/conventions/project.md` before you name things, touch personal data or add an LLM call.
+- Read `docs/conventions/github.md` before you change CI workflows or Dependabot.
+- Read `docs/conventions/nx-monorepo.md` before you add a project or change Nx config.
+- Read `docs/conventions/pnpm.md` before you add or update a JavaScript dependency.
+- Read `docs/conventions/modular-monolith.md` before you add or change a backend module.
+- Read `docs/conventions/kotlin-spring.md` before you write backend code.
+- Read `docs/conventions/postgres.md` before you write a migration or a query.
+- Read `docs/conventions/api.md` before you change an API type or endpoint.
+- Read `docs/conventions/typescript.md` before you write TypeScript.
+- Read `docs/conventions/react.md` before you write React components.
+- Read `docs/conventions/web.md` before you change the web app's build, routes or e2e tests.
 
-Always, in the same change:
+## Always, in the same change
 
 - **Data model.** Every schema change (Flyway migration) updates `docs/data-model.md` and its diagram.
 - **Architecture.** Every change that adds, removes or rewires a module, an external system or a data flow updates `docs/architecture.md` and its diagram.
-
-## Pull requests
-
-Every visible change gets before and after screenshots in its PR. Take them with Playwright.
 
 ## Agent skills
 
