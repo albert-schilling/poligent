@@ -12,6 +12,25 @@ Poligent tracks German federal **labor-law Procedures while they are still in pr
 
 Existing tools, such as gesetze-im-internet.de and buzer.de, search enacted law. Tracking Procedures that are still in progress, matched to a person, is a use case those tools leave open, and it calls for an agentic pipeline instead of a single RAG lookup.
 
+## Target user
+
+Employees in Germany who want to know whether a labor-law bill still in parliament may affect them, and when. Hardly anyone tells them early: they usually hear of a law once it is enacted. The long-term vision is any citizen.
+
+Companies are not the target user. Large firms already follow bills through lawyers, associations and monitoring services. Small employers are a possible later segment, but they need a different Profile and different answers.
+
+## Success metrics
+
+Scored on the test set in `eval/`. Verdict accuracy is the lead metric; the others are tracked but come second.
+
+| Metric                         | Measured as                                                                                    | Target                                          |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| **Verdict accuracy** (lead)    | Share of cases whose Verdict matches the expected one exactly                                  | ≥ 80 %                                          |
+| **Hard errors** (part of lead) | Share of cases where "relevant" and "not relevant" are swapped                                 | ≤ 5 %                                           |
+| Grounding                      | Share of claims backed by a cited passage that supports them (LLM judge, spot-checked by hand) | ≥ 95 %                                          |
+| No false alarms                | Share of cases where nothing applies that get the "nothing found" answer                       | ≥ 90 %                                          |
+| Coverage                       | Labor-law Procedures of Electoral term 21 loaded; share mapped to `UNKNOWN`                    | 100 % loaded, < 5 % `UNKNOWN`                   |
+| Speed and cost                 | p95 time to a full answer; LLM cost per answer                                                 | < 10 s, < 2 cents (guesses, to check after #13) |
+
 ## Scope (v1)
 
 - **In scope**: Procedures of type Gesetzgebung in Electoral term 21, limited to labor-law Procedures.
@@ -86,7 +105,7 @@ Built before the retrieval code and run with `nx eval`.
 - **Retrieval**: 15–20 questions, each with the Procedures it should find, scored as Recall@k.
 - **Scope classifier**: about 50 hand-labelled Procedures, scored as precision and recall against the Scope rule alone.
 - **Effects**: about 10–15 hand-labelled Procedures, scored as precision and recall of the Effects and their Criteria, and every cited passage must exist verbatim in the Key document.
-- **Relevance assessment**: about 10 labelled (Profile, Procedure) → Verdict cases, scored as exact agreement.
+- **Relevance assessment**: 20–30 labelled (Profile, question, Procedure) → Verdict cases, scored as exact agreement and hard-error rate (see Success metrics).
 - Each run writes a report file and sends its scores as metrics, shown on a Grafana dashboard.
 
 ## Next steps
