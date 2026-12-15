@@ -29,4 +29,10 @@ jobs:
           # nx affected compares against the last green commit on main.
           fetch-depth: 0
       - uses: ./.github/actions/setup
+      # Component tests run in Chromium, so install it only when the web app is affected.
+      - name: Install Chromium
+        run: |
+          if pnpm nx show projects --affected --json | grep -q '"web"'; then
+            pnpm --filter @poligent/web exec playwright install --with-deps chromium
+          fi
       - run: pnpm validate

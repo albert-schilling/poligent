@@ -5,6 +5,8 @@ The frontend is a web app.
 ## Rules
 
 - Vite with TanStack Router.
+- Component tests run in Vitest Browser Mode (Chromium through Playwright), rendered with `vitest-browser-react`. Assertions use `expect.element`, which retries until the page matches.
+- MSW answers network calls in tests. Each feature exports its default handlers; a test overrides one with `worker.use(...)`. CI installs Chromium only when a web project is affected.
 - Playwright for end-to-end tests, in the app's `e2e/` folder. `nx e2e` starts the dev server first and waits until Vite reports it ready.
 - A deployed build never falls back to a local address. Local defaults go in `.env.development`, not `.env`, which Vite also loads for production builds. A build that lacks a required value fails, or shows an error state, instead of calling localhost.
 
@@ -12,3 +14,7 @@ The frontend is a web app.
 
 - Vite's `resolve.conditions` replaces Vite's own `defaultClientConditions`. When you add a custom condition, list the defaults too.
 - Headless Firefox gets no WebGL2 on CI runners without a GPU. Run WebGL tests in Firefox locally only.
+- Node 25 and newer ship without corepack. A Dockerfile installs the pnpm version from `packageManager` with `npm install -g`.
+- The app calls only relative URLs (`/actuator/...`). Vite's dev proxy and nginx in production forward them to the backend, so no build holds a backend address.
+- `msw init` writes `mockServiceWorker.js` into a public folder, which Vite copies into every build. Put it in `test-public/` and set `publicDir: mode === "test" ? "test-public" : "public"`, so production builds don't ship it.
+- A Vitest fixture without dependencies needs `async ({}, use)`: Vitest reads the dependencies from that pattern. Disable `no-empty-pattern` on that line.

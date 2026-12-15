@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   // Skills are vendored by `npx skills`, which checks their hashes.
-  "ignorePatterns": [".agents/", "pnpm-lock.yaml"]
+  // Generated files: TanStack Router rewrites routeTree.gen.ts on every route change,
+  // and `msw init` writes mockServiceWorker.js.
+  "ignorePatterns": [".agents/", "pnpm-lock.yaml", "**/routeTree.gen.ts", "**/mockServiceWorker.js"]
 }

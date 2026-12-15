@@ -41,3 +41,4 @@ The web app and the eval suite are TypeScript. Types sent between server and cli
 - In oxlint, a rule set in a later override replaces the same rule from an earlier one. Repeat the shared patterns in each override.
 - oxlint's regexes (for example `no-restricted-imports` `regex` patterns) have no lookahead: a pattern with `(?!…)` silently matches nothing. Use `group` patterns with `!` negation instead.
 - oxfmt is beta. If it causes trouble, switch to Prettier, whose output is nearly identical.
+- `import/extensions: always` also flags package imports such as `react`. Set `ignorePackages: true`, so only our own files need an extension.

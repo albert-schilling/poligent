@@ -7,9 +7,18 @@ node_modules/
 # Agent worktrees: a second copy of the repo confuses Nx and formatters
 .claude/worktrees/
 
+# Web build output
+dist/
+out-tsc/
+
 # Gradle and Kotlin build output
 .gradle/
 .kotlin/
 build/
 # Compile output of the VS Code Kotlin and Java extensions
 bin/
+
+# Vite and Vitest temp files
+vite.config.*.timestamp*
+vitest.config.*.timestamp*
+.vitest
