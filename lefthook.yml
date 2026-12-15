@@ -1,0 +1,14 @@
+pre-commit:
+  jobs:
+    - name: typescript
+      group:
+        # oxlint runs after oxfmt, so it sees formatted files.
+        piped: true
+        jobs:
+          - name: format
+            run: node_modules/.bin/oxfmt --no-error-on-unmatched-pattern {staged_files}
+            stage_fixed: true
+          - name: lint
+            glob: "*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}"
+            run: node_modules/.bin/oxlint --fix --deny-warnings --report-unused-disable-directives-severity=error {staged_files}
+            stage_fixed: true

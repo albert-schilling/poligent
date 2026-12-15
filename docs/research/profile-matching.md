@@ -48,35 +48,35 @@ flowchart LR
 
 Values that exclude each other share one single-choice attribute (`ENUM`). Values that can combine are a multiple-choice attribute (`ENUM_SET`) or separate yes/no attributes. So the structure itself rules out impossible Profiles, without extra exclusion rules.
 
-| Attribute | Type | Values |
-| --- | --- | --- |
-| `employment` | `ENUM_SET` | `EMPLOYEE`, `INTERN`, `CIVIL_SERVANT`, `SELF_EMPLOYED`, `EMPLOYER` |
-| `education` | `ENUM` | `NONE`, `PUPIL`, `APPRENTICE`, `DUAL_STUDENT`, `STUDENT` |
-| `job_seeking` | `BOOLEAN` | arbeitslos or arbeitsuchend; can come with a mini-job |
-| `retired` | `BOOLEAN` | Rentner/in or Pensionär/in; can come with work |
-| `working_time` | `ENUM` | `FULL_TIME`, `PART_TIME`, `MINI_JOB` |
-| `fixed_term` | `BOOLEAN` | fixed-term contract |
-| `parent` | `BOOLEAN` | has children |
-| `caring_for_relatives` | `BOOLEAN` | |
-| `shift_work` | `BOOLEAN` | shift or night work |
-| `company_size` | `NUMBER` | staff count of the employer, or of one's own company for employers; the Profile holds a range, see below |
-| `birth_year` | `NUMBER` | Exact. Matching also derives `age` from it, so criteria can say `age LT 18`. |
+| Attribute              | Type       | Values                                                                                                   |
+| ---------------------- | ---------- | -------------------------------------------------------------------------------------------------------- |
+| `employment`           | `ENUM_SET` | `EMPLOYEE`, `INTERN`, `CIVIL_SERVANT`, `SELF_EMPLOYED`, `EMPLOYER`                                       |
+| `education`            | `ENUM`     | `NONE`, `PUPIL`, `APPRENTICE`, `DUAL_STUDENT`, `STUDENT`                                                 |
+| `job_seeking`          | `BOOLEAN`  | arbeitslos or arbeitsuchend; can come with a mini-job                                                    |
+| `retired`              | `BOOLEAN`  | Rentner/in or Pensionär/in; can come with work                                                           |
+| `working_time`         | `ENUM`     | `FULL_TIME`, `PART_TIME`, `MINI_JOB`                                                                     |
+| `fixed_term`           | `BOOLEAN`  | fixed-term contract                                                                                      |
+| `parent`               | `BOOLEAN`  | has children                                                                                             |
+| `caring_for_relatives` | `BOOLEAN`  |                                                                                                          |
+| `shift_work`           | `BOOLEAN`  | shift or night work                                                                                      |
+| `company_size`         | `NUMBER`   | staff count of the employer, or of one's own company for employers; the Profile holds a range, see below |
+| `birth_year`           | `NUMBER`   | Exact. Matching also derives `age` from it, so criteria can say `age LT 18`.                             |
 
 Combinations: a working student is `education = STUDENT` with `employment = {EMPLOYEE}`, a pensioner with a mini-job `retired = true` with `employment = {EMPLOYEE}` and `working_time = MINI_JOB`.
 
 Why each value exists:
 
-| Value | German | Why |
-| --- | --- | --- |
-| `EMPLOYEE` | Arbeitnehmer/in | Core of labor law. |
-| `INTERN` | Praktikant/in | Own minimum wage exceptions, for example mandatory internships. |
-| `CIVIL_SERVANT` | Beamte/r, also judges and soldiers | Most labor law doesn't apply. |
-| `SELF_EMPLOYED` | Selbstständige/r, Freelancer | |
-| `EMPLOYER` | Arbeitgeber/in | A role, often with `SELF_EMPLOYED`. |
-| `PUPIL` | Schüler/in | Holiday jobs. Youth labor protection and the minimum wage exception for minors depend on age. |
-| `APPRENTICE` | Auszubildende/r | The Vocational Training Act (BBiG) applies. |
-| `DUAL_STUDENT` | Dual Studierende/r | Insured like apprentices. Under labor law, apprentices only in programs with vocational training; otherwise unclear. Laws address them separately. |
-| `STUDENT` | Studierende/r | With `EMPLOYEE`: working student, with own social insurance rules. |
+| Value           | German                             | Why                                                                                                                                                |
+| --------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EMPLOYEE`      | Arbeitnehmer/in                    | Core of labor law.                                                                                                                                 |
+| `INTERN`        | Praktikant/in                      | Own minimum wage exceptions, for example mandatory internships.                                                                                    |
+| `CIVIL_SERVANT` | Beamte/r, also judges and soldiers | Most labor law doesn't apply.                                                                                                                      |
+| `SELF_EMPLOYED` | Selbstständige/r, Freelancer       |                                                                                                                                                    |
+| `EMPLOYER`      | Arbeitgeber/in                     | A role, often with `SELF_EMPLOYED`.                                                                                                                |
+| `PUPIL`         | Schüler/in                         | Holiday jobs. Youth labor protection and the minimum wage exception for minors depend on age.                                                      |
+| `APPRENTICE`    | Auszubildende/r                    | The Vocational Training Act (BBiG) applies.                                                                                                        |
+| `DUAL_STUDENT`  | Dual Studierende/r                 | Insured like apprentices. Under labor law, apprentices only in programs with vocational training; otherwise unclear. Laws address them separately. |
+| `STUDENT`       | Studierende/r                      | With `EMPLOYEE`: working student, with own social insurance rules.                                                                                 |
 
 The backend serves this list (types, values, labels) through the API. The frontend builds the Profile form from it, and the backend rejects Profiles that don't fit.
 
@@ -105,16 +105,16 @@ This is still to be checked by running the extraction on the 25 Labor-law proced
 
 The last column is the best result a Profile can get, if it meets all criteria.
 
-| Procedure | Whom the law addresses | Criteria of the group | Best possible match |
-| --- | --- | --- | --- |
-| Care leave reform | employees caring for relatives, in firms with more than 15 staff | `employment CONTAINS EMPLOYEE`, `caring_for_relatives EQ true`, `company_size GT 15` | `YES` |
-| Dismissal protection change | employees in firms with more than 10 staff | `employment CONTAINS EMPLOYEE`, `company_size GT 10` | `YES` |
-| Whistleblower duty | employers with 50 or more staff | `employment CONTAINS EMPLOYER`, `company_size GTE 50` | `YES` |
-| Minimum wage raise | employees paid the minimum wage | `employment CONTAINS EMPLOYEE` | `POSSIBLY`: not fully mapped, no wage attribute |
-| Minimum wage raise | employers | `employment CONTAINS EMPLOYER` | `YES` |
-| Pension change (v1.5) | people born before 1964 | `birth_year LT 1964` | `YES` |
-| Youth labor protection change | young people under 18 | `age LT 18` | `YES` |
-| Public-contract pay rules | employers bidding for federal contracts | `employment CONTAINS EMPLOYER` | `POSSIBLY`: not fully mapped, no attribute for public contracts |
+| Procedure                     | Whom the law addresses                                           | Criteria of the group                                                                | Best possible match                                             |
+| ----------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Care leave reform             | employees caring for relatives, in firms with more than 15 staff | `employment CONTAINS EMPLOYEE`, `caring_for_relatives EQ true`, `company_size GT 15` | `YES`                                                           |
+| Dismissal protection change   | employees in firms with more than 10 staff                       | `employment CONTAINS EMPLOYEE`, `company_size GT 10`                                 | `YES`                                                           |
+| Whistleblower duty            | employers with 50 or more staff                                  | `employment CONTAINS EMPLOYER`, `company_size GTE 50`                                | `YES`                                                           |
+| Minimum wage raise            | employees paid the minimum wage                                  | `employment CONTAINS EMPLOYEE`                                                       | `POSSIBLY`: not fully mapped, no wage attribute                 |
+| Minimum wage raise            | employers                                                        | `employment CONTAINS EMPLOYER`                                                       | `YES`                                                           |
+| Pension change (v1.5)         | people born before 1964                                          | `birth_year LT 1964`                                                                 | `YES`                                                           |
+| Youth labor protection change | young people under 18                                            | `age LT 18`                                                                          | `YES`                                                           |
+| Public-contract pay rules     | employers bidding for federal contracts                          | `employment CONTAINS EMPLOYER`                                                       | `POSSIBLY`: not fully mapped, no attribute for public contracts |
 
 For the minimum wage raise, an employee gets `POSSIBLY` and a self-employed person `NO`. Its Effect "employees paid the minimum wage" and any Effect on all employees share the same group; only the Effect is marked as not fully mapped.
 
@@ -131,13 +131,13 @@ With more levels (states, municipalities, EU) and several terms, two filters com
 
 Groups and criteria are derived from the law text, the attribute list and the prompt.
 
-| Change | What to do |
-| --- | --- |
-| Add an attribute or value | Nothing breaks. Optionally re-extract Effects with `fully_mapped = false`. |
-| Rename an attribute | A migration updates one row. Criteria point to the ID. |
-| Rename a value | One `UPDATE` on the criteria plus recomputing the affected `criteria_key`s, in the same migration. |
+| Change                                            | What to do                                                                                                                  |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Add an attribute or value                         | Nothing breaks. Optionally re-extract Effects with `fully_mapped = false`.                                                  |
+| Rename an attribute                               | A migration updates one row. Criteria point to the ID.                                                                      |
+| Rename a value                                    | One `UPDATE` on the criteria plus recomputing the affected `criteria_key`s, in the same migration.                          |
 | Change meaning (split a value, numbers to ranges) | Re-extract the affected Key documents. The attribute hash on each Effect shows which ones were extracted with the old list. |
-| Drop | The database blocks dropping a used attribute. Re-extract the affected Key documents first. |
+| Drop                                              | The database blocks dropping a used attribute. Re-extract the affected Key documents first.                                 |
 
 A re-extraction replaces one Key document's Effects in one transaction. Groups that are no longer used are deleted. If the new result fails a check, the old one stays.
 
@@ -148,23 +148,24 @@ A re-extraction replaces one Key document's Effects in one transaction. Groups t
 
   Thresholds labor law uses, checked against the law texts on gesetze-im-internet.de on 2026-12-14:
 
-  | Law | Rule | Threshold | Boundary |
-  | --- | --- | --- | --- |
-  | BetrVG § 1 | works council can be elected | at least 5 "ständige wahlberechtigte Arbeitnehmer" | 4 \| 5 |
-  | KSchG § 23 | dismissal protection | more than 10; apprentices don't count, part-timers count 0.5 or 0.75 | 10 \| 11 |
-  | TzBfG § 8 | right to part-time | more than 15 | 15 \| 16 |
-  | PflegeZG § 3 | care leave | more than 15 "Beschäftigte" | 15 \| 16 |
-  | BetrVG § 99 | works council co-decides on hiring | more than 20 "wahlberechtigte Arbeitnehmer" | 20 \| 21 |
-  | SGB IX § 154 | duty to employ severely disabled people | at least 20 jobs ("Arbeitsplätze") | 19 \| 20 |
-  | FPfZG § 2 | family care leave | more than 25; apprentices don't count | 25 \| 26 |
-  | TzBfG § 9a | bridge part-time | more than 45; may refuse more often up to 200 | 45 \| 46, 200 \| 201 |
-  | HinSchG § 12 | internal whistleblower channel | at least 50; some sectors regardless of size | 49 \| 50 |
-  | BetrVG § 38 | works council members released from work | from 200 | 199 \| 200 |
-  | EntgTranspG § 12 | individual right to pay information | more than 200 | 200 \| 201 |
-  | EU Recommendation 2003/361 | small and medium-sized companies | fewer than 50 and fewer than 250 (also fewer than 10 for micro) | 49 \| 50, 249 \| 250 |
-  | DrittelbG § 1 | one-third employee board seats | more than 500 | 500 \| 501 |
-  | EntgTranspG § 17 | requested pay equality report (a request, not a duty) | more than 500 | 500 \| 501 |
-  | MitbestG § 1 | equal employee board seats | more than 2,000 | 2,000 \| 2,001 |
+  | Law                        | Rule                                                  | Threshold                                                            | Boundary             |
+  | -------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------- | -------------------- |
+  | BetrVG § 1                 | works council can be elected                          | at least 5 "ständige wahlberechtigte Arbeitnehmer"                   | 4 \| 5               |
+  | KSchG § 23                 | dismissal protection                                  | more than 10; apprentices don't count, part-timers count 0.5 or 0.75 | 10 \| 11             |
+  | TzBfG § 8                  | right to part-time                                    | more than 15                                                         | 15 \| 16             |
+  | PflegeZG § 3               | care leave                                            | more than 15 "Beschäftigte"                                          | 15 \| 16             |
+  | BetrVG § 99                | works council co-decides on hiring                    | more than 20 "wahlberechtigte Arbeitnehmer"                          | 20 \| 21             |
+  | SGB IX § 154               | duty to employ severely disabled people               | at least 20 jobs ("Arbeitsplätze")                                   | 19 \| 20             |
+  | FPfZG § 2                  | family care leave                                     | more than 25; apprentices don't count                                | 25 \| 26             |
+  | TzBfG § 9a                 | bridge part-time                                      | more than 45; may refuse more often up to 200                        | 45 \| 46, 200 \| 201 |
+  | HinSchG § 12               | internal whistleblower channel                        | at least 50; some sectors regardless of size                         | 49 \| 50             |
+  | BetrVG § 38                | works council members released from work              | from 200                                                             | 199 \| 200           |
+  | EntgTranspG § 12           | individual right to pay information                   | more than 200                                                        | 200 \| 201           |
+  | EU Recommendation 2003/361 | small and medium-sized companies                      | fewer than 50 and fewer than 250 (also fewer than 10 for micro)      | 49 \| 50, 249 \| 250 |
+  | DrittelbG § 1              | one-third employee board seats                        | more than 500                                                        | 500 \| 501           |
+  | EntgTranspG § 17           | requested pay equality report (a request, not a duty) | more than 500                                                        | 500 \| 501           |
+  | MitbestG § 1               | equal employee board seats                            | more than 2,000                                                      | 2,000 \| 2,001       |
 
   The coarse ranges span most of these, so the refining question does the precise work. Limitations: laws count differently (per site or per employer, with or without apprentices, part-timers weighted, jobs instead of people), so a Profile near a threshold is uncertain anyway. Sources for the EU limits: the Commission's SME pages, not the Official Journal text itself.
+
 - **No "indirect" Effects.** A law either affects a group or it doesn't, whatever route it takes. If an employer's new duty gives employees a new right or protection, that is an Effect on employees, with its own cited passage. Economic consequences the text doesn't state, for example higher prices or fewer hires after a minimum wage raise, are not Effects. The rule that every Effect needs a cited passage enforces this. Broader effects are an idea for a later version (see the project brief).

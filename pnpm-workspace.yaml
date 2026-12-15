@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - libs/*
+  - tools/*
+
+minimumReleaseAge: 10080
+
+allowBuilds:
+  # Only updates the Nx Cloud client, which we don't use.
+  nx: false
+  # Only runs `lefthook install`, which the prepare script already does.
+  lefthook: false

@@ -1,0 +1,8 @@
+# Dependencies
+node_modules/
+
+# Build and tool caches
+.nx/
+
+# Agent worktrees: a second copy of the repo confuses Nx and formatters
+.claude/worktrees/

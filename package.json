@@ -1,0 +1,16 @@
+{
+  "name": "@poligent/source",
+  "private": true,
+  "scripts": {
+    "prepare": "lefthook install",
+    "validate": "pnpm validate:repo && nx affected -t lint typecheck test build -c ci",
+    "validate:repo": "oxfmt --check && nx sync:check"
+  },
+  "devDependencies": {
+    "lefthook": "2.3.2",
+    "nx": "24.1.1",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0"
+  },
+  "packageManager": "pnpm@12.28.0"
+}

@@ -68,16 +68,16 @@ The backend is a modular monolith with three Spring Modulith modules: `ingestion
 
 ## Stack
 
-| Layer | Choice |
-| --- | --- |
-| Monorepo | Nx (pnpm, Gradle via `@nx/gradle`), see [ADR 0002](docs/adr/0002-nx-with-gradle.md) |
-| Frontend | React, TanStack Router, TanStack Query, Vite, react-i18next (German and English); typed client generated from OpenAPI; component library still open |
-| Backend | Kotlin with Spring Boot and Spring Modulith: REST with springdoc-openapi, SSE, `@Scheduled`, Flyway; see [ADR 0001](docs/adr/0001-kotlin-spring-ai-and-react.md) |
-| AI | Spring AI with OpenAI for chat and embeddings; Azure OpenAI is the documented switch |
-| Database | PostgreSQL 18 or newer (for `uuidv7()`) with pgvector, see [ADR 0003](docs/adr/0003-postgres-pgvector-single-store.md) |
+| Layer         | Choice                                                                                                                                                                                                                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Monorepo      | Nx (pnpm, Gradle via `@nx/gradle`), see [ADR 0002](docs/adr/0002-nx-with-gradle.md)                                                                                                                                                                                                                                 |
+| Frontend      | React, TanStack Router, TanStack Query, Vite, react-i18next (German and English); typed client generated from OpenAPI; component library still open                                                                                                                                                                 |
+| Backend       | Kotlin with Spring Boot and Spring Modulith: REST with springdoc-openapi, SSE, `@Scheduled`, Flyway; see [ADR 0001](docs/adr/0001-kotlin-spring-ai-and-react.md)                                                                                                                                                    |
+| AI            | Spring AI with OpenAI for chat and embeddings; Azure OpenAI is the documented switch                                                                                                                                                                                                                                |
+| Database      | PostgreSQL 18 or newer (for `uuidv7()`) with pgvector, see [ADR 0003](docs/adr/0003-postgres-pgvector-single-store.md)                                                                                                                                                                                              |
 | Observability | Backend and frontend send metrics, traces and logs over OTLP to an OpenTelemetry Collector, which feeds Prometheus, Tempo and Loki, viewed in Grafana; see [ADR 0006](docs/adr/0006-grafana-observability-stack.md). Every LLM call records duration and token usage, including cached tokens, for cost and latency |
-| Runtime | Docker Compose, everything local except LLM calls; see [ADR 0004](docs/adr/0004-local-first-except-llm.md) |
-| CI | GitHub Actions: `nx affected` lint, test and build; tests use Testcontainers and recorded DIP responses (WireMock); eval runs on manual trigger or PR label |
+| Runtime       | Docker Compose, everything local except LLM calls; see [ADR 0004](docs/adr/0004-local-first-except-llm.md)                                                                                                                                                                                                          |
+| CI            | GitHub Actions: `nx affected` lint, test and build; tests use Testcontainers and recorded DIP responses (WireMock); eval runs on manual trigger or PR label                                                                                                                                                         |
 
 ## Evaluation (`eval/`)
 
