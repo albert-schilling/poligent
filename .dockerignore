@@ -1,5 +1,17 @@
+# Docker doesn't read .gitignore. Everything not listed here is sent to
+# the build, so keep out what the images rebuild themselves or never need.
+
+# Dependencies: each image installs its own
 **/node_modules
+
+# Build output and caches
 **/build
+**/dist
+**/out-tsc
+**/bin
 .gradle
+.kotlin
 .nx
+
+# Repo metadata
 .git
