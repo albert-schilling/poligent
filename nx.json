@@ -2,5 +2,11 @@
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "defaultBase": "main",
   "neverConnectToCloud": true,
-  "plugins": ["@nx/gradle", "@nx/js/typescript", "@nx/vite/plugin", "@nx/vitest"]
+  "plugins": [
+    "@nx/gradle",
+    "@nx/js/typescript",
+    "@nx/vite/plugin",
+    "@nx/vitest",
+    "@nx/playwright/plugin"
+  ]
 }

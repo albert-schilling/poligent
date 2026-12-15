@@ -9,6 +9,7 @@
   "devDependencies": {
     "@nx/gradle": "24.1.1",
     "@nx/js": "24.1.1",
+    "@nx/playwright": "24.1.1",
     "@nx/vite": "24.1.1",
     "@nx/vitest": "24.1.1",
     "@types/node": "26.6.11",

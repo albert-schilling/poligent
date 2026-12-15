@@ -1,0 +1,12 @@
+name: Chromium
+description: Installs Chromium for Playwright, only when a web project is affected.
+
+runs:
+  using: composite
+  steps:
+    - run: |
+        if pnpm nx show projects --affected --json | grep -qE '"web(-e2e)?"'; then
+          # Tests run headless, so the headless shell is enough.
+          pnpm --filter @poligent/web exec playwright install --with-deps --only-shell chromium
+        fi
+      shell: bash
