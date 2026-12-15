@@ -9,3 +9,10 @@ The backend is Kotlin with Spring Boot and Spring AI ([ADR 0001](../adr/0001-kot
 - The backend publishes an OpenAPI spec (springdoc-openapi) as the source of truth from [api](api.md). Clients generate their typed client from it.
 - Tests live in `src/test/kotlin`, in the same package as the code they test, as Gradle expects. This is how "each folder holds its code and tests" from [general](general.md) applies here.
 - Schema changes are Flyway migrations.
+- Gradle itself runs on the toolchain's Java version, pinned with `./gradlew updateDaemonJvm --jvm-version=<n>`. Otherwise it runs on whatever Java is on the PATH.
+- `gradle.properties` sets `org.gradle.configuration-cache=true`, so repeated builds skip the configuration phase.
+
+## Findings
+
+- The VS Code Kotlin and Java extensions compile into `bin/` next to `src/`, and `git add -A` picks it up. `.gitignore` lists `bin/`.
+- VS Code uses Kotlin by JetBrains (`jetbrains.kotlin-server`) and Gradle for Java. Java and Kotlin by IntelliJ IDEA needs a paid subscription and overlaps with Red Hat's Java extension, which a Kotlin-only backend doesn't need. `.vscode/extensions.json` lists the recommended and unwanted extensions.
