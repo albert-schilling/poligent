@@ -8,6 +8,10 @@ Tracks German federal labor-law legislation while it is still in progress, and t
 One legislative procedure in Parliament, such as a single bill, from introduction to its final outcome.
 _Avoid_: Initiative (in DIP, this means who introduced a bill), bill, law (a Procedure is not yet a law)
 
+**Initiator** (DIP: _Initiative_):
+Who introduced a Procedure's Bill, for example the federal government, a parliamentary group or the Federal Council. A Procedure can have several.
+_Avoid_: Initiative, sponsor
+
 **Procedure step** (DIP: _Vorgangsposition_):
 One step in a Procedure's history with a date, such as a first reading, a committee referral, a vote or a promulgation.
 _Avoid_: Event, status entry
@@ -17,7 +21,7 @@ An official document of Parliament or the Federal Council that belongs to a Proc
 _Avoid_: Document, PDF
 
 **Key document**:
-A Printed paper whose full text we analyse for a Procedure: its Bill or its Committee recommendation.
+A Printed paper whose full text we analyse for a Procedure: Parliament's Bill or Committee recommendation.
 _Avoid_: Main document
 
 **Bill** (DIP: _Gesetzentwurf_):

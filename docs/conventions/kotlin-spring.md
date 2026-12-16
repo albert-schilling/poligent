@@ -9,6 +9,7 @@ The backend is Kotlin with Spring Boot and Spring AI ([ADR 0001](../adr/0001-kot
 - The backend publishes an OpenAPI spec (springdoc-openapi) as the source of truth from [api](api.md). Clients generate their typed client from it.
 - Tests live in `src/test/kotlin`, in the same package as the code they test, as Gradle expects. This is how "each folder holds its code and tests" from [general](general.md) applies here.
 - Schema changes are Flyway migrations.
+- Database access is plain SQL through Spring's `JdbcClient` ([ADR 0009](../adr/0009-plain-sql-with-jdbcclient.md)). Records from a source are saved with an upsert on `(source, source_id)` that returns our ID.
 - Gradle itself runs on the toolchain's Java version, pinned with `./gradlew updateDaemonJvm --jvm-version=<n>`. Otherwise it runs on whatever Java is on the PATH.
 - `gradle.properties` sets `org.gradle.configuration-cache=true`, so repeated builds skip the configuration phase.
 - Tests take Spring beans as plain constructor parameters: `src/test/resources/junit-platform.properties` sets `spring.test.constructor.autowire.mode=all`, so no `@Autowired`.
@@ -22,3 +23,4 @@ The backend is Kotlin with Spring Boot and Spring AI ([ADR 0001](../adr/0001-kot
 - VS Code uses Kotlin by JetBrains (`jetbrains.kotlin-server`) and Gradle for Java. Java and Kotlin by IntelliJ IDEA needs a paid subscription and overlaps with Red Hat's Java extension, which a Kotlin-only backend doesn't need. `.vscode/extensions.json` lists the recommended and unwanted extensions.
 - Spring Boot picks the HTTP client library from the classpath, Apache HttpClient first. Test libraries such as WireMock bring Apache HttpClient, which retries 429 and 503 on its own, so tests run another client than production. Pin the client with `spring.http.clients.imperative.factory`, and test HTTP clients with `@SpringBootTest`: `@RestClientTest` skips that setting.
 - The ktlint Gradle plugin defaults to an old ktlint (1.5), which fails with "Extensions storage is not registered" on Kotlin 2.4. Set `ktlint { version = ... }` to a current ktlint.
+- `JdbcClient` expands a `List` parameter into one parameter per element, as for `in (...)`. Bind a Postgres array column with a Kotlin `Array` (`list.toTypedArray()`).

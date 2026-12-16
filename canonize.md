@@ -43,3 +43,38 @@ Since 8c8224d (last canon update).
 - Source: docs/conventions/project.md
 - Topic: general.md (Rules)
 - Wording: Code, database and docs use generic English terms, also for local institutions (Parliament, not Bundestag). The glossary gives the local name once, so no other place repeats it in brackets.
+
+## Plain SQL with JdbcClient and upserts
+
+- Status: open
+- Source: docs/adr/0009-plain-sql-with-jdbcclient.md, docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md (Rules)
+- Wording: Database access is plain SQL through Spring's `JdbcClient`, with Flyway as the only schema definition. Records from an external source are saved with `insert ... on conflict (source, source_id) do update ... returning id`, so saving twice is safe.
+
+## Postgres arrays with JdbcClient
+
+- Status: open
+- Source: docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md (Findings)
+- Wording: `JdbcClient` expands a `List` parameter into one parameter per element, as for `in (...)`. Bind a Postgres array column with a Kotlin `Array` (`list.toTypedArray()`).
+
+## shadcn untouched, BEM with @apply for own components
+
+- Status: open
+- Source: docs/conventions/react.md
+- Topic: react.md (Rules)
+- Wording: Only for apps that use shadcn/ui or Tailwind; the canon doesn't prescribe either. shadcn components stay as the CLI writes them and are themed through token variables only. Own components use BEM classes built with `@apply` in a CSS file next to the component; one-off layout tweaks may stay utility classes. Tailwind v4 builds each CSS file on its own, so a component CSS file starts with `@reference` to the main stylesheet.
+
+## Layer names, enforced by ArchUnit
+
+- Status: open
+- Source: docs/conventions/modular-monolith.md, apps/api/src/test/kotlin/de/poligent/LayersTest.kt
+- Topic: modular-monolith.md (Rules), kotlin-spring.md (Rules)
+- Wording: A class's name ends in its layer: `*Controller`, `*Service`, `*Repository`. Calls go down only. An ArchUnit test checks both, so a wrong name fails the build instead of waiting for review.
+
+## Booleans start with a verb
+
+- Status: open
+- Source: docs/conventions/postgres.md
+- Topic: postgres.md (Rules), replaces "Booleans read as statements without an `is_` prefix"
+- Wording: Booleans start with a verb (`is_`, `has_`, `requires_`), so the name alone shows it is a yes or no: `is_key_document`, `requires_consent`. Without one, `key_document` reads like a reference and `struck_down` like a date.

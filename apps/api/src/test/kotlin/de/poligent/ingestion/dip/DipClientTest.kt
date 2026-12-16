@@ -47,7 +47,7 @@ class DipClientTest(private val dip: DipClient) {
 
         assertEquals("Verkündet", enacted.dipStatus)
         assertEquals(listOf("Landwirtschaft und Ernährung"), enacted.subjectAreas)
-        assertEquals(DipDescriptor("Antibiotikum", "Sachbegriffe", central = false), enacted.descriptors.first())
+        assertEquals(DipDescriptor("Antibiotikum", "Sachbegriffe", isCentral = false), enacted.descriptors.first())
         assertEquals(LocalDate.of(2026, 3, 9), enacted.promulgations.first().promulgatedOn)
     }
 

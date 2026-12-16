@@ -30,7 +30,7 @@ data class DipProcedure(
 data class DipDescriptor(
     val name: String,
     @JsonProperty("typ") val type: String,
-    @JsonProperty("fundstelle") val central: Boolean,
+    @JsonProperty("fundstelle") val isCentral: Boolean,
 )
 
 /** A promulgation in the Federal Law Gazette. */

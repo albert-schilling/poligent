@@ -1,0 +1,75 @@
+create table procedures (
+    id uuid primary key default uuidv7(),
+
+    source text not null check (source in ('DIP')),
+    source_id text not null,
+    source_status text,
+    source_updated_at timestamptz not null,
+
+    electoral_term int not null,
+    title text not null,
+    abstract text,
+    initiators text[] not null,
+
+    legislative_state text not null check (
+        legislative_state in (
+            'INTRODUCED', 'IN_DELIBERATION', 'DECISION_READY', 'PASSED', 'ENACTED', 'MERGED', 'FAILED', 'UNKNOWN'
+        )
+    ),
+    requires_consent boolean,
+    promulgated_on date,
+    promulgation_citation text,
+    is_struck_down boolean not null,
+
+    included_by text not null check (included_by in ('RULE', 'CLASSIFIER', 'MANUAL')),
+
+    unique (source, source_id),
+    check ((legislative_state = 'ENACTED') = (promulgated_on is not null)),
+    check (not is_struck_down or legislative_state = 'ENACTED')
+);
+
+create table entries_into_force (
+    id uuid primary key default uuidv7(),
+    procedure_id uuid not null references procedures on delete cascade,
+    applies_from date not null,
+    explanation text
+);
+
+-- Saving a Procedure replaces its entries into force.
+create index on entries_into_force (procedure_id);
+
+create table printed_papers (
+    id uuid primary key default uuidv7(),
+
+    source text not null check (source in ('DIP')),
+    source_id text not null,
+    source_type text,
+
+    document_type text not null check (
+        document_type in ('BILL', 'COMMITTEE_RECOMMENDATION', 'AMENDMENT', 'STATEMENT', 'DECISION', 'OTHER')
+    ),
+    document_number text not null,
+    chamber text not null check (chamber in ('PARLIAMENT', 'FEDERAL_COUNCIL')),
+    published_on date not null,
+    pdf_url text,
+    is_key_document boolean not null,
+
+    unique (source, source_id)
+);
+
+create table procedure_steps (
+    id uuid primary key default uuidv7(),
+
+    source text not null check (source in ('DIP')),
+    source_id text not null,
+    source_updated_at timestamptz not null,
+    first_ingested_at timestamptz not null default now(),
+
+    procedure_id uuid not null references procedures on delete cascade,
+    title text not null,
+    chamber text not null check (chamber in ('PARLIAMENT', 'FEDERAL_COUNCIL')),
+    occurred_on date not null,
+    printed_paper_id uuid references printed_papers,
+
+    unique (source, source_id)
+);

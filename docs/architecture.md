@@ -1,6 +1,6 @@
 # Architecture
 
-Status: draft. Only the skeleton exists: the backend in `apps/api` with three modules (`ingestion` has a DIP client, `legislation` maps DIP statuses to Legislative states, `assessment` is empty), Postgres, and the web app in `apps/web`, which shows whether the backend is up. `compose.yaml` starts all three; nginx serves the web app and forwards backend calls. The rest is planned. Update this file in the same change as anything that adds, removes or rewires a module, an external system or a data flow. The ADRs in [docs/adr/](adr/) say why; this file shows how the system looks now.
+Status: draft. Only the skeleton exists: the backend in `apps/api` with three modules (`ingestion` has a DIP client, `legislation` stores Procedures through its `LegislationApi` and maps DIP statuses to Legislative states, `assessment` is empty), Postgres, and the web app in `apps/web`, which shows whether the backend is up. `compose.yaml` starts all three; nginx serves the web app and forwards backend calls. The rest is planned. Update this file in the same change as anything that adds, removes or rewires a module, an external system or a data flow. The ADRs in [docs/adr/](adr/) say why; this file shows how the system looks now.
 
 ## Overview
 
