@@ -1,0 +1,1049 @@
+{
+  "numFound": 3,
+  "documents": [
+    {
+      "id": "324929",
+      "abstract": "Sicherung der Funktionsfähigkeit der Tarifautonomie, Stabilisierung des Tarifvertragssystems und Beseitigung von Wettbewerbsnachteilen für tarifgebundene Arbeitgeber: Verpflichtung von Unternehmen, einschließlich Nach- und Verleihunternehmer, zur Gewährung tarifvertraglicher Arbeitsbedingungen bei der Ausführung öffentlicher Liefer-, Bau- und Dienstleistungsaufträge und Konzessionen des Bundes, Einrichtung einer Prüfstelle Bundestariftreue bei der Deutschen Rentenversicherung Knappschaft-Bahn-See zur Kontrolle der Einhaltung der Tarifstandards und rechtsverbindlichen Feststellung von Verstößen, Sanktionierung von Verstößen durch Vertragsstrafen oder die außerordentliche Kündigung durch den Auftraggeber, Befreiung von Dokumentations- und Nachweispflichten bei Vorlage eines Zertifikats einer Präqualifizierungsstelle, Nachunternehmerhaftung, Rechtsanspruch für Arbeitnehmer, Folgeänderungen;<br />\r\nGesetz zur Sicherung der Tariftreue bei der Vergabe und Ausführung öffentlicher Aufträge und Konzessionen des Bundes (<strong>Bundestariftreuegesetz</strong> &ndash; BTTG) als Art. 1 der Vorlage, Änderung versch. §§ in 5 weiteren Gesetzen und 1 Rechtsverordnung; Verordnungsermächtigung<br />\r\n<br />\r\nBezug: Wiedervorlage des Gesetzentwurfs auf BR-Drs 588/24 (GESTA 20. WP G038) in reduzierter Fassung<br />\r\n<br />\r\n<strong>Beschlussempfehlung des Ausschusses:</strong> Herausnahme der Lieferleistungen, erstmaliger Erlass einer Rechtsverordnung (RVO) durch das BMAS nur im Benehmen mit dem BMWE, Ausweitung der privilegierten Zertifizierung auf an Tarifverträge oder kirchliche Arbeitsvertragsrichtlinien gebundene Unternehmen, Ausstellung eines Zertifikats auch bei Abweichung von der einschlägigen RVO, Nutzung der Datenstelle der Rentenversicherung (DSRV) durch die Tariftreuekontrollstellen und Arbeitgeber zur anlassbezogenen elektronischen Abfrage bzw. Übermittlung von Entgeltbescheinigungsdaten, Unterrichtung der Prüfstellen über mögliche Verstöße der Arbeitgeber gegen Tariftreueversprechen durch die Rentenversicherungsträger, Folgeänderungen, Inkrafttreten;<br />\r\nErneute Änderung versch. §§ Bundestariftreuegesetz und zusätzliche Einfügung § 108c Viertes Buch Sozialgesetzbuch sowie zusätzliche Änderung § 322 Sechstes Buch Sozialgesetzbuch",
+      "beratungsstand": "Verkündet",
+      "vorgangstyp": "Gesetzgebung",
+      "gesta": "G006",
+      "mitteilung": "Artikel 5 und 6. Inkrafttreten mit:\r\nVorliegen der technischen Voraussetzungen für die elektronische Datenübermittlung zwischen der Registerbehörde und der Prüfstelle Bundestariftreue nach Artikel 5 Nr. 8 dieses Gesetzes",
+      "sachgebiet": ["Arbeit und Beschäftigung", "Staat und Verwaltung", "Wirtschaft"],
+      "typ": "Vorgang",
+      "wahlperiode": 21,
+      "zustimmungsbeduerftigkeit": [
+        "Ja, laut Gesetzentwurf (Drs 381/25)",
+        "Ja, laut Verkündung (BGBl I)"
+      ],
+      "initiative": ["Bundesregierung"],
+      "aktualisiert": "2026-04-30T15:36:48+02:00",
+      "vorgang_verlinkung": [
+        {
+          "verweisung": "Entschließungsantrag der Fraktion B90/GR",
+          "titel": "Entschließungsantrag zum Gesetz zur Stärkung der Tarifautonomie durch die Sicherung von Tariftreue bei der Vergabe öffentlicher Aufträge des Bundes (Tariftreuegesetz)",
+          "id": "331662",
+          "wahlperiode": 21
+        }
+      ],
+      "verkuendung": [
+        {
+          "jahrgang": "2026",
+          "heftnummer": "119",
+          "ausfertigungsdatum": "2026-04-27",
+          "verkuendungsdatum": "2026-04-30",
+          "einleitungstext": "Gesetz",
+          "pdf_url": "https://www.recht.bund.de/eli/bund/BGBl_1/2026/119",
+          "verkuendungsblatt_bezeichnung": "Bundesgesetzblatt Teil I",
+          "verkuendungsblatt_kuerzel": "BGBl I",
+          "fundstelle": "BGBl I 2026, 119"
+        }
+      ],
+      "inkrafttreten": [
+        {
+          "datum": "2026-05-01"
+        },
+        {
+          "datum": "2028-01-01",
+          "erlaeuterung": "Artikel 1 § 8 Absatz 5 und Artikel 8"
+        }
+      ],
+      "deskriptor": [
+        {
+          "fundstelle": false,
+          "name": "Arbeitgeber",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Arbeitnehmer",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Arbeitsbedingungen",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Arbeitsgerichtsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Arbeitsvertrag",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bauauftrag",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundesministerium für Arbeit und Soziales",
+          "typ": "Institutionen"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundesministerium für Wirtschaft und Energie",
+          "typ": "Institutionen"
+        },
+        {
+          "fundstelle": true,
+          "name": "Bundestariftreuegesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Datenaustausch",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Deutsche Rentenversicherung Knappschaft-Bahn-See",
+          "typ": "Institutionen"
+        },
+        {
+          "fundstelle": false,
+          "name": "Dienstleistung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Evaluation",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Gesetz gegen Wettbewerbsbeschränkungen",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Haftung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Kirchenrecht",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Leiharbeit",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Lieferdienst",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Rechtsanspruch",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Rechtsverordnung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Rentenversicherungsträger",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Schwarzarbeitsbekämpfungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Sozialgesetzbuch IV",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Sozialgesetzbuch VI",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Subunternehmen",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": true,
+          "name": "Tarifautonomie",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": true,
+          "name": "Tarifbindung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Tariflohn",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Tarifrecht",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": true,
+          "name": "Tariftreuegesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Tarifvertrag",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Tarifvertragsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Unternehmen",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Vergütung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Vertragsstrafe",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Wettbewerb",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Wettbewerbsregistergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Wettbewerbsregisterverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Zertifizierung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": true,
+          "name": "Öffentlicher Auftrag",
+          "typ": "Sachbegriffe"
+        }
+      ],
+      "titel": "Gesetz zur Stärkung der Tarifautonomie durch die Sicherung von Tariftreue bei der Vergabe öffentlicher Aufträge des Bundes (Tariftreuegesetz)",
+      "datum": "2026-03-27"
+    },
+    {
+      "id": "334698",
+      "beratungsstand": "Überwiesen",
+      "vorgangstyp": "Gesetzgebung",
+      "gesta": "I008",
+      "sachgebiet": ["Gesellschaftspolitik, soziale Gruppen", "Recht"],
+      "typ": "Vorgang",
+      "wahlperiode": 21,
+      "zustimmungsbeduerftigkeit": ["Nein, laut Gesetzentwurf (Drs 282/26 (bes.eilbed.))"],
+      "initiative": ["Bundesregierung"],
+      "aktualisiert": "2026-07-09T12:18:30+02:00",
+      "deskriptor": [
+        {
+          "fundstelle": true,
+          "name": "Allgemeines Gleichbehandlungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Antidiskriminierungsstelle des Bundes",
+          "typ": "Institutionen"
+        },
+        {
+          "fundstelle": false,
+          "name": "Diskriminierung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Gerichtsverfahren",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Gesetz betreffend die Einführung der Zivilprozessordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Gleichbehandlungsgrundsatz",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Innerstaatliche Umsetzung von EU-Recht",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Richtlinie der EU",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Schlichtungsstelle",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Soldatinnen- und Soldaten-Gleichbehandlungsgesetz",
+          "typ": "Rechtsmaterialien"
+        }
+      ],
+      "titel": "Zweites Gesetz zur Änderung des Allgemeinen Gleichbehandlungsgesetzes",
+      "datum": "2026-06-24"
+    },
+    {
+      "id": "338348",
+      "abstract": "Umfassende Modernisierung der Zollverwaltung als Teil der Initiative \"Zoll 2030\" und Umsetzung von Zielen im Koalitionsvertrag: Neustrukturierung der Generalzolldirektion mit den Fachsträngen \"Zölle und Steuern\" sowie \"Sicherheit und Vollzug\", Zusammenführung von Ermittlungs- und Vollzugseinheiten, Erhalt der Finanzkontrolle Schwarzarbeit als eigene Organisationseinheit bei weiterer personeller und haushälterischer Stärkung und erweiterten Ermittlungsbefugnissen, Stärkung der Aufgaben und Befugnisse der Zollverwaltung bei der Bekämpfung internationaler Geldwäsche einschließlich Einrichtung spezialisierter Ermittlungseinheiten und eines Verwaltungsverfahrens zur Aufklärung von Vermögensgegenständen zweifelhafter Herkunft, Verbesserung von Zusammenarbeit und Datenaustausch der Zentralstelle für Finanztransaktionsuntersuchungen mit anderen Akteuren, Umsetzung der FATF-Empfehlungen durch gesetzliche Verankerung des Ressortübergreifenden Steuerungskreises und Stärkung der Aufsichtstätigkeit der Länder; Einschränkung von Grundrechten betr. Freiheit der Person, Freizügigkeit, Fernmeldegeheimnis und Unverletzlichkeit der Wohnung;<br />\r\nÄnderung von 17 Gesetzen und 1 Rechtsverordnung sowie Folgeänderungen in 62 Gesetzen und 2 Rechtsverordnungen; Verordnungsermächtigung<br />\r\n<br />\r\nBezug: Strukturreform \"Zoll 2030\" ; Vereinbarungen im Koalitionsvertrag zur Bekämpfung von Geldwäsche und Finanzkriminalität<br />\r\n<br />\r\n<strong>Beschlussempfehlung des Ausschusses:</strong> zahlreiche Änderungen, u.a. betr. administrative Vermögensermittlungen des Zolls bei der finanzgerichtlichen Entscheidung über die Einziehung von Vermögensgegenständen, Transparenzregisterführung, Regelungen zur Bundespolizei, Grundstoffüberwachung, Informationsaustausch bei administrativen Vermögensermittlungen sowie Nachrichtendienstrecht; Wegfall der Einschränkung von Grundrechten betr. Freizügigkeit, Fernmeldegeheimnis und Unverletzlichkeit der Wohnung;<br />\r\nFolgeänderungen in weiteren 34 Rechtsverordnungen",
+      "beratungsstand": "Verabschiedet",
+      "vorgangstyp": "Gesetzgebung",
+      "gesta": "D053",
+      "sachgebiet": [
+        "Innere Sicherheit",
+        "Wirtschaft",
+        "Öffentliche Finanzen, Steuern und Abgaben"
+      ],
+      "typ": "Vorgang",
+      "wahlperiode": 21,
+      "zustimmungsbeduerftigkeit": ["Ja, laut Gesetzentwurf (Drs 446/26)"],
+      "initiative": ["Bundesregierung"],
+      "aktualisiert": "2026-11-30T10:33:04+01:00",
+      "deskriptor": [
+        {
+          "fundstelle": false,
+          "name": "AZR-Gesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "AZRG-Durchführungsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Abgabenordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Alkoholsteuergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Alkoholsteuerverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Amtshilfe",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Antiterrordateigesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Arbeitnehmer-Entsendegesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Arbeitnehmerüberlassungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Arbeitsschutzgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Artikel 10-Gesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Atomgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Atomrechtliche Zuverlässigkeitsüberprüfungs-Verordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Aufenthaltsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Aufsichtsbehörde",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Ausführungsgesetz zum Chemiewaffenübereinkommen",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Außenwirtschaftsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Außenwirtschaftsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "BND-Gesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Biersteuergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Biersteuerverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Binnenschifffahrtsaufgabengesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Biokraftstoff-Nachhaltigkeitsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Brennstoffemissionshandelsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Brief-, Post- und Fernmeldegeheimnis",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundes-Immissionsschutzgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundesbesoldungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundeskriminalamtgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundesmeldegesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundesnaturschutzgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundespolizeigesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundesverfassungsschutzgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundesvertriebenengesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundeswasserstraßengesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Bundeszentralregistergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Datenaustausch",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Dritte Verordnung zur Durchführung des Gesetzes über die Kontrolle von Kriegswaffen",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "E-Government-Gesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "EES-Durchführungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "ETIAS-Durchführungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "EU-Amtshilfegesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "EU-Beitreibungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Einfuhrumsatzsteuer-Befreiungsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Emissionshandelsverordnung 2030",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Energiesteuer- und Stromsteuer-Transparenzverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Energiesteuergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Ermittlungsverfahren",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Erschwerniszulagenverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Europol-Abfrageverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Europol-Gesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Fahrerlaubnis-Verordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Fahrzeug-Zulassungsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Financial Action Task Force on Money Laundering",
+          "typ": "Institutionen"
+        },
+        {
+          "fundstelle": false,
+          "name": "Financial Intelligence Unit Deutschland",
+          "typ": "Institutionen"
+        },
+        {
+          "fundstelle": false,
+          "name": "Finanzdienstleistungsaufsicht",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Finanzdienstleistungsaufsichtsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Finanzgerichtsordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Finanzkontrolle Schwarzarbeit",
+          "typ": "Institutionen"
+        },
+        {
+          "fundstelle": false,
+          "name": "Finanzverwaltungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Forstvermehrungsgutgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Freizügigkeit",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Geldwäsche",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Geldwäschegesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Generalzolldirektion",
+          "typ": "Institutionen"
+        },
+        {
+          "fundstelle": true,
+          "name": "Gesetz für mehr Gerechtigkeit durch die Stärkung der Zollverwaltung und die Bekämpfung der Finanzkriminalität",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Gesetz zur Überwachung strafrechtlicher und anderer Verbringungsverbote",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Gesetz über den unmittelbaren Zwang bei Ausübung öffentlicher Gewalt durch Vollzugsbeamte des Bundes",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Gewerbeordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Grundbuchordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Grundbuchverfügung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Grundgesetz Art. 10",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Grundgesetz Art. 11",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Grundgesetz Art. 13",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Grundgesetz Art. 2",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Grundrechtsbeschränkung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Grundstoffüberwachungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Güterkraftverkehrsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Justizvergütungs- und -entschädigungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Kaffeesteuergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Kaffeesteuerverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Kraftfahrzeugsteuer-Durchführungsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Kraftfahrzeugsteuergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Kreditwesengesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Kriminalitätsbekämpfung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Kryptomärkteaufsichtsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Kulturgutschutzgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Luftsicherheits-Zuverlässigkeitsüberprüfungsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Luftsicherheitsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Luftverkehrsteuer-Durchführungsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Luftverkehrsteuergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "MAD-Gesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Marktorganisationsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Migrationsverwaltungsdigitalisierungsweiterentwicklungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Mindestlohngesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Neue-psychoaktive-Stoffe-Gesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Passgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Personalausweisgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Persönliche Freiheit",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Rechtsextremismus-Datei-Gesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Regierungsprogramm",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Sanktionsdurchsetzungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Schaumwein- und Zwischenerzeugnissteuergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Schaumwein- und Zwischenerzeugnissteuerverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Schwarzarbeit",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Schwarzarbeitsbekämpfungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Sicherheitsüberprüfungsfeststellungsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Sozialkassenverfahrensicherungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Strafprozessordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Strahlenschutzgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Straßenverkehrs-Zulassungs-Ordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Straßenverkehrsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Stromsteuer-Durchführungsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Stromsteuergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Tabakerzeugnisgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Tabaksteuergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Tabaksteuerverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Telekommunikation-Digitale-Dienste-Datenschutz-Gesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Telekommunikations-Überwachungsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Telekommunikationsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Truppenzollgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Umsatzsteuer-Durchführungsverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Umsatzsteuergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Unverletzlichkeit der Wohnung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Verbrauch-und-Luftverkehrsteuerdaten-Übermittlungs-Verordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Verordnung zur Anrechnung von strombasierten Kraftstoffen und mitverarbeiteten biogenen Ölen auf die Treibhausgasquote",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Verordnung zur Durchführung der Regelungen der Biokraftstoffquote",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Verordnung zur Festlegung weiterer Bestimmungen zur Treibhausgasminderung bei Kraftstoffen",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Verordnung über den Betrieb des Zentralen Staatsanwaltschaftlichen Verfahrensregisters",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Verordnung über den Vorbereitungsdienst für den mittleren nichttechnischen Zolldienst des Bundes",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Verordnung über die Zuständigkeit der Hauptzollämter zur Verfolgung und Ahndung bestimmter Ordnungswidrigkeiten nach dem Waffengesetz und dem Sprengstoffgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Versicherungsaufsichtsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Waffengesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Waffenregistergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": true,
+          "name": "Wirtschaftskriminalität",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "ZIS-Ausführungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Zollfahndungsdienstgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Zollkostenverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Zollverordnung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": true,
+          "name": "Zollverwaltung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Zollverwaltungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Zuständigkeitsbezeichnungs-Verordnung See",
+          "typ": "Rechtsmaterialien"
+        }
+      ],
+      "titel": "Gesetz für mehr Gerechtigkeit durch die Stärkung der Zollverwaltung und die Bekämpfung der Finanzkriminalität",
+      "datum": "2026-11-27"
+    }
+  ],
+  "cursor": "cursor-1"
+}

@@ -70,7 +70,7 @@ Since 8c8224d (last canon update).
 - Status: open
 - Source: docs/conventions/modular-monolith.md, apps/api/src/test/kotlin/de/poligent/LayersTest.kt
 - Topic: modular-monolith.md (Rules), kotlin-spring.md (Rules)
-- Wording: A class's name ends in its layer: `*Controller`, `*Service`, `*Repository`. Calls go down only. An ArchUnit test checks both, so a wrong name fails the build instead of waiting for review.
+- Wording: A class's name ends in its layer: `*Controller`, `*Service`, `*Repository`. Calls go down only. An ArchUnit test checks both, so a wrong name fails the build instead of waiting for review. Only rules about a layer with no classes yet may match nothing (`allowEmptyShould`), so a typo in a rule can't pass silently.
 
 ## Booleans start with a verb
 

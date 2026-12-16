@@ -1,0 +1,68 @@
+# The scope rules file: which DIP Procedures are labor law.
+# Changes go through a pull request. The findings behind the lists are in docs/research/dip-ingestion.md.
+dip:
+  scope:
+    subject-areas:
+      - Arbeit und Beschäftigung
+    central-descriptors:
+      # Sachbegriffe
+      - Arbeitgeber
+      - Arbeitnehmer
+      - Arbeitnehmerschutz
+      - Arbeitnehmervertretung
+      - Arbeitsbedingungen
+      - Arbeitsrecht
+      - Arbeitsschutz
+      - Arbeitsunfall
+      - Arbeitsverhältnis
+      - Arbeitsvertrag
+      - Arbeitszeit
+      - Befristetes Arbeitsverhältnis
+      - Betriebliche Altersversorgung
+      - Betriebsrat
+      - Elternzeit
+      - Geringfügige Beschäftigung
+      - Illegale Beschäftigung
+      - Kurzarbeitergeld
+      - Leiharbeit
+      - Mindestlohn
+      - Mitbestimmung
+      - Mutterschutz
+      - Schwarzarbeit
+      - Tarifbindung
+      - Tarifrecht
+      - Tarifvertrag
+      - Teilzeitarbeit
+      - Telearbeit
+      - Urlaub
+      # Rechtsmaterialien
+      - Allgemeines Gleichbehandlungsgesetz
+      - Altersteilzeitgesetz
+      - Arbeitnehmer-Entsendegesetz
+      - Arbeitnehmerüberlassungsgesetz
+      - Arbeitsschutzgesetz
+      - Arbeitszeitgesetz
+      - Betriebsrentengesetz
+      - Betriebsverfassungsgesetz
+      - Bundeselterngeld- und Elternzeitgesetz
+      - Bundestariftreuegesetz
+      - Bundesurlaubsgesetz
+      - Entgeltfortzahlungsgesetz
+      - Entgelttransparenzgesetz
+      - Familienpflegezeitgesetz
+      - Heimarbeitsgesetz
+      - Jugendarbeitsschutzgesetz
+      - Kündigungsschutzgesetz
+      - Mindestlohngesetz
+      - Mutterschutzgesetz
+      - Nachweisgesetz
+      - Pflegezeitgesetz
+      - Tarifvertragsgesetz
+      - Teilzeit- und Befristungsgesetz
+      - Wissenschaftszeitvertragsgesetz
+    # DIP IDs of Procedures the rule misses or wrongly takes in, each with a comment on why.
+    include: []
+    exclude:
+      - "340167" # Tax adviser exam: rules for a profession's exam, not for employment.
+      - "319058" # Auditors' professional law: rules for a profession, not for employment.
+      - "333131" # Notaries, emission control and certificates of good conduct: no labor-law article.

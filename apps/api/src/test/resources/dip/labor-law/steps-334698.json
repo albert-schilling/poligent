@@ -1,0 +1,333 @@
+{
+  "numFound": 7,
+  "documents": [
+    {
+      "id": "692283",
+      "vorgangsposition": "Gesetzentwurf",
+      "zuordnung": "BR",
+      "gang": true,
+      "fortsetzung": false,
+      "nachtrag": false,
+      "vorgangstyp": "Gesetzgebung",
+      "titel": "Zweites Gesetz zur Änderung des Allgemeinen Gleichbehandlungsgesetzes",
+      "typ": "Vorgangsposition",
+      "aktivitaet_anzahl": 0,
+      "dokumentart": "Drucksache",
+      "aktualisiert": "2026-05-11T11:33:19+02:00",
+      "urheber": [
+        {
+          "einbringer": false,
+          "bezeichnung": "BRg",
+          "titel": "Bundesregierung"
+        }
+      ],
+      "ueberweisung": [
+        {
+          "ausschuss": "Ausschuss für Familie, Senioren, Frauen und Jugend",
+          "ausschuss_kuerzel": "FSFJ",
+          "federfuehrung": true
+        },
+        {
+          "ausschuss": "Ausschuss für Arbeit, Integration und Sozialpolitik",
+          "ausschuss_kuerzel": "AIS",
+          "federfuehrung": false
+        },
+        {
+          "ausschuss": "Rechtsausschuss",
+          "ausschuss_kuerzel": "R",
+          "federfuehrung": false
+        }
+      ],
+      "ressort": [
+        {
+          "federfuehrend": true,
+          "titel": "Bundesministerium der Justiz und für Verbraucherschutz"
+        },
+        {
+          "federfuehrend": true,
+          "titel": "Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend"
+        }
+      ],
+      "fundstelle": {
+        "id": "287614",
+        "dokumentnummer": "282/26",
+        "datum": "2026-05-07",
+        "dokumentart": "Drucksache",
+        "drucksachetyp": "Gesetzentwurf",
+        "herausgeber": "BR",
+        "urheber": ["Bundesregierung"],
+        "pdf_url": "https://dserver.bundestag.de/brd/2026/0282-26.pdf"
+      },
+      "datum": "2026-05-07",
+      "vorgang_id": "334698"
+    },
+    {
+      "id": "693774",
+      "vorgangsposition": "Empfehlungen der Ausschüsse",
+      "zuordnung": "BR",
+      "abstract": "Änderungsvorschläge - FSFJ, AIS: zus. Stellungnahme",
+      "gang": false,
+      "fortsetzung": false,
+      "nachtrag": false,
+      "vorgangstyp": "Gesetzgebung",
+      "titel": "Zweites Gesetz zur Änderung des Allgemeinen Gleichbehandlungsgesetzes",
+      "typ": "Vorgangsposition",
+      "aktivitaet_anzahl": 0,
+      "dokumentart": "Drucksache",
+      "aktualisiert": "2026-06-01T11:08:10+02:00",
+      "fundstelle": {
+        "id": "288178",
+        "dokumentnummer": "282/1/26",
+        "datum": "2026-05-29",
+        "dokumentart": "Drucksache",
+        "drucksachetyp": "Empfehlungen",
+        "herausgeber": "BR",
+        "urheber": [],
+        "pdf_url": "https://dserver.bundestag.de/brd/2026/0282-1-26.pdf"
+      },
+      "datum": "2026-05-29",
+      "vorgang_id": "334698"
+    },
+    {
+      "id": "693785",
+      "vorgangsposition": "Gesetzentwurf",
+      "zuordnung": "BT",
+      "gang": true,
+      "fortsetzung": false,
+      "nachtrag": false,
+      "vorgangstyp": "Gesetzgebung",
+      "titel": "Zweites Gesetz zur Änderung des Allgemeinen Gleichbehandlungsgesetzes",
+      "typ": "Vorgangsposition",
+      "aktivitaet_anzahl": 0,
+      "dokumentart": "Drucksache",
+      "aktualisiert": "2026-06-05T09:49:11+02:00",
+      "urheber": [
+        {
+          "einbringer": false,
+          "bezeichnung": "BRg",
+          "titel": "Bundesregierung"
+        }
+      ],
+      "ressort": [
+        {
+          "federfuehrend": true,
+          "titel": "Bundesministerium der Justiz und für Verbraucherschutz"
+        },
+        {
+          "federfuehrend": true,
+          "titel": "Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend"
+        }
+      ],
+      "fundstelle": {
+        "id": "288177",
+        "dokumentnummer": "21/6178",
+        "datum": "2026-06-01",
+        "verteildatum": "2026-06-01",
+        "dokumentart": "Drucksache",
+        "drucksachetyp": "Gesetzentwurf",
+        "herausgeber": "BT",
+        "urheber": ["Bundesregierung"],
+        "pdf_url": "https://dserver.bundestag.de/btd/21/061/2106178.pdf"
+      },
+      "datum": "2026-06-01",
+      "vorgang_id": "334698"
+    },
+    {
+      "id": "694569",
+      "vorgangsposition": "1. Beratung",
+      "zuordnung": "BT",
+      "gang": true,
+      "fortsetzung": false,
+      "nachtrag": false,
+      "vorgangstyp": "Gesetzgebung",
+      "titel": "Zweites Gesetz zur Änderung des Allgemeinen Gleichbehandlungsgesetzes",
+      "typ": "Vorgangsposition",
+      "aktivitaet_anzahl": 9,
+      "dokumentart": "Plenarprotokoll",
+      "aktualisiert": "2026-10-12T10:28:49+02:00",
+      "ueberweisung": [
+        {
+          "ausschuss": "Ausschuss für Recht und Verbraucherschutz",
+          "ausschuss_kuerzel": "AfRechtVer",
+          "federfuehrung": true
+        },
+        {
+          "ausschuss": "Ausschuss für Arbeit und Soziales",
+          "ausschuss_kuerzel": "AfArbSoz",
+          "federfuehrung": false
+        },
+        {
+          "ausschuss": "Ausschuss für Bildung, Familie, Senioren, Frauen und Jugend",
+          "ausschuss_kuerzel": "AfBFSFJ",
+          "federfuehrung": false
+        },
+        {
+          "ausschuss": "Haushaltsausschuss",
+          "ausschuss_kuerzel": "HaushA",
+          "federfuehrung": false
+        }
+      ],
+      "mitberaten": [
+        {
+          "vorgangsposition": "Beratung",
+          "vorgangstyp": "Antrag",
+          "titel": "Antidiskriminierungsstelle des Bundes stärken - Diskriminierungsschutz erweitern",
+          "id": "332098"
+        },
+        {
+          "vorgangsposition": "Beratung",
+          "vorgangstyp": "Antrag",
+          "titel": "Gleiche Rechte für alle - Das Allgemeine Gleichbehandlungsgesetz 20 Jahre nach Inkrafttreten wirksamer machen",
+          "id": "335833"
+        }
+      ],
+      "fundstelle": {
+        "id": "5798",
+        "dokumentnummer": "21/83",
+        "datum": "2026-06-11",
+        "verteildatum": "2026-06-12",
+        "xml_url": "https://dserver.bundestag.de/btp/21/21083.xml",
+        "dokumentart": "Plenarprotokoll",
+        "herausgeber": "BT",
+        "urheber": [],
+        "pdf_url": "https://dserver.bundestag.de/btp/21/21083.pdf#P.10020",
+        "anfangsseite": 10020,
+        "endseite": 10027,
+        "anfangsquadrant": "B",
+        "endquadrant": "C"
+      },
+      "beschlussfassung": [
+        {
+          "beschlusstenor": "Überweisung",
+          "dokumentnummer": "21/6178",
+          "seite": "10027C"
+        }
+      ],
+      "aktivitaet_anzeige": [
+        {
+          "seite": "10020D",
+          "aktivitaetsart": "Rede",
+          "titel": "Michael Brand, Parl. Staatssekr., Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend",
+          "pdf_url": "https://dserver.bundestag.de/btp/21/21083.pdf#P.10020"
+        },
+        {
+          "seite": "10021B",
+          "aktivitaetsart": "Rede",
+          "titel": "Fabian Jacobi, MdB, AfD",
+          "pdf_url": "https://dserver.bundestag.de/btp/21/21083.pdf#P.10021"
+        },
+        {
+          "seite": "10022A",
+          "aktivitaetsart": "Rede",
+          "titel": "Carmen Wegge, MdB, SPD",
+          "pdf_url": "https://dserver.bundestag.de/btp/21/21083.pdf#P.10022"
+        },
+        {
+          "seite": "10022D",
+          "aktivitaetsart": "Rede",
+          "titel": "Awet Tesfaiesus, MdB, BÜNDNIS 90/DIE GRÜNEN",
+          "pdf_url": "https://dserver.bundestag.de/btp/21/21083.pdf#P.10022"
+        }
+      ],
+      "datum": "2026-06-11",
+      "vorgang_id": "334698"
+    },
+    {
+      "id": "694677",
+      "vorgangsposition": "1. Durchgang",
+      "zuordnung": "BR",
+      "gang": true,
+      "fortsetzung": false,
+      "nachtrag": false,
+      "vorgangstyp": "Gesetzgebung",
+      "titel": "Zweites Gesetz zur Änderung des Allgemeinen Gleichbehandlungsgesetzes",
+      "typ": "Vorgangsposition",
+      "aktivitaet_anzahl": 0,
+      "dokumentart": "Plenarprotokoll",
+      "aktualisiert": "2026-06-22T15:56:02+02:00",
+      "fundstelle": {
+        "id": "5800",
+        "dokumentnummer": "1066",
+        "datum": "2026-06-12",
+        "dokumentart": "Plenarprotokoll",
+        "herausgeber": "BR",
+        "urheber": [],
+        "pdf_url": "https://dserver.bundestag.de/brp/1066.pdf#P.287",
+        "anfangsseite": 287,
+        "endseite": 287,
+        "top": 23
+      },
+      "beschlussfassung": [
+        {
+          "beschlusstenor": "Stellungnahme",
+          "grundlage": "Artikel 76 Absatz 2 Satz 4 GG",
+          "dokumentnummer": "282/26",
+          "seite": "287"
+        }
+      ],
+      "datum": "2026-06-12",
+      "vorgang_id": "334698"
+    },
+    {
+      "id": "694728",
+      "vorgangsposition": "Beschlussdrucksache",
+      "zuordnung": "BR",
+      "gang": false,
+      "fortsetzung": false,
+      "nachtrag": false,
+      "vorgangstyp": "Gesetzgebung",
+      "titel": "Zweites Gesetz zur Änderung des Allgemeinen Gleichbehandlungsgesetzes",
+      "typ": "Vorgangsposition",
+      "aktivitaet_anzahl": 0,
+      "dokumentart": "Drucksache",
+      "aktualisiert": "2026-06-12T16:01:20+02:00",
+      "fundstelle": {
+        "id": "288682",
+        "dokumentnummer": "282/26(B)",
+        "datum": "2026-06-12",
+        "dokumentart": "Drucksache",
+        "drucksachetyp": "Stellungnahme",
+        "herausgeber": "BR",
+        "urheber": [],
+        "pdf_url": "https://dserver.bundestag.de/brd/2026/0282-26B.pdf"
+      },
+      "datum": "2026-06-12",
+      "vorgang_id": "334698"
+    },
+    {
+      "id": "695473",
+      "vorgangsposition": "Unterrichtung über Stellungnahme des BR und Gegenäußerung der BRg",
+      "zuordnung": "BT",
+      "gang": false,
+      "fortsetzung": false,
+      "nachtrag": false,
+      "vorgangstyp": "Gesetzgebung",
+      "titel": "Zweites Gesetz zur Änderung des Allgemeinen Gleichbehandlungsgesetzes",
+      "typ": "Vorgangsposition",
+      "aktivitaet_anzahl": 0,
+      "dokumentart": "Drucksache",
+      "aktualisiert": "2026-06-25T11:14:55+02:00",
+      "urheber": [
+        {
+          "einbringer": false,
+          "bezeichnung": "BRg",
+          "titel": "Bundesregierung"
+        }
+      ],
+      "fundstelle": {
+        "id": "288938",
+        "dokumentnummer": "21/6669",
+        "datum": "2026-06-24",
+        "verteildatum": "2026-06-24",
+        "dokumentart": "Drucksache",
+        "drucksachetyp": "Unterrichtung",
+        "herausgeber": "BT",
+        "urheber": ["Bundesregierung"],
+        "pdf_url": "https://dserver.bundestag.de/btd/21/066/2106669.pdf"
+      },
+      "datum": "2026-06-24",
+      "vorgang_id": "334698"
+    }
+  ],
+  "cursor": "cursor-1"
+}

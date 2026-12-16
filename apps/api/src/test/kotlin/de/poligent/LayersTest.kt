@@ -15,8 +15,8 @@ class LayersTest {
     @Test
     fun `a class's name and annotation name the same layer`() {
         for ((annotation, suffix) in layers) {
-            check(classes().that().areAnnotatedWith(annotation).should().haveSimpleNameEndingWith(suffix))
-            check(classes().that().haveSimpleNameEndingWith(suffix).should().beAnnotatedWith(annotation))
+            check(annotation, classes().that().areAnnotatedWith(annotation).should().haveSimpleNameEndingWith(suffix))
+            check(annotation, classes().that().haveSimpleNameEndingWith(suffix).should().beAnnotatedWith(annotation))
         }
     }
 
@@ -27,11 +27,14 @@ class LayersTest {
         mustNotCall(RestController::class.java, Repository::class.java)
     }
 
-    private fun mustNotCall(caller: Class<out Annotation>, callee: Class<out Annotation>) =
-        check(noClasses().that().areAnnotatedWith(caller).should().dependOnClassesThat().areAnnotatedWith(callee))
+    private fun mustNotCall(caller: Class<out Annotation>, callee: Class<out Annotation>) = check(
+        caller,
+        noClasses().that().areAnnotatedWith(caller).should().dependOnClassesThat().areAnnotatedWith(callee),
+    )
 
-    // No controllers exist yet, so rules about them may match no class.
-    private fun check(rule: ArchRule) = rule.allowEmptyShould(true).check(appClasses)
+    // No controllers exist yet, so only rules about controllers may match no class.
+    private fun check(layer: Class<out Annotation>, rule: ArchRule) =
+        rule.allowEmptyShould(layer == RestController::class.java).check(appClasses)
 }
 
 private val layers =

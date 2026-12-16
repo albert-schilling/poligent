@@ -141,6 +141,8 @@ The step's `mitberaten` field lists all Procedures deliberated together. It isn'
 - Each Descriptor has a `fundstelle` flag, which marks it as a Central descriptor. With Central descriptors only, they add just 3 Procedures in term 21 and 2 in term 20, for example the BEEG reform and the AGG amendment. Only one is borderline: an EU internal-market emergency law that touches occupational safety.
 - The API can't filter on `fundstelle`. But term 21 has only about 460 Gesetzgebung Procedures (5 pages), so fetching all of them and filtering locally is cheaper and simpler than one query per value.
 
+- Rechecked on 2026-12-16: the rule finds 25 Procedures in term 21, 3 of which the scope rules file excludes. The Subject area is less precise than it looked. It also tags laws about professions and benefits, such as the tax adviser exam, the profession of auditors, and highway staff transfers. The Scope rules file's `exclude` list and the Scope classifier handle these.
+
 ### Proposed rule
 
 A Procedure is labor law if one of these is true:
