@@ -12,3 +12,7 @@ pre-commit:
             glob: "*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}"
             run: node_modules/.bin/oxlint --fix {staged_files}
             stage_fixed: true
+    - name: kotlin
+      glob: "apps/api/**/*.{kt,kts}"
+      run: ./gradlew :api:ktlintFormat --quiet
+      stage_fixed: true

@@ -1,7 +1,23 @@
 spring:
   application:
     name: poligent
+  # Test libraries bring Apache HttpClient, which Spring Boot would prefer and which retries on its own.
+  # Pinning the JDK client keeps tests and production on the same client.
+  http:
+    clients:
+      imperative:
+        factory: jdk
+      # No timeouts by default, so a hanging server would block a sync forever.
+      connect-timeout: 10s
+      read-timeout: 30s
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/poligent}
     username: ${DB_USER:poligent}
     password: ${DB_PASSWORD:poligent}
+
+dip:
+  base-url: https://search.dip.bundestag.de/api/v1
+  # DIP's public key, shared by everyone and published in its API spec. It changes yearly.
+  api-key: ${DIP_API_KEY:R2BZaee.DjdCyihKZMf8AOjtScubP2EVydegzjmBIQ}
+  # DIP publishes no rate limit, so we stay polite.
+  request-interval: 1s

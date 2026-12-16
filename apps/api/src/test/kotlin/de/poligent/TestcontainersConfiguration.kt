@@ -11,8 +11,7 @@ import org.testcontainers.utility.DockerImageName
 class TestcontainersConfiguration {
     @Bean
     @ServiceConnection
-    fun postgres() =
-        PostgreSQLContainer(DockerImageName.parse(POSTGRES_IMAGE).asCompatibleSubstituteFor("postgres"))
+    fun postgres() = PostgreSQLContainer(DockerImageName.parse(POSTGRES_IMAGE).asCompatibleSubstituteFor("postgres"))
 
     companion object {
         const val POSTGRES_IMAGE = "pgvector/pgvector:0.8.7-pg18"

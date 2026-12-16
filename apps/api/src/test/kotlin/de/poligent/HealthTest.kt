@@ -1,7 +1,6 @@
 package de.poligent
 
 import org.junit.jupiter.api.Test
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
@@ -13,10 +12,7 @@ import kotlin.test.assertEquals
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration::class)
-class HealthTest(
-    @Autowired private val mockMvc: MockMvc,
-    @Autowired private val jdbc: JdbcTemplate,
-) {
+class HealthTest(private val mockMvc: MockMvc, private val jdbc: JdbcTemplate) {
     @Test
     fun `health is up`() {
         mockMvc.get("/actuator/health").andExpect {

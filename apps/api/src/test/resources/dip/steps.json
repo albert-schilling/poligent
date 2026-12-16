@@ -1,0 +1,79 @@
+{
+  "numFound": 2,
+  "documents": [
+    {
+      "id": "675492",
+      "vorgangsposition": "Gesetzentwurf",
+      "zuordnung": "BR",
+      "gang": true,
+      "fortsetzung": false,
+      "nachtrag": false,
+      "vorgangstyp": "Gesetzgebung",
+      "titel": "Gesetz zur Änderung des Tiergesundheitsgesetzes, des Tierarzneimittelgesetzes und des Tiergesundheitsrechtlichen Bußgeldgesetzes",
+      "typ": "Vorgangsposition",
+      "aktivitaet_anzahl": 0,
+      "dokumentart": "Drucksache",
+      "aktualisiert": "2025-09-25T14:00:07+02:00",
+      "urheber": [
+        {
+          "einbringer": false,
+          "bezeichnung": "BRg",
+          "titel": "Bundesregierung"
+        }
+      ],
+      "ueberweisung": [
+        {
+          "ausschuss": "Ausschuss für Agrarpolitik und Verbraucherschutz",
+          "ausschuss_kuerzel": "AV",
+          "federfuehrung": true
+        }
+      ],
+      "ressort": [
+        {
+          "federfuehrend": true,
+          "titel": "Bundesministerium für Landwirtschaft, Ernährung und Heimat"
+        }
+      ],
+      "fundstelle": {
+        "id": "281201",
+        "dokumentnummer": "426/25",
+        "datum": "2025-09-05",
+        "dokumentart": "Drucksache",
+        "drucksachetyp": "Gesetzentwurf",
+        "herausgeber": "BR",
+        "urheber": ["Bundesregierung"],
+        "pdf_url": "https://dserver.bundestag.de/brd/2025/0426-25.pdf"
+      },
+      "datum": "2025-09-05",
+      "vorgang_id": "325332"
+    },
+    {
+      "id": "677704",
+      "vorgangsposition": "Empfehlungen der Ausschüsse",
+      "zuordnung": "BR",
+      "abstract": "u.a. Änderungsvorschläge",
+      "gang": false,
+      "fortsetzung": false,
+      "nachtrag": false,
+      "vorgangstyp": "Gesetzgebung",
+      "titel": "Gesetz zur Änderung des Tiergesundheitsgesetzes, des Tierarzneimittelgesetzes und des Tiergesundheitsrechtlichen Bußgeldgesetzes",
+      "typ": "Vorgangsposition",
+      "aktivitaet_anzahl": 0,
+      "dokumentart": "Drucksache",
+      "aktualisiert": "2025-10-07T13:00:50+02:00",
+      "fundstelle": {
+        "id": "281997",
+        "dokumentnummer": "426/1/25",
+        "datum": "2025-10-06",
+        "dokumentart": "Drucksache",
+        "drucksachetyp": "Empfehlungen",
+        "herausgeber": "BR",
+        "urheber": [],
+        "pdf_url": "https://dserver.bundestag.de/brd/2025/0426-1-25.pdf"
+      },
+      "datum": "2025-10-06",
+      "vorgang_id": "325332"
+    }
+  ],
+  "cursor": "cursor-1"
+}

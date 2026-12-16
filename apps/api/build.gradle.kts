@@ -3,6 +3,7 @@ plugins {
     kotlin("plugin.spring") version "2.4.21"
     id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
+    id("org.jlleitschuh.gradle.ktlint") version "15.0.0"
 }
 
 group = "de.poligent"
@@ -26,6 +27,7 @@ dependencyManagement {
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
+    implementation("org.springframework.boot:spring-boot-starter-restclient")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
@@ -38,6 +40,7 @@ dependencies {
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
+    testImplementation("org.wiremock.integrations:wiremock-spring-boot:4.4.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -46,6 +49,11 @@ kotlin {
         // Treats Spring's nullability annotations as Kotlin types.
         freeCompilerArgs.addAll("-Xjsr305=strict")
     }
+}
+
+ktlint {
+    // The plugin's default ktlint (1.5) can't parse files when Kotlin 2.4 is on the classpath.
+    version = "2.0.0"
 }
 
 tasks.withType<Test> {
