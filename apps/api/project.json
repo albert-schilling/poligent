@@ -1,4 +1,10 @@
 {
   "name": "api",
-  "tags": ["type:app"]
+  "tags": ["type:app"],
+  "targets": {
+    "lint": {
+      "executor": "nx:noop",
+      "dependsOn": ["ktlintCheck"]
+    }
+  }
 }

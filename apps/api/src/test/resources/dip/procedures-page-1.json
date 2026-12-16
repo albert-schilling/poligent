@@ -1,0 +1,115 @@
+{
+  "numFound": 3,
+  "documents": [
+    {
+      "id": "342903",
+      "beratungsstand": "Noch nicht beraten",
+      "vorgangstyp": "Gesetzgebung",
+      "gesta": "C110",
+      "typ": "Vorgang",
+      "wahlperiode": 21,
+      "zustimmungsbeduerftigkeit": ["Nein, laut Gesetzentwurf (Drs 21/9858)"],
+      "initiative": ["Fraktion der AfD"],
+      "aktualisiert": "2026-12-16T10:29:05+01:00",
+      "titel": "Gesetz zum Schutz von Personen vor Falschberichterstattung im Rahmen von Medienkampagnen und im öffentlichen Rundfunk",
+      "datum": "2026-12-15"
+    },
+    {
+      "id": "342195",
+      "beratungsstand": "Dem Bundesrat zugeleitet - Noch nicht beraten",
+      "vorgangstyp": "Gesetzgebung",
+      "gesta": "G020",
+      "sachgebiet": ["Arbeit und Beschäftigung", "Wirtschaft"],
+      "typ": "Vorgang",
+      "wahlperiode": 21,
+      "zustimmungsbeduerftigkeit": ["Nein, laut Gesetzentwurf (Drs 707/26 (bes.eilbed.))"],
+      "initiative": ["Bundesregierung"],
+      "aktualisiert": "2026-12-16T08:31:49+01:00",
+      "deskriptor": [
+        {
+          "fundstelle": false,
+          "name": "Aktiengesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Arbeitsrecht",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Arbeitszeitgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": true,
+          "name": "Gesetz zur Änderung bestimmter arbeitsrechtlicher Vorschriften und zum Schutz der Unternehmensmitbestimmung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Gesetz über die Mitbestimmung der Arbeitnehmer bei einer grenzüberschreitenden Verschmelzung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Gesetz über die Mitbestimmung der Arbeitnehmer bei grenzüberschreitendem Formwechsel und grenzüberschreitender Spaltung",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Kreditwesengesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Kündigungsschutzgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": true,
+          "name": "Mitbestimmung",
+          "typ": "Sachbegriffe"
+        },
+        {
+          "fundstelle": false,
+          "name": "Nachweisgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Rechtspflegergesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "SCE-Beteiligungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "SE-Beteiligungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Sozialgesetzbuch VI",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Teilzeit- und Befristungsgesetz",
+          "typ": "Rechtsmaterialien"
+        },
+        {
+          "fundstelle": false,
+          "name": "Wissenschaftszeitvertragsgesetz",
+          "typ": "Rechtsmaterialien"
+        }
+      ],
+      "titel": "Gesetz zur Änderung bestimmter arbeitsrechtlicher Vorschriften und zum Schutz der Unternehmensmitbestimmung",
+      "datum": "2026-12-15"
+    }
+  ],
+  "cursor": "cursor-1"
+}
