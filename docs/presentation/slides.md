@@ -42,7 +42,7 @@ Poligent is a portfolio project in AI engineering: RAG, agentic workflows, evals
 ![w:1050 Bill timeline: Poligent covers every stage, existing tools only the final law](img/timeline.svg)
 
 <!--
-gesetze-im-internet.de and buzer.de search enacted law. The Bundestag publishes every bill through the DIP API, but the raw data is hard to read. Poligent covers the time when a bill can still change, and when knowing about it helps most.
+gesetze-im-internet.de and buzer.de search enacted law. Every federal bill is published through the DIP API, but the raw data is hard to read. Poligent covers the time when a bill can still change, and when knowing about it helps most.
 -->
 
 ---
@@ -57,7 +57,7 @@ The Profile stays in the browser. Once per bill, an LLM extracts whom it affects
 
 ---
 
-## Four steps from Bundestag data to an answer
+## Four steps from parliamentary data to an answer
 
 ![w:1100 Pipeline: ingest, retrieve, match, assess](img/pipeline.svg)
 

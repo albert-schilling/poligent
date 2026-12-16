@@ -5,7 +5,7 @@ Tracks German federal labor-law legislation while it is still in progress, and t
 ## Legislative process
 
 **Procedure** (DIP: _Vorgang_):
-One legislative procedure in the Bundestag, such as a single bill, from introduction to its final outcome.
+One legislative procedure in Parliament, such as a single bill, from introduction to its final outcome.
 _Avoid_: Initiative (in DIP, this means who introduced a bill), bill, law (a Procedure is not yet a law)
 
 **Procedure step** (DIP: _Vorgangsposition_):
@@ -13,7 +13,7 @@ One step in a Procedure's history with a date, such as a first reading, a commit
 _Avoid_: Event, status entry
 
 **Printed paper** (DIP: _Drucksache_):
-An official document of the Bundestag or Bundesrat that belongs to a Procedure. It is an official work (amtliches Werk): we may quote it briefly with a source, but never alter it.
+An official document of Parliament or the Federal Council that belongs to a Procedure. It is an official work (amtliches Werk): we may quote it briefly with a source, but never alter it.
 _Avoid_: Document, PDF
 
 **Key document**:
@@ -25,7 +25,7 @@ The Printed paper that contains the proposed law text of a Procedure.
 _Avoid_: Draft, proposal
 
 **Committee recommendation** (DIP: _Beschlussempfehlung und Bericht_):
-The Printed paper in which the responsible committee recommends how the Bundestag should vote, often with an amended law text.
+The Printed paper in which the responsible committee recommends how Parliament should vote, often with an amended law text.
 _Avoid_: Report
 
 **DIP status** (DIP: _Beratungsstand_):
@@ -35,20 +35,28 @@ _Avoid_: Status (ambiguous with Legislative state)
 **Legislative state**:
 Our own small, stable classification of where a Procedure stands. It sets how strongly an answer must warn that the outcome is still open. It doesn't say which Chamber the Procedure is in; that comes from its latest Procedure step.
 
-- `INTRODUCED`: a Bill exists, but the Bundestag hasn't referred it to a committee yet. This includes a government bill's first pass in the Bundesrat.
-- `IN_DELIBERATION`: the Bundestag has referred the Bill to its committees, or the mediation committee of both chambers ("Vermittlungsausschuss") is working on it.
-- `DECISION_READY`: the Committee recommendation is published, and the Bundestag's final vote is pending.
-- `PASSED`: the Bundestag has passed the law, but it isn't promulgated yet. The Bundesrat's second pass, signing or promulgation may still be pending. If the law needs the Bundesrat's consent (_zustimmungsbedürftig_), the Bundesrat can still stop it.
+- `INTRODUCED`: a Bill exists, but Parliament hasn't referred it to a committee yet. This includes a government bill's first pass in the Federal Council.
+- `IN_DELIBERATION`: Parliament has referred the Bill to its committees, or the mediation committee of both chambers ("Vermittlungsausschuss") is working on it.
+- `DECISION_READY`: the Committee recommendation is published, and Parliament's final vote is pending.
+- `PASSED`: Parliament has passed the law, but it isn't promulgated yet. The Federal Council's second pass, signing or promulgation may still be pending. If the law needs the Federal Council's consent (_zustimmungsbedürftig_), the Federal Council can still stop it.
 - `ENACTED`: the law has been promulgated (see Enacted).
 - `MERGED`: the Procedure was merged into another Procedure and continues there. Its outcome is the outcome of that other Procedure.
-- `FAILED`: the Procedure ended without its law being promulgated: rejected, withdrawn, declared settled, refused consent by the Bundesrat, or lapsed.
+- `FAILED`: the Procedure ended without its law being promulgated: rejected, withdrawn, declared settled, refused consent by the Federal Council, or lapsed.
 - `UNKNOWN`: we couldn't classify the DIP status. It carries the strongest warning.
 
 _Avoid_: Status, stage, phase
 
 **Chamber**:
-The body a Procedure step belongs to: Bundestag or Bundesrat (DIP: _zuordnung_ `BT` or `BR`). A Procedure can be in the Bundesrat both before and after the Bundestag.
-_Avoid_: House, parliament
+The body a Procedure step belongs to: Parliament or the Federal Council (DIP: _zuordnung_ `BT` or `BR`). A Procedure can be in the Federal Council both before and after Parliament.
+_Avoid_: House
+
+**Parliament** (German: _Bundestag_):
+The elected Chamber that passes federal laws.
+_Avoid_: Bundestag, Diet
+
+**Federal Council** (German: _Bundesrat_):
+The Chamber of the federal states. It comments on every Bill and must consent to some laws.
+_Avoid_: Bundesrat, upper house
 
 **Enacted**:
 The Legislative state of a Procedure whose law has been promulgated. It says nothing about when the law takes effect, which can differ between its articles (see Entry into force), or whether the Constitutional Court later struck it down.
@@ -79,7 +87,7 @@ One of about 30 broad topics DIP assigns to a Procedure, such as "Arbeit und Bes
 _Avoid_: Category, topic
 
 **Descriptor** (DIP: _Deskriptor_):
-A keyword from the Bundestag's controlled thesaurus that DIP indexers attach to a Procedure. It is a concept (DIP: _Sachbegriff_), a law (DIP: _Rechtsmaterial_), an institution, a place, a person or a free keyword.
+A keyword from DIP's controlled thesaurus that DIP indexers attach to a Procedure. It is a concept (DIP: _Sachbegriff_), a law (DIP: _Rechtsmaterial_), an institution, a place, a person or a free keyword.
 _Avoid_: Tag, keyword
 
 **Central descriptor** (DIP: `fundstelle: true`):
@@ -87,7 +95,7 @@ A Descriptor the indexers marked as central to the Procedure. Other Descriptors 
 _Avoid_: Main descriptor
 
 **Electoral term** (DIP: _Wahlperiode_):
-One term of the Bundestag. When a term ends, every unfinished Procedure lapses.
+One term of Parliament. When a term ends, every unfinished Procedure lapses.
 _Avoid_: Legislative period, session
 
 **Lapse** (DIP: _Diskontinuität_):

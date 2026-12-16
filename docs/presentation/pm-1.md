@@ -76,7 +76,7 @@ Example of a test case: Profile "part-time employee, 15 hours a week", question 
 Exact match: "possibly relevant" against an expected "relevant" counts as wrong, so hedging doesn't score.
 Hard errors are the dangerous mistakes: telling someone a law doesn't concern them when it does, or the reverse.
 Grounding is checked by a second LLM call as judge, and spot-checked by hand.
-UNKNOWN means the Bundestag's free-text status didn't map to one of our Legislative states.
+UNKNOWN means DIP's free-text status didn't map to one of our Legislative states.
 -->
 
 ---
@@ -86,7 +86,7 @@ UNKNOWN means the Bundestag's free-text status didn't map to one of our Legislat
 1. ✅ Goal, user and metrics
 2. Skeleton: backend, frontend, Postgres in Docker, CI
 3. Tracing in Grafana
-4. Labor-law bills loaded from the Bundestag
+4. Labor-law bills loaded from Parliament
 5. Bill texts chunked and embedded
 6. Test set drafted
 7. **First end-to-end run:** question + Profile → cited answer

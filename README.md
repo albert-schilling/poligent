@@ -2,13 +2,13 @@
 
 Poligent tracks German federal **labor-law legislation while it is still going through parliament** and answers one question: _could this affect me?_
 
-You describe your situation once, for example as an employee working shifts or as a freelancer who is also a parent. Poligent then assesses the bills in progress in the Bundestag against that description. Each answer cites the official documents it relies on and states clearly how open the outcome still is.
+You describe your situation once, for example as an employee working shifts or as a freelancer who is also a parent. Poligent then assesses the bills in progress in the German Parliament against that description. Each answer cites the official documents it relies on and states clearly how open the outcome still is.
 
 > **Status:** design phase. See [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
 ## How it works
 
-1. **Ingest.** Poligent fetches labor-law bills from the Bundestag's [DIP API](https://dip.bundestag.de/über-dip/hilfe/api). It maps their raw status to a small set of legislative states and embeds the key documents.
+1. **Ingest.** Poligent fetches labor-law bills from the [DIP API](https://dip.bundestag.de/über-dip/hilfe/api). It maps their raw status to a small set of legislative states and embeds the key documents.
 2. **Retrieve.** It combines structured and semantic search over one Postgres + pgvector store.
 3. **Match.** Once per bill, an LLM extracts whom it affects and how, with a cited passage. Your profile is matched against that in code, without an LLM: _yes_, _possibly_ or _no_.
 4. **Assess.** In the chat, an LLM decides whether a bill is _relevant_, _possibly relevant_ or _not relevant_ for your profile. It must give its reasoning and cite the passages it relies on.

@@ -85,21 +85,21 @@ What matters for Poligent:
 - **Printed paper** (`Drucksache`) is reached through the step's `fundstelle.id`. Its full text comes from `/drucksache-text` with the same ID.
 - `Plenarprotokoll`, `Aktivitaet` and `Person` (plenary minutes, speeches, members) are out of scope for v1.
 
-## A Procedure's path through Bundestag and Bundesrat
+## A Procedure's path through Parliament and the Federal Council
 
 Real example: "Gesetz zur Beschleunigung der Anerkennungsverfahren ausländischer Berufsqualifikationen in Heilberufen", a government bill.
 
 ```mermaid
 flowchart LR
-    subgraph BR1 [Bundesrat, first pass]
+    subgraph BR1 [Federal Council, first pass]
         a["Gesetzentwurf<br/>Drs 553/25<br/>2025-10-10"] --> b["1. Durchgang<br/>2025-11-21"]
     end
-    subgraph BT [Bundestag]
+    subgraph BT [Parliament]
         c["Gesetzentwurf<br/>Drs 21/3207<br/>2025-12-10"] --> d["1. Beratung<br/>2025-12-18"]
         d --> e["Beschlussempfehlung<br/>Drs 21/4990<br/>2026-03-25"]
         e --> f["2. and 3. Beratung<br/>2026-03-26"]
     end
-    subgraph BR2 [Bundesrat, second pass]
+    subgraph BR2 [Federal Council, second pass]
         g["Gesetzesbeschluss<br/>Drs 207/26<br/>2026-04-17"] --> h["2. Durchgang<br/>2026-05-08"]
     end
     b --> c
@@ -110,16 +110,16 @@ flowchart LR
 
 How our Legislative states map onto it:
 
-| Path                                                                | Legislative state |
-| ------------------------------------------------------------------- | ----------------- |
-| Bundesrat first pass, then Bundestag before committee referral      | `INTRODUCED`      |
-| Bundestag committees                                                | `IN_DELIBERATION` |
-| Committee recommendation published                                  | `DECISION_READY`  |
-| Bundestag passed it, Bundesrat second pass and promulgation pending | `PASSED`          |
-| Promulgated                                                         | `ENACTED`         |
+| Path                                                                         | Legislative state |
+| ---------------------------------------------------------------------------- | ----------------- |
+| Federal Council's first pass, then Parliament before committee referral      | `INTRODUCED`      |
+| Parliament's committees                                                      | `IN_DELIBERATION` |
+| Committee recommendation published                                           | `DECISION_READY`  |
+| Parliament passed it, Federal Council's second pass and promulgation pending | `PASSED`          |
+| Promulgated                                                                  | `ENACTED`         |
 
 Notes:
 
-- Only government bills start in the Bundesrat. Bills from the Bundestag's parliamentary groups start directly in the Bundestag. Bills from the Bundesrat start there, and the Bundestag only receives them after the Bundesrat decides to introduce them.
-- The same bill has a different Printed paper number in each chamber: 553/25 in the Bundesrat and 21/3207 in the Bundestag.
+- Only government bills start in the Federal Council. Bills from Parliament's parliamentary groups start directly in Parliament. Bills from the Federal Council start there, and Parliament only receives them after the Federal Council decides to introduce them.
+- The same bill has a different Printed paper number in each chamber: 553/25 in the Federal Council and 21/3207 in Parliament.
 - One law can enter into force on several dates, per article.

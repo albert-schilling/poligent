@@ -36,3 +36,10 @@ Since 8c8224d (last canon update).
 - Source: apps/api/src/main/resources/application.yaml, docs/conventions/kotlin-spring.md
 - Topic: kotlin-spring.md (Rules)
 - Wording: HTTP clients get connect and read timeouts (`spring.http.clients.connect-timeout`, `read-timeout`). Spring Boot sets none, so a hanging server blocks forever.
+
+## Generic terms, local names once in the glossary
+
+- Status: open
+- Source: docs/conventions/project.md
+- Topic: general.md (Rules)
+- Wording: Code, database and docs use generic English terms, also for local institutions (Parliament, not Bundestag). The glossary gives the local name once, so no other place repeats it in brackets.
