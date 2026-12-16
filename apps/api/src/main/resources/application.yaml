@@ -1,6 +1,8 @@
 spring:
   application:
     name: poligent
+  config:
+    import: classpath:scope-rules.yaml
   # Test libraries bring Apache HttpClient, which Spring Boot would prefer and which retries on its own.
   # Pinning the JDK client keeps tests and production on the same client.
   http:

@@ -345,7 +345,7 @@ When a Key document is extracted again, its Effects are replaced in one transact
 
 The module's own bookkeeping for talking to sources. It holds no legislative content, and no other module reads it.
 
-Besides these tables, `ingestion` has a **scope rules file** in the repo, one per source. For DIP it lists the labor-related Subject areas and Descriptors of the scope rule, Procedures to include or exclude by hand, and merge targets that can't be found automatically. Changes go through a pull request.
+Besides these tables, `ingestion` has a **scope rules file** in the repo, `apps/api/src/main/resources/scope-rules.yaml`, with one section per source. For DIP it lists the labor-related Subject areas and Central descriptors of the scope rule, and Procedures to include or exclude by hand. Merge targets that can't be found automatically will follow. Changes go through a pull request.
 
 ### `sync_state`
 

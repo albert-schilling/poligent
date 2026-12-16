@@ -25,6 +25,15 @@ You describe your situation once, for example as an employee working shifts or a
 
 Everything runs locally in Docker. The only external calls go to the DIP API and to the LLM and embedding provider.
 
+## Run
+
+```sh
+docker compose up --build                          # web app on localhost:8000
+docker compose run --rm api --backfill=21          # loads the labor-law bills of Electoral term 21 from DIP
+```
+
+The backfill takes about a minute. Once the log says how many Procedures it saved, stop it with Ctrl+C. Running it again updates them.
+
 ## Docs
 
 - [PROJECT_BRIEF.md](PROJECT_BRIEF.md) covers scope, architecture and next steps.
