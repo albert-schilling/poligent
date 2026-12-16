@@ -4,7 +4,7 @@ Rules only this repo has. Domain terms are in [GLOSSARY.md](../../GLOSSARY.md), 
 
 ## Language
 
-- **English first.** Use English terms in code, database and docs. Add the German or source original in brackets or quotes only where it helps, for example Subject area ("Sachgebiet"). The glossary lists the aliases.
+- **English first.** Use generic English terms in code, database and docs, also for German institutions: Parliament, not Bundestag. The glossary gives the German name once, so other places don't repeat it in brackets.
 - Code and comments are English, also for source data. Source names (for example DIP's `aktualisiert`) only appear as strings that address the source API, such as JSON field names and query parameters. Our types translate them (`updatedAt`, `source_updated_at`).
 
 ## Backend modules

@@ -19,7 +19,7 @@ data class DipProcedure(
     @JsonProperty("beratungsstand") val dipStatus: String? = null,
     @JsonProperty("sachgebiet") val subjectAreas: List<String> = emptyList(),
     @JsonProperty("deskriptor") val descriptors: List<DipDescriptor> = emptyList(),
-    /** Whether the law needs the Bundesrat's consent, as notes such as "Ja, laut Gesetzentwurf". */
+    /** Whether the law needs the Federal Council's consent, as notes such as "Ja, laut Gesetzentwurf". */
     @JsonProperty("zustimmungsbeduerftigkeit") val consentNotes: List<String> = emptyList(),
     @JsonProperty("verkuendung") val promulgations: List<DipPromulgation> = emptyList(),
     @JsonProperty("inkrafttreten") val entriesIntoForce: List<DipEntryIntoForce> = emptyList(),

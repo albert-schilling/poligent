@@ -172,21 +172,21 @@ Our own model of the legislative data, the same for every source. The rest of th
 
 One tracked Labor-law procedure.
 
-| Column                  | Meaning                                                                                                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id`                    | Our ID.                                                                                                                                                                  |
-| `source`, `source_id`   | Where it comes from, for example `DIP` and the DIP Procedure ID.                                                                                                         |
-| `electoral_term`        | Electoral term, for example 21.                                                                                                                                          |
-| `title`, `abstract`     | The source's title and summary, in German.                                                                                                                               |
-| `source_status`         | The source's status, stored raw. For DIP the DIP status ("Beratungsstand"). Input for `legislative_state`.                                                               |
-| `legislative_state`     | Our Legislative state, mapped from `source_status` and `promulgated_on`.                                                                                                 |
-| `merged_into_id`        | The Procedure this one was merged into, found automatically or set by hand in the scope rules file.                                                                      |
-| `consent_required`      | The law needs the Bundesrat's consent ("zustimmungsbedürftig"), so the Bundesrat can still stop it after the Bundestag passed it. Empty for sources without a Bundesrat. |
-| `court_ruling`          | The Federal Constitutional Court declared the law incompatible with the Basic Law after it was enacted.                                                                  |
-| `promulgated_on`        | Date the law was published in the Federal Law Gazette.                                                                                                                   |
-| `promulgation_citation` | Where it was published, for example "BGBl. I 2026 Nr. 225".                                                                                                              |
-| `included_by`           | Why we track it: `RULE` (source tags matched), `CLASSIFIER` (only the Scope classifier included it) or `MANUAL` (scope rules file). The UI marks the last two.           |
-| `source_updated_at`     | When the source last changed the record.                                                                                                                                 |
+| Column                  | Meaning                                                                                                                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                    | Our ID.                                                                                                                                                                                 |
+| `source`, `source_id`   | Where it comes from, for example `DIP` and the DIP Procedure ID.                                                                                                                        |
+| `electoral_term`        | Electoral term, for example 21.                                                                                                                                                         |
+| `title`, `abstract`     | The source's title and summary, in German.                                                                                                                                              |
+| `source_status`         | The source's status, stored raw. For DIP the DIP status ("Beratungsstand"). Input for `legislative_state`.                                                                              |
+| `legislative_state`     | Our Legislative state, mapped from `source_status` and `promulgated_on`.                                                                                                                |
+| `merged_into_id`        | The Procedure this one was merged into, found automatically or set by hand in the scope rules file.                                                                                     |
+| `consent_required`      | The law needs the Federal Council's consent ("zustimmungsbedürftig"), so the Federal Council can still stop it after Parliament passed it. Empty for sources without a Federal Council. |
+| `court_ruling`          | The Federal Constitutional Court declared the law incompatible with the Basic Law after it was enacted.                                                                                 |
+| `promulgated_on`        | Date the law was published in the Federal Law Gazette.                                                                                                                                  |
+| `promulgation_citation` | Where it was published, for example "BGBl. I 2026 Nr. 225".                                                                                                                             |
+| `included_by`           | Why we track it: `RULE` (source tags matched), `CLASSIFIER` (only the Scope classifier included it) or `MANUAL` (scope rules file). The UI marks the last two.                          |
+| `source_updated_at`     | When the source last changed the record.                                                                                                                                                |
 
 Constraints:
 
@@ -229,7 +229,7 @@ One Procedure step. A new row is a Status change.
 | `source`, `source_id` | Source and the source's step ID. Unique together.                                                                                                                                                                       |
 | `procedure_id`        | The Procedure it belongs to.                                                                                                                                                                                            |
 | `title`               | The kind of step, for example "1. Beratung" (first reading).                                                                                                                                                            |
-| `chamber`             | The Chamber: `BUNDESTAG` or `BUNDESRAT` (DIP: `BT`, `BR`).                                                                                                                                                              |
+| `chamber`             | The Chamber: `PARLIAMENT` or `FEDERAL_COUNCIL` (DIP: `BT`, `BR`).                                                                                                                                                       |
 | `occurred_on`         | The day the step happened in parliament.                                                                                                                                                                                |
 | `printed_paper_id`    | The Printed paper the step refers to. A DIP step refers to exactly one document ("fundstelle"); this is empty if that document is a plenary protocol, which we don't store.                                             |
 | `first_ingested_at`   | When `ingestion` first stored the step. Written once, never updated. DIP often adds a step days after `occurred_on`, so this, not `occurred_on`, decides what is new for the user and when a Status change event fires. |
@@ -248,13 +248,13 @@ When an enacted law starts to apply. One law can have several dates, for example
 
 ### `printed_papers`
 
-A Printed paper linked from a Procedure step: bills, committee recommendations, Bundesrat decisions and so on.
+A Printed paper linked from a Procedure step: bills, committee recommendations, Federal Council decisions and so on.
 
 | Column                | Meaning                                                                                                                                                                      |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                  | Our ID.                                                                                                                                                                      |
 | `source`, `source_id` | Source and the source's document ID. Unique together.                                                                                                                        |
-| `document_number`     | The official number, for example "21/3207" (Bundestag) or "553/25" (Bundesrat).                                                                                              |
+| `document_number`     | The official number, for example "21/3207" (Parliament) or "553/25" (Federal Council).                                                                                       |
 | `source_type`         | The source's document type, stored raw, for example "Gesetzentwurf".                                                                                                         |
 | `document_type`       | Our type, mapped from `source_type`: `BILL`, `COMMITTEE_RECOMMENDATION`, `AMENDMENT`, `STATEMENT`, `DECISION` or `OTHER`. The UI shows papers by this type.                  |
 | `chamber`             | Chamber that published it.                                                                                                                                                   |

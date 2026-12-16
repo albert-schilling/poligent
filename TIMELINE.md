@@ -20,7 +20,7 @@
 
 - Goal, user and success metrics agreed
 - Repo, Docker stack, CI and tracing set up
-- Bundestag labor-law bills loaded
+- Federal labor-law bills loaded
 - Test set drafted
 - First end-to-end run
 
