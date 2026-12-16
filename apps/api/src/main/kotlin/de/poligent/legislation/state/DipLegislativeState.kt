@@ -14,6 +14,9 @@ import java.time.LocalDate
 /** Parliament's current Electoral term. When it ends, every unfinished Procedure lapses. */
 const val CURRENT_ELECTORAL_TERM = 21
 
+// The DIP status of an enacted law the Federal Constitutional Court declared incompatible with the Basic Law.
+private const val STRUCK_DOWN_STATUS = "Für mit dem Grundgesetz unvereinbar erklärt"
+
 // Every DIP status seen in Electoral terms 18 to 21, see docs/research/dip-ingestion.md.
 private val statesByDipStatus =
     mapOf(
@@ -30,7 +33,7 @@ private val statesByDipStatus =
         "Bundesrat hat zugestimmt" to PASSED,
         "Bundesrat hat Vermittlungsausschuss nicht angerufen" to PASSED,
         "Verkündet" to ENACTED,
-        "Für mit dem Grundgesetz unvereinbar erklärt" to ENACTED,
+        STRUCK_DOWN_STATUS to ENACTED,
         "Abgelehnt" to FAILED,
         "Für erledigt erklärt" to FAILED,
         "Einbringung abgelehnt" to FAILED,
@@ -59,3 +62,7 @@ fun dipLegislativeState(dipStatus: String?, promulgatedOn: LocalDate?, electoral
         else -> state
     }
 }
+
+/** Whether the Federal Constitutional Court struck down the enacted law. */
+fun dipIsStruckDown(dipStatus: String?, promulgatedOn: LocalDate?) =
+    promulgatedOn != null && dipStatus == STRUCK_DOWN_STATUS

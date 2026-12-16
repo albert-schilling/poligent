@@ -133,7 +133,7 @@ Groups and criteria are derived from the law text, the attribute list and the pr
 
 | Change                                            | What to do                                                                                                                  |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Add an attribute or value                         | Nothing breaks. Optionally re-extract Effects with `fully_mapped = false`.                                                  |
+| Add an attribute or value                         | Nothing breaks. Optionally re-extract Effects with `is_fully_mapped = false`.                                               |
 | Rename an attribute                               | A migration updates one row. Criteria point to the ID.                                                                      |
 | Rename a value                                    | One `UPDATE` on the criteria plus recomputing the affected `criteria_key`s, in the same migration.                          |
 | Change meaning (split a value, numbers to ranges) | Re-extract the affected Key documents. The attribute hash on each Effect shows which ones were extracted with the old list. |
