@@ -1,0 +1,276 @@
+# Relevance assessment cases. See ../README.md for the format and how they were chosen.
+
+# Aktivrentengesetz (enacted)
+
+- id: aktivrente-part-time-pensioner
+  profile: { employment: [EMPLOYEE], retired: true, working_time: PART_TIME, birth_year: 1958 }
+  question: Ich bin in Rente und arbeite in Teilzeit bei meinem alten Arbeitgeber weiter. Ändert sich etwas bei meinen Steuern?
+  procedure: { source_id: "326999", title: Aktivrentengesetz }
+  expected: RELEVANT
+  passage:
+    document: 21/2673
+    text: Wer die gesetzliche Regelaltersgrenze erreicht und weiterarbeitet, kann seinen Arbeitslohn bis zu 2 000 Euro im Monat steuerfrei erhalten (sog. Aktivrente).
+
+- id: aktivrente-mini-job-pensioner
+  profile: { employment: [EMPLOYEE], retired: true, working_time: MINI_JOB, birth_year: 1957 }
+  question: Ich bin Rentner und habe einen Minijob. Bekomme ich die Aktivrente?
+  procedure: { source_id: "326999", title: Aktivrentengesetz }
+  expected: NOT_RELEVANT
+  passage:
+    document: 21/2673
+    text: Außerdem sind geringfügige Beschäftigungsverhältnisse nach § 8 Absatz 1 SGB IV ausgeschlossen
+
+- id: aktivrente-civil-servant
+  profile: { employment: [CIVIL_SERVANT], birth_year: 1958 }
+  question: Ich bin Beamter und arbeite über die Altersgrenze hinaus. Gilt die Aktivrente auch für mich?
+  procedure: { source_id: "326999", title: Aktivrentengesetz }
+  expected: NOT_RELEVANT
+  passage:
+    document: 21/2673
+    text: Danach sind z.B. über die Regelaltersgrenze hinaus aktive Beamte ausgeschlossen.
+
+- id: aktivrente-self-employed
+  profile: { employment: [SELF_EMPLOYED], retired: true, birth_year: 1956 }
+  question: I'm a retired freelancer and still take on projects. Is my income tax-free now?
+  procedure: { source_id: "326999", title: Aktivrentengesetz }
+  expected: NOT_RELEVANT
+  passage:
+    document: 21/2673
+    text: Außerdem arbeitet schon heute eine große Zahl von Selbständigen und Unternehmern nach dem Erreichen der Regelaltersgrenze weiter. Dies zeigt, dass es aktuell keiner weiteren Anreize durch eine steuerliche Förderung bedarf, diesen Personenkreis zur Weiterarbeit zu bewegen.
+
+- id: aktivrente-young-employee
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME, birth_year: 1996 }
+  question: Betrifft mich die Aktivrente?
+  procedure: { source_id: "326999", title: Aktivrentengesetz }
+  expected: NOT_RELEVANT
+  passage:
+    document: 21/2673
+    text: Wer die gesetzliche Regelaltersgrenze erreicht und weiterarbeitet, kann seinen Arbeitslohn bis zu 2 000 Euro im Monat steuerfrei erhalten (sog. Aktivrente).
+
+# Rentenpaket: pension level, child-raising periods, return to the former employer (enacted)
+
+- id: pension-return-to-employer
+  profile: { employment: [EMPLOYEE], retired: true, birth_year: 1958 }
+  question: Ich bin gerade in Rente gegangen. Kann mich mein alter Arbeitgeber wieder befristet einstellen?
+  procedure: { source_id: "324800", title: Rentenniveaustabilisierungsgesetz }
+  expected: RELEVANT
+  passage:
+    document: 21/1929
+    text: Um Personen, die die Regelaltersgrenze erreicht haben, die Rückkehr zu ihrem bisherigen Arbeitgeber zu erleichtern, soll das Anschlussverbot des § 14 Absatz 2 Satz 2 des Teilzeit- und Befristungsgesetzes für diesen Personenkreis aufgehoben werden.
+
+- id: pension-children-before-1992
+  profile: { retired: true, parent: true, birth_year: 1960 }
+  question: Meine Kinder sind 1988 und 1990 geboren. Bekomme ich dafür mehr Rente?
+  procedure: { source_id: "324800", title: Rentenniveaustabilisierungsgesetz }
+  expected: RELEVANT
+  passage:
+    document: 21/1929
+    text: Die Kindererziehungszeit in der gesetzlichen Rentenversicherung wird künftig für vor 1992 geborene Kinder um weitere sechs Monate auf insgesamt drei Jahre verlängert.
+
+# Child sick leave (opposition bill, Committee recommendation published)
+
+- id: child-sick-leave-parent
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME, parent: true }
+  question: Mein Kind ist oft krank und ich muss dann zu Hause bleiben. Was würde sich durch das Gesetz ändern?
+  procedure: { source_id: "334154", title: Freistellung bei Erkrankung eines Kindes }
+  expected: RELEVANT
+  passage:
+    document: 21/5570
+    text: Sowohl der Anspruch auf Freistellung von der Arbeitsleistung selbst wie auch die finanzielle Absicherung der Betreuung erkrankter Kinder werden im EntgFG eigenständig geregelt.
+
+- id: child-sick-leave-no-children
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME, parent: false }
+  question: Betrifft mich das Gesetz zur Freistellung bei Krankheit eines Kindes?
+  procedure: { source_id: "334154", title: Freistellung bei Erkrankung eines Kindes }
+  expected: NOT_RELEVANT
+  passage:
+    document: 21/5570
+    text: Sowohl der Anspruch auf Freistellung von der Arbeitsleistung selbst wie auch die finanzielle Absicherung der Betreuung erkrankter Kinder werden im EntgFG eigenständig geregelt.
+
+- id: child-sick-leave-parent-unknown
+  profile: { employment: [EMPLOYEE], working_time: PART_TIME }
+  question: Betrifft mich das Gesetz zur Freistellung bei Krankheit eines Kindes?
+  procedure: { source_id: "334154", title: Freistellung bei Erkrankung eines Kindes }
+  expected: POSSIBLY_RELEVANT
+  passage:
+    document: 21/5570
+    text: Sowohl der Anspruch auf Freistellung von der Arbeitsleistung selbst wie auch die finanzielle Absicherung der Betreuung erkrankter Kinder werden im EntgFG eigenständig geregelt.
+
+# Elterngeld reform (introduced)
+
+- id: parental-allowance-expecting
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME, parent: true }
+  question: Wir bekommen nächstes Jahr unser zweites Kind. Ändert sich die Berechnung des Elterngelds?
+  procedure: { source_id: "341849", title: Elterngeldreform }
+  expected: RELEVANT
+  passage:
+    document: 21/9748
+    text: Für nichtselbstständig Erwerbstätige gilt zukünftig das Kalenderjahr vor der Geburt des Kindes als Bemessungszeitraum.
+
+- id: parental-allowance-partnership-bonus
+  profile: { employment: [EMPLOYEE], working_time: PART_TIME, parent: true }
+  question: My partner and I planned to use the Partnerschaftsbonus. Does the bill change that?
+  procedure: { source_id: "341849", title: Elterngeldreform }
+  expected: RELEVANT
+  passage:
+    document: 21/9748
+    text: Der Partnerschaftsbonus wird aufgehoben.
+
+- id: parental-allowance-pensioner
+  profile: { retired: true, parent: false, birth_year: 1955 }
+  question: Betrifft mich die Elterngeldreform?
+  procedure: { source_id: "341849", title: Elterngeldreform }
+  expected: NOT_RELEVANT
+  passage:
+    document: 21/9748
+    text: Für nichtselbstständig Erwerbstätige gilt zukünftig das Kalenderjahr vor der Geburt des Kindes als Bemessungszeitraum.
+
+# Anti-discrimination law (AGG) amendment (in deliberation)
+
+- id: anti-discrimination-church-employer
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME }
+  question: Ich arbeite bei einem kirchlichen Träger. Darf mein Arbeitgeber weiter verlangen, dass ich Kirchenmitglied bin?
+  procedure: { source_id: "334698", title: Änderung des Allgemeinen Gleichbehandlungsgesetzes }
+  expected: RELEVANT
+  passage:
+    document: 21/6178
+    text: Die Regelung zur zulässigen unterschiedlichen Behandlung wegen der Religion oder Weltanschauung in Beschäftigungsverhältnissen wird an die Rechtsprechung des Europäischen Gerichtshofs und des Bundesverfassungsgerichts angepasst.
+
+- id: anti-discrimination-deadline
+  profile: { employment: [EMPLOYEE], job_seeking: true }
+  question: Ich wurde bei einer Bewerbung wegen meines Alters abgelehnt. Wie lange habe ich Zeit, Ansprüche geltend zu machen?
+  procedure: { source_id: "334698", title: Änderung des Allgemeinen Gleichbehandlungsgesetzes }
+  expected: RELEVANT
+  passage:
+    document: 21/6178
+    text: Zu diesem Zweck wird die Präklusionsfrist zur Geltendmachung der Ansprüche nach dem AGG von zwei auf vier Monate verlängert.
+
+# Fixed-term contracts in science (WissZeitVG) (passed by Parliament)
+
+- id: science-doctoral-candidate
+  profile: { employment: [EMPLOYEE], fixed_term: true, working_time: PART_TIME, birth_year: 1997 }
+  question: Ich promoviere an einer Uni und habe einen befristeten Vertrag. Wie lang muss mein erster Vertrag künftig mindestens laufen?
+  procedure:
+    { source_id: "338351", title: Modernisierung des Befristungsrechts im Wissenschaftsbereich }
+  expected: RELEVANT
+  passage:
+    document: 21/8281
+    text: Diese betragen in der Qualifizierungsphase vor der Promotion drei Jahre, in der Phase nach der Promotion zwei Jahre.
+
+- id: science-student-assistant
+  profile: { employment: [EMPLOYEE], education: STUDENT, fixed_term: true, working_time: MINI_JOB }
+  question: Ich bin studentische Hilfskraft. Wie lange darf mein Vertrag insgesamt befristet sein?
+  procedure:
+    { source_id: "338351", title: Modernisierung des Befristungsrechts im Wissenschaftsbereich }
+  expected: RELEVANT
+  passage:
+    document: 21/8281
+    text: Im Bereich der studienbegleitenden Hilfskrafttätigkeiten wird zugunsten der Studierenden die Höchstbefristungsdauer von sechs auf acht Jahre erhöht.
+
+- id: science-retail-fixed-term
+  profile: { employment: [EMPLOYEE], fixed_term: true, working_time: FULL_TIME }
+  question: Ich habe einen befristeten Vertrag im Einzelhandel. Betrifft mich das neue Befristungsrecht?
+  procedure:
+    { source_id: "338351", title: Modernisierung des Befristungsrechts im Wissenschaftsbereich }
+  expected: NOT_RELEVANT
+  passage:
+    document: 21/8281
+    text: Mit der Änderung des WissZeitVG werden verlässliche und transparente Rahmenbedingungen für die wissenschaftliche Qualifizierung und die Vielfalt der Karrierewege geschaffen.
+
+# Federal collective-agreement compliance (Tariftreue) (enacted)
+
+- id: collective-pay-federal-contracts
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME, company_size: { min: 50, max: 249 } }
+  question: Meine Baufirma hat keinen Tarifvertrag, baut aber manchmal für den Bund. Bekomme ich dann Tariflohn?
+  procedure: { source_id: "324929", title: Tariftreuegesetz }
+  expected: POSSIBLY_RELEVANT
+  passage:
+    document: 21/1941
+    text: Unternehmen sollen ihren Arbeitnehmerinnen und Arbeitnehmern künftig, wenn sie öffentliche Aufträge und Konzessionen des Bundes ausführen, tarifvertragliche Arbeitsbedingungen gewähren müssen.
+
+- id: collective-pay-private-clients
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME }
+  question: Meine Firma arbeitet nur für Privatkunden. Ändert das Tariftreuegesetz etwas an meinem Lohn?
+  procedure: { source_id: "324929", title: Tariftreuegesetz }
+  expected: NOT_RELEVANT
+  passage:
+    document: 21/1941
+    text: Unternehmen sollen ihren Arbeitnehmerinnen und Arbeitnehmern künftig, wenn sie öffentliche Aufträge und Konzessionen des Bundes ausführen, tarifvertragliche Arbeitsbedingungen gewähren müssen.
+
+# Company pensions (enacted)
+
+- id: company-pension-no-collective-agreement
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME, company_size: { min: 10, max: 49 } }
+  question: Mein Arbeitgeber hat keinen Tarifvertrag. Kann ich künftig trotzdem eine Betriebsrente im Sozialpartnermodell bekommen?
+  procedure: { source_id: "325336", title: Zweites Betriebsrentenstärkungsgesetz }
+  expected: POSSIBLY_RELEVANT
+  passage:
+    document: 21/1859
+    text: Insbesondere werden neue Möglichkeiten eröffnet, damit auch nichttarifgebundene und damit häufig kleinere Unternehmen und ihre Beschäftigten an dieser Form einfacher, effizienter und sicherer Betriebsrenten teilnehmen können.
+
+# Employment promotion (SGB III) (passed by Parliament)
+
+- id: job-seeker-appointments
+  profile: { job_seeking: true, birth_year: 1980 }
+  question: Ich bin arbeitslos gemeldet. Muss ich für Termine weiter persönlich zur Arbeitsagentur kommen?
+  procedure: { source_id: "338331", title: Modernisierung und Digitalisierung der Arbeitsförderung }
+  expected: RELEVANT
+  passage:
+    document: 21/7870
+    text: Regelungen, die ein persönliches Erscheinen vor Ort erfordern, werden durch die Möglichkeit der Videotelefonie ersetzt und die Verbindlichkeit der Terminwahrnehmung wird erhöht.
+
+# Nursing assistant training (enacted)
+
+- id: nursing-assistant-training-pay
+  profile: { education: PUPIL, birth_year: 2009 }
+  question: Ich mache nächstes Jahr meinen Schulabschluss und will eine Ausbildung in der Pflegeassistenz machen. Bekomme ich dafür Geld?
+  procedure: { source_id: "324927", title: Pflegefachassistenzgesetz }
+  expected: RELEVANT
+  passage:
+    document: 21/1493
+    text: die Einführung einer bundesgesetzlich garantierten angemessenen Ausbildungsvergütung
+
+# Labor market access for asylum seekers (Federal Council bill, not yet deliberated)
+
+- id: asylum-seekers-employee
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME }
+  question: Ändert das Gesetz zur Integration von Asylbewerbern in den Arbeitsmarkt etwas für mich als Angestellten?
+  procedure:
+    { source_id: "322918", title: Frühzeitige Integration von Asylbewerbern in den Arbeitsmarkt }
+  expected: NOT_RELEVANT
+  passage:
+    document: 21/1384
+    text: Die Änderung des § 61 AsylG dient dem Ziel, Asylbewerbern grundsätzlich bereits nach drei Monaten Zugang zum regulären Arbeitsmarkt zu eröffnen
+
+# Federal highway company pay (enacted)
+
+- id: highway-company-above-tariff
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME, company_size: { min: 250 } }
+  question: Ich arbeite außertariflich bei der Autobahn GmbH des Bundes. Ändert sich etwas an meinem Gehalt?
+  procedure: { source_id: "324828", title: Änderung des Fernstraßen-Überleitungsgesetzes }
+  expected: POSSIBLY_RELEVANT
+  passage:
+    document: 21/1492
+    text: Der Zustimmungsvorbehalt in § 5 Absatz 2 Satz 4 und 5 FernstrÜG wird gestrichen.
+
+# Nothing found: no labor-law Procedure of term 21 covers the question.
+
+- id: nothing-minimum-wage
+  profile: { employment: [EMPLOYEE], working_time: MINI_JOB }
+  question: Wird der Mindestlohn nächstes Jahr erhöht?
+  expected: NOTHING_FOUND
+
+- id: nothing-home-office
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME, parent: true }
+  question: Plant der Bundestag einen gesetzlichen Anspruch auf Homeoffice?
+  expected: NOTHING_FOUND
+
+- id: nothing-four-day-week
+  profile: { employment: [EMPLOYEE], working_time: FULL_TIME }
+  question: Is there a bill that introduces a four-day work week?
+  expected: NOTHING_FOUND
+
+- id: nothing-apprentice-holidays
+  profile: { education: APPRENTICE, birth_year: 2007 }
+  question: Bekommen Azubis bald mehr Urlaub?
+  expected: NOTHING_FOUND
