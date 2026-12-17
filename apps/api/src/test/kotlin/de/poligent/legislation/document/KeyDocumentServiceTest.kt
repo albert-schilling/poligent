@@ -48,21 +48,31 @@ class KeyDocumentServiceTest(
         keyDocuments.saveText(Source.DIP, "bill-1", (1..400).joinToString(" ") { "Wort$it" })
         keyDocuments.saveText(Source.DIP, "bill-1", "Nur noch ein Satz.")
 
-        assertEquals(listOf("Nur noch ein Satz."), jdbc.sql("select text from chunks").query(String::class.java).list())
+        assertEquals(
+            listOf("Nur noch ein Satz."),
+            jdbc.sql("select text from chunks").query(String::class.java).list(),
+        )
     }
 
     @Test
     fun `search finds the closest chunk with its Printed paper and Procedure`() {
         legislation.save(procedure("1", bill("bill-1", "21/1")))
         legislation.save(procedure("2", bill("bill-2", "21/2")))
-        keyDocuments.saveText(Source.DIP, "bill-1", "Arbeitgeber zahlen bei Aufträgen des Bundes Tariflohn.")
+        keyDocuments.saveText(
+            Source.DIP,
+            "bill-1",
+            "Arbeitgeber zahlen bei Aufträgen des Bundes Tariflohn.",
+        )
         keyDocuments.saveText(Source.DIP, "bill-2", "Das Elterngeld wird für Eltern vereinfacht.")
 
         val hits = keyDocuments.search("Bekommen Eltern mehr Elterngeld?", 2)
 
         assertEquals(listOf("21/2", "21/1"), hits.map { it.documentNumber })
         assertEquals(
-            jdbc.sql("select id from procedures where source_id = '2'").query(UUID::class.java).list(),
+            jdbc
+                .sql("select id from procedures where source_id = '2'")
+                .query(UUID::class.java)
+                .list(),
             hits.first().procedureIds,
         )
     }

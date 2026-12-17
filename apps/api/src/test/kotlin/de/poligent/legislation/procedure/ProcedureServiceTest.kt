@@ -41,7 +41,12 @@ class ProcedureServiceTest(private val legislation: LegislationApi, private val 
         assertEquals(
             listOf("21/3207 true", "553/25 false"),
             jdbc
-                .sql("select document_number || ' ' || is_key_document from printed_papers order by document_number")
+                .sql(
+                    """
+                    select document_number || ' ' || is_key_document from printed_papers
+                    order by document_number
+                    """,
+                )
                 .query(String::class.java)
                 .list(),
         )
@@ -69,9 +74,14 @@ class ProcedureServiceTest(private val legislation: LegislationApi, private val 
 
     @Test
     fun `marks a law the Constitutional Court struck down`() {
-        legislation.save(procedure.copy(sourceStatus = "Für mit dem Grundgesetz unvereinbar erklärt"))
+        legislation.save(
+            procedure.copy(sourceStatus = "Für mit dem Grundgesetz unvereinbar erklärt"),
+        )
 
-        assertEquals(listOf("ENACTED", "true"), row("select legislative_state, is_struck_down::text from procedures"))
+        assertEquals(
+            listOf("ENACTED", "true"),
+            row("select legislative_state, is_struck_down::text from procedures"),
+        )
     }
 
     @Test
@@ -96,14 +106,22 @@ class ProcedureServiceTest(private val legislation: LegislationApi, private val 
     @Test
     fun `two Procedures can cite the same Printed paper`() {
         legislation.save(procedure)
-        legislation.save(procedure.copy(sourceId = "999", steps = listOf(procedure.steps[1].copy(sourceId = "3"))))
+        legislation.save(
+            procedure.copy(
+                sourceId = "999",
+                steps = listOf(procedure.steps[1].copy(sourceId = "3")),
+            ),
+        )
 
         assertEquals(2L, count("procedures"))
         assertEquals(2L, count("printed_papers"))
         assertEquals(
             2L,
             count(
-                "procedure_steps where printed_paper_id = (select id from printed_papers where document_number = '21/3207')",
+                """
+                procedure_steps where printed_paper_id =
+                    (select id from printed_papers where document_number = '21/3207')
+                """,
             ),
         )
     }
@@ -111,8 +129,10 @@ class ProcedureServiceTest(private val legislation: LegislationApi, private val 
     private fun count(tableAndCondition: String) =
         jdbc.sql("select count(*) from $tableAndCondition").query(Long::class.java).single()
 
-    private fun row(sql: String): List<String> =
-        jdbc.sql(sql).query { rs, _ -> (1..rs.metaData.columnCount).map { rs.getString(it) } }.single()
+    private fun row(sql: String): List<String> = jdbc
+        .sql(sql)
+        .query { rs, _ -> (1..rs.metaData.columnCount).map { rs.getString(it) } }
+        .single()
 }
 
 private val updatedAt = OffsetDateTime.parse("2026-07-29T10:00:00+02:00")

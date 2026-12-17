@@ -14,7 +14,7 @@ The backend is Kotlin with Spring Boot and Spring AI ([ADR 0001](../adr/0001-kot
 - `gradle.properties` sets `org.gradle.configuration-cache=true`, so repeated builds skip the configuration phase.
 - Tests take Spring beans as plain constructor parameters: `src/test/resources/junit-platform.properties` sets `spring.test.constructor.autowire.mode=all`, so no `@Autowired`.
 - HTTP clients get connect and read timeouts (`spring.http.clients.connect-timeout`, `read-timeout`). Spring Boot sets none, so a hanging server blocks forever.
-- ktlint formats and lints Kotlin through its Gradle plugin (`org.jlleitschuh.gradle.ktlint`), with the Kotlin coding conventions as style: `.editorconfig` sets `ktlint_code_style = intellij_idea`, a line limit of 120 and trailing commas where things are declared. The Nx `lint` target runs `ktlintCheck`, and the pre-commit hook runs `ktlintFormat`.
+- ktlint formats and lints Kotlin through its Gradle plugin (`org.jlleitschuh.gradle.ktlint`), with the Kotlin coding conventions as style: `.editorconfig` sets `ktlint_code_style = intellij_idea`, a line limit of 100 and trailing commas where things are declared. The Nx `lint` target runs `ktlintCheck`, and the pre-commit hook runs `ktlintFormat`.
 
 ## Findings
 
@@ -23,6 +23,7 @@ The backend is Kotlin with Spring Boot and Spring AI ([ADR 0001](../adr/0001-kot
 - VS Code uses Kotlin by JetBrains (`jetbrains.kotlin-server`) and Gradle for Java. Java and Kotlin by IntelliJ IDEA needs a paid subscription and overlaps with Red Hat's Java extension, which a Kotlin-only backend doesn't need. `.vscode/extensions.json` lists the recommended and unwanted extensions.
 - Spring Boot picks the HTTP client library from the classpath, Apache HttpClient first. Test libraries such as WireMock bring Apache HttpClient, which retries 429 and 503 on its own, so tests run another client than production. Pin the client with `spring.http.clients.imperative.factory`, and test HTTP clients with `@SpringBootTest`: `@RestClientTest` skips that setting.
 - The ktlint Gradle plugin defaults to an old ktlint (1.5), which fails with "Extensions storage is not registered" on Kotlin 2.4. Set `ktlint { version = ... }` to a current ktlint.
+- ktlint wraps code at the line limit but not comments or SQL in strings. Wrap those by hand.
 - `JdbcClient` expands a `List` parameter into one parameter per element, as for `in (...)`. Bind a Postgres array column with a Kotlin `Array` (`list.toTypedArray()`).
 - With strict nullability, `JdbcClient`'s `.query(String::class.java).list()` is a `List<String?>`. Map the column with a lambda (`.query { rs, _ -> rs.getString("name") }`) to get a `List<String>`.
 - Spring AI's `gen_ai.client.token.usage` counts input, output and total tokens as separate series of one meter, so summing it counts tokens twice. Filter by the tag `gen_ai.token.type`.

@@ -28,7 +28,11 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
     /** Returns the Printed paper's ID, or null if we don't know it. */
     fun saveText(source: Source, sourceId: String, text: String): UUID? = jdbc
         .sql(
-            "update printed_papers set full_text = :text where source = :source and source_id = :sourceId returning id",
+            """
+            update printed_papers set full_text = :text
+            where source = :source and source_id = :sourceId
+            returning id
+            """,
         )
         .params(mapOf("text" to text, "source" to source.name, "sourceId" to sourceId))
         .query(UUID::class.java)
@@ -44,8 +48,13 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
             jdbc
                 .sql(
                     """
-                    insert into chunks (printed_paper_id, position, text, embedding, embedding_model)
-                    values (:printedPaperId, :position, :text, cast(:embedding as vector), :embeddingModel)
+                    insert into chunks (
+                        printed_paper_id, position, text, embedding, embedding_model
+                    )
+                    values (
+                        :printedPaperId, :position, :text, cast(:embedding as vector),
+                        :embeddingModel
+                    )
                     """,
                 ).params(
                     mapOf(
@@ -59,7 +68,9 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
         }
     }
 
-    /** Only compares with chunks of the same model: vectors of different models don't mean the same. */
+    /**
+     * Only compares with chunks of the same model: vectors of different models don't mean the same.
+     */
     fun search(embedding: FloatArray, embeddingModel: String, limit: Int): List<SearchHit> = jdbc
         .sql(
             """
@@ -67,7 +78,10 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
                 c.text,
                 p.document_number,
                 p.pdf_url,
-                array(select distinct s.procedure_id from procedure_steps s where s.printed_paper_id = p.id) as procedure_ids,
+                array(
+                    select distinct s.procedure_id from procedure_steps s
+                    where s.printed_paper_id = p.id
+                ) as procedure_ids,
                 c.embedding <=> cast(:embedding as vector) as distance
             from chunks c
             join printed_papers p on p.id = c.printed_paper_id
@@ -75,7 +89,13 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
             order by distance
             limit :limit
             """,
-        ).params(mapOf("embedding" to embedding.toVector(), "embeddingModel" to embeddingModel, "limit" to limit))
+        ).params(
+            mapOf(
+                "embedding" to embedding.toVector(),
+                "embeddingModel" to embeddingModel,
+                "limit" to limit,
+            ),
+        )
         .query { rs, _ ->
             SearchHit(
                 text = rs.getString("text"),
@@ -89,12 +109,14 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
 
 /**
  * A text with its vector and the model that made it, as the model reports it.
- * A plain class, not a data class: arrays don't compare by value, so a data class's equals would mislead.
+ * A plain class, not a data class: arrays don't compare by value, so a data class's equals would
+ * mislead.
  */
 class EmbeddedText(val text: String, val embedding: FloatArray, val embeddingModel: String)
 
 /** A Postgres `uuid[]` column as a list. The JDBC driver returns it as an untyped Java array. */
-private fun ResultSet.getUuids(column: String): List<UUID> = (getArray(column).array as Array<*>).map { it as UUID }
+private fun ResultSet.getUuids(column: String): List<UUID> =
+    (getArray(column).array as Array<*>).map { it as UUID }
 
 /** pgvector's text form, such as `[0.1,0.2]`. */
 private fun FloatArray.toVector() = joinToString(",", "[", "]")

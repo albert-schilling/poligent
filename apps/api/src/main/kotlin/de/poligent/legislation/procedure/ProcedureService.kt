@@ -32,17 +32,22 @@ class ProcedureService(private val repository: ProcedureRepository) : Legislatio
 }
 
 /**
- * Maps the source's status to our Legislative state, and whether the Constitutional Court struck the law down.
+ * Maps the source's status to our Legislative state, and whether the Constitutional Court struck
+ * the law down.
  * Each source has its own statuses: a new source doesn't compile until it has a mapping here.
  */
-private fun mapState(procedure: SourceProcedure): Pair<LegislativeState, Boolean> = with(procedure) {
-    when (source) {
-        Source.DIP ->
-            dipLegislativeState(sourceStatus, promulgatedOn, electoralTerm) to
-                dipIsStruckDown(sourceStatus, promulgatedOn)
+private fun mapState(procedure: SourceProcedure): Pair<LegislativeState, Boolean> =
+    with(procedure) {
+        when (source) {
+            Source.DIP ->
+                dipLegislativeState(sourceStatus, promulgatedOn, electoralTerm) to
+                    dipIsStruckDown(sourceStatus, promulgatedOn)
+        }
     }
-}
 
-/** We analyse the full text of Parliament's Bill and Committee recommendation, see Key document in the glossary. */
+/**
+ * We analyse the full text of Parliament's Bill and Committee recommendation, see Key document in
+ * the glossary.
+ */
 private fun isKeyDocument(paper: SourcePrintedPaper) =
     paper.chamber == PARLIAMENT && paper.documentType in setOf(BILL, COMMITTEE_RECOMMENDATION)

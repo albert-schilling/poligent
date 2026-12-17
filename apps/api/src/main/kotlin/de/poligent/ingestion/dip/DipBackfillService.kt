@@ -5,7 +5,10 @@ import de.poligent.legislation.LegislationApi
 import de.poligent.legislation.Source
 import org.springframework.stereotype.Service
 
-/** Loads the in-scope Procedures of an Electoral term from DIP, and the text of their Key documents, into `legislation`. */
+/**
+ * Loads the in-scope Procedures of an Electoral term from DIP, and the text of their Key documents,
+ * into `legislation`.
+ */
 @Service
 class DipBackfillService(
     private val dip: DipClient,
@@ -15,7 +18,8 @@ class DipBackfillService(
 ) {
     /**
      * Running it again updates the Procedures and fetches only the texts still missing.
-     * If embedding a text fails, it stops there: the Procedures and the texts before it are saved, and a rerun goes on.
+     * If embedding a text fails, it stops there: the Procedures and the texts before it are saved,
+     * and a rerun goes on.
      */
     fun backfill(electoralTerm: Int): BackfillResult {
         var procedures = 0

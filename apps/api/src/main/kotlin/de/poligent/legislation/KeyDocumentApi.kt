@@ -7,7 +7,10 @@ interface KeyDocumentApi {
     /** Source IDs of the Key documents whose full text is still missing. */
     fun keyDocumentsWithoutText(source: Source): List<String>
 
-    /** Saves a Key document's full text, cuts it into chunks and embeds them. Saving it again replaces the chunks. */
+    /**
+     * Saves a Key document's full text, cuts it into chunks and embeds them. Saving it again
+     * replaces the chunks.
+     */
     fun saveText(source: Source, sourceId: String, text: String)
 
     /** The chunks closest in meaning to the question, closest first. */

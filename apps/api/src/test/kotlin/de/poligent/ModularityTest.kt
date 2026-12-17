@@ -12,7 +12,10 @@ class ModularityTest {
 
     @Test
     fun `has the three modules`() {
-        assertEquals(setOf("assessment", "ingestion", "legislation"), modules.map { it.identifier.toString() }.toSet())
+        assertEquals(
+            setOf("assessment", "ingestion", "legislation"),
+            modules.map { it.identifier.toString() }.toSet(),
+        )
     }
 
     companion object {

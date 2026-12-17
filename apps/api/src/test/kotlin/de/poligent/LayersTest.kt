@@ -15,8 +15,18 @@ class LayersTest {
     @Test
     fun `a class's name and annotation name the same layer`() {
         for ((annotation, suffix) in layers) {
-            check(annotation, classes().that().areAnnotatedWith(annotation).should().haveSimpleNameEndingWith(suffix))
-            check(annotation, classes().that().haveSimpleNameEndingWith(suffix).should().beAnnotatedWith(annotation))
+            check(
+                annotation,
+                classes().that().areAnnotatedWith(annotation).should().haveSimpleNameEndingWith(
+                    suffix,
+                ),
+            )
+            check(
+                annotation,
+                classes().that().haveSimpleNameEndingWith(suffix).should().beAnnotatedWith(
+                    annotation,
+                ),
+            )
         }
     }
 
@@ -29,7 +39,9 @@ class LayersTest {
 
     private fun mustNotCall(caller: Class<out Annotation>, callee: Class<out Annotation>) = check(
         caller,
-        noClasses().that().areAnnotatedWith(caller).should().dependOnClassesThat().areAnnotatedWith(callee),
+        noClasses().that().areAnnotatedWith(caller).should().dependOnClassesThat().areAnnotatedWith(
+            callee,
+        ),
     )
 
     // No controllers exist yet, so only rules about controllers may match no class.
@@ -46,4 +58,6 @@ private val layers =
 
 // Imported once for all tests: it reads every class of the app.
 private val appClasses =
-    ClassFileImporter().withImportOption(ImportOption.DoNotIncludeTests()).importPackages("de.poligent")
+    ClassFileImporter().withImportOption(ImportOption.DoNotIncludeTests()).importPackages(
+        "de.poligent",
+    )

@@ -12,7 +12,10 @@ import kotlin.test.assertEquals
 class RetryTest {
     @Test
     fun `retries too many requests and server errors only`() {
-        assertEquals(listOf(429, 500, 503), listOf(400, 401, 404, 429, 500, 503).filter(::isRetryable))
+        assertEquals(
+            listOf(429, 500, 503),
+            listOf(400, 401, 404, 429, 500, 503).filter(::isRetryable),
+        )
     }
 
     @Test
@@ -36,7 +39,8 @@ class RetryTest {
     fun `retries network errors`() {
         var calls = 0
 
-        val result = withRetries { if (++calls == 1) throw ResourceAccessException("timed out") else "ok" }
+        val result =
+            withRetries { if (++calls == 1) throw ResourceAccessException("timed out") else "ok" }
 
         assertEquals("ok", result)
     }

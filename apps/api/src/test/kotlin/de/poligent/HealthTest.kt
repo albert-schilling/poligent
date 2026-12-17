@@ -23,7 +23,11 @@ class HealthTest(private val mockMvc: MockMvc, private val jdbc: JdbcTemplate) {
 
     @Test
     fun `migrations enable pgvector`() {
-        val count = jdbc.queryForObject("select count(*) from pg_extension where extname = 'vector'", Int::class.java)
+        val count =
+            jdbc.queryForObject(
+                "select count(*) from pg_extension where extname = 'vector'",
+                Int::class.java,
+            )
         assertEquals(1, count)
     }
 }

@@ -16,60 +16,64 @@ import java.util.UUID
  */
 @Repository
 class ProcedureRepository(private val jdbc: JdbcClient) {
-    fun upsertProcedure(procedure: SourceProcedure, legislativeState: LegislativeState, isStruckDown: Boolean): UUID =
-        jdbc
-            .sql(
-                """
-                insert into procedures (
-                    source, source_id, source_status, source_updated_at,
-                    electoral_term, title, abstract, initiators,
-                    legislative_state, requires_consent, promulgated_on, promulgation_citation, is_struck_down,
-                    included_by
-                )
-                values (
-                    :source, :sourceId, :sourceStatus, :sourceUpdatedAt,
-                    :electoralTerm, :title, :abstract, :initiators,
-                    :legislativeState, :requiresConsent, :promulgatedOn, :promulgationCitation, :isStruckDown,
-                    :includedBy
-                )
-                on conflict (source, source_id) do update set
-                    source_status = excluded.source_status,
-                    source_updated_at = excluded.source_updated_at,
+    fun upsertProcedure(
+        procedure: SourceProcedure,
+        legislativeState: LegislativeState,
+        isStruckDown: Boolean,
+    ): UUID = jdbc
+        .sql(
+            """
+            insert into procedures (
+                source, source_id, source_status, source_updated_at,
+                electoral_term, title, abstract, initiators,
+                legislative_state, requires_consent, promulgated_on, promulgation_citation,
+                is_struck_down, included_by
+            )
+            values (
+                :source, :sourceId, :sourceStatus, :sourceUpdatedAt,
+                :electoralTerm, :title, :abstract, :initiators,
+                :legislativeState, :requiresConsent, :promulgatedOn, :promulgationCitation,
+                :isStruckDown, :includedBy
+            )
+            on conflict (source, source_id) do update set
+                source_status = excluded.source_status,
+                source_updated_at = excluded.source_updated_at,
 
-                    electoral_term = excluded.electoral_term,
-                    title = excluded.title,
-                    abstract = excluded.abstract,
-                    initiators = excluded.initiators,
+                electoral_term = excluded.electoral_term,
+                title = excluded.title,
+                abstract = excluded.abstract,
+                initiators = excluded.initiators,
 
-                    legislative_state = excluded.legislative_state,
-                    requires_consent = excluded.requires_consent,
-                    promulgated_on = excluded.promulgated_on,
-                    promulgation_citation = excluded.promulgation_citation,
-                    is_struck_down = excluded.is_struck_down,
+                legislative_state = excluded.legislative_state,
+                requires_consent = excluded.requires_consent,
+                promulgated_on = excluded.promulgated_on,
+                promulgation_citation = excluded.promulgation_citation,
+                is_struck_down = excluded.is_struck_down,
 
-                    included_by = excluded.included_by
-                returning id
-                """,
-            ).params(
-                mapOf(
-                    "source" to procedure.source.name,
-                    "sourceId" to procedure.sourceId,
-                    "sourceStatus" to procedure.sourceStatus,
-                    "sourceUpdatedAt" to procedure.sourceUpdatedAt,
-                    "electoralTerm" to procedure.electoralTerm,
-                    "title" to procedure.title,
-                    "abstract" to procedure.abstract,
-                    // An array binds as one Postgres array. A list would expand into one parameter per element.
-                    "initiators" to procedure.initiators.toTypedArray(),
-                    "legislativeState" to legislativeState.name,
-                    "requiresConsent" to procedure.requiresConsent,
-                    "promulgatedOn" to procedure.promulgatedOn,
-                    "promulgationCitation" to procedure.promulgationCitation,
-                    "isStruckDown" to isStruckDown,
-                    "includedBy" to procedure.includedBy.name,
-                ),
-            ).query(UUID::class.java)
-            .single()
+                included_by = excluded.included_by
+            returning id
+            """,
+        ).params(
+            mapOf(
+                "source" to procedure.source.name,
+                "sourceId" to procedure.sourceId,
+                "sourceStatus" to procedure.sourceStatus,
+                "sourceUpdatedAt" to procedure.sourceUpdatedAt,
+                "electoralTerm" to procedure.electoralTerm,
+                "title" to procedure.title,
+                "abstract" to procedure.abstract,
+                // An array binds as one Postgres array. A list would expand into one parameter per
+                // element.
+                "initiators" to procedure.initiators.toTypedArray(),
+                "legislativeState" to legislativeState.name,
+                "requiresConsent" to procedure.requiresConsent,
+                "promulgatedOn" to procedure.promulgatedOn,
+                "promulgationCitation" to procedure.promulgationCitation,
+                "isStruckDown" to isStruckDown,
+                "includedBy" to procedure.includedBy.name,
+            ),
+        ).query(UUID::class.java)
+        .single()
 
     /** A source only lists the current dates, so the old ones go. */
     fun replaceEntriesIntoForce(procedureId: UUID, entries: List<EntryIntoForce>) {
@@ -95,7 +99,11 @@ class ProcedureRepository(private val jdbc: JdbcClient) {
         }
     }
 
-    fun upsertPrintedPaper(source: Source, paper: SourcePrintedPaper, isKeyDocument: Boolean): UUID = jdbc
+    fun upsertPrintedPaper(
+        source: Source,
+        paper: SourcePrintedPaper,
+        isKeyDocument: Boolean,
+    ): UUID = jdbc
         .sql(
             """
                 insert into printed_papers (
@@ -132,7 +140,9 @@ class ProcedureRepository(private val jdbc: JdbcClient) {
         ).query(UUID::class.java)
         .single()
 
-    /** The update leaves out `first_ingested_at`, so a known step keeps the time we first saw it. */
+    /**
+     * The update leaves out `first_ingested_at`, so a known step keeps the time we first saw it.
+     */
     fun upsertStep(source: Source, procedureId: UUID, step: SourceStep, printedPaperId: UUID?) {
         jdbc
             .sql(

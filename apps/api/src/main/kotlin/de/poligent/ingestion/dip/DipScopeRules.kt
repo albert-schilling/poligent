@@ -23,6 +23,7 @@ data class DipScopeRules(
         else -> null
     }
 
-    private fun matchesRule(procedure: DipProcedure) = procedure.subjectAreas.any { it in subjectAreas } ||
-        procedure.descriptors.any { it.isCentral && it.name in centralDescriptors }
+    private fun matchesRule(procedure: DipProcedure) =
+        procedure.subjectAreas.any { it in subjectAreas } ||
+            procedure.descriptors.any { it.isCentral && it.name in centralDescriptors }
 }

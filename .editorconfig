@@ -3,7 +3,7 @@ root = true
 [*.{kt,kts}]
 # Follows the Kotlin coding conventions, as IntelliJ does, instead of ktlint's own stricter style.
 ktlint_code_style = intellij_idea
-# IntelliJ's default limit. ktlint's Kotlin style sets none.
-max_line_length = 120
+# Shorter than IntelliJ's default of 120, so code reads without side scrolling.
+max_line_length = 100
 # The Kotlin coding conventions encourage trailing commas where things are declared.
 ij_kotlin_allow_trailing_comma = true
