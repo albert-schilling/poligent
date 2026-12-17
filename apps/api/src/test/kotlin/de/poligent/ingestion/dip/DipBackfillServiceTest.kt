@@ -3,8 +3,10 @@ package de.poligent.ingestion.dip
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock.equalTo
 import com.github.tomakehurst.wiremock.client.WireMock.get
+import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
+import de.poligent.FakeEmbeddingConfiguration
 import de.poligent.TestcontainersConfiguration
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -18,9 +20,10 @@ import org.wiremock.spring.InjectWireMock
 import kotlin.test.assertEquals
 
 // Recorded DIP responses of term 21: two labor-law Procedures and one the Scope rule rejects.
+// The texts of their three Key documents are cut to their first 4000 characters.
 @SpringBootTest(properties = ["dip.request-interval=0s"])
 @EnableWireMock(ConfigureWireMock(baseUrlProperties = ["dip.base-url"]))
-@Import(TestcontainersConfiguration::class)
+@Import(TestcontainersConfiguration::class, FakeEmbeddingConfiguration::class)
 @Transactional
 class DipBackfillServiceTest(private val backfill: DipBackfillService, private val jdbc: JdbcClient) {
     @InjectWireMock
@@ -36,11 +39,16 @@ class DipBackfillServiceTest(private val backfill: DipBackfillService, private v
                     .willReturn(okJson(fixture("steps-$id.json"))),
             )
         }
+        for (id in listOf("281931", "285353", "288177")) {
+            wireMock.stubFor(
+                get(urlPathEqualTo("/drucksache-text/$id")).willReturn(okJson(fixture("printed-paper-text-$id.json"))),
+            )
+        }
     }
 
     @Test
     fun `saves the labor-law Procedures with their steps and Printed papers`() {
-        assertEquals(2, backfill.backfill(21))
+        assertEquals(BackfillResult(procedures = 2, keyDocumentTexts = 3), backfill.backfill(21))
 
         assertEquals(
             listOf(
@@ -74,6 +82,24 @@ class DipBackfillServiceTest(private val backfill: DipBackfillService, private v
     }
 
     @Test
+    fun `saves the text of the Key documents and their chunks`() {
+        backfill.backfill(21)
+
+        assertEquals(
+            listOf("21/1941", "21/4325", "21/6178"),
+            jdbc
+                .sql(
+                    """
+                    select document_number from printed_papers
+                    where full_text is not null and exists (select from chunks where printed_paper_id = printed_papers.id)
+                    order by 1
+                    """,
+                ).query(String::class.java)
+                .list(),
+        )
+    }
+
+    @Test
     fun `running it again changes nothing`() {
         backfill.backfill(21)
         backfill.backfill(21)
@@ -81,6 +107,8 @@ class DipBackfillServiceTest(private val backfill: DipBackfillService, private v
         assertEquals(2L, count("procedures"))
         assertEquals(20L, count("procedure_steps"))
         assertEquals(13L, count("printed_papers"))
+        // A text that is already saved isn't fetched again.
+        wireMock.verify(1, getRequestedFor(urlPathEqualTo("/drucksache-text/281931")))
     }
 
     private fun count(table: String) = jdbc.sql("select count(*) from $table").query(Long::class.java).single()

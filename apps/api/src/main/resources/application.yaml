@@ -12,6 +12,15 @@ spring:
       # No timeouts by default, so a hanging server would block a sync forever.
       connect-timeout: 10s
       read-timeout: 30s
+  ai:
+    # The Ollama starter also sets up a chat and a decision model, and would download both.
+    model:
+      chat: none
+      decision: none
+    ollama:
+      embedding:
+        # See ADR 0011. Its 1024 dimensions match chunks.embedding.
+        model: snowflake-arctic-embed2
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/poligent}
     username: ${DB_USER:poligent}
@@ -23,3 +32,8 @@ dip:
   api-key: ${DIP_API_KEY:R2BZaee.DjdCyihKZMf8AOjtScubP2EVydegzjmBIQ}
   # DIP publishes no rate limit, so we stay polite.
   request-interval: 1s
+
+legislation:
+  embedding:
+    # snowflake-arctic-embed2 expects questions to start with this. Chunks get no prefix.
+    query-prefix: "query: "

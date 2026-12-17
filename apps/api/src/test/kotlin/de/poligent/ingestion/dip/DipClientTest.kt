@@ -20,6 +20,7 @@ import org.wiremock.spring.EnableWireMock
 import org.wiremock.spring.InjectWireMock
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 // The whole app, not @RestClientTest: that slice skips Spring Boot's HTTP client and Jackson setup,
 // so it would test another HTTP client than production.
@@ -78,6 +79,17 @@ class DipClientTest(private val dip: DipClient) {
         wireMock.verify(
             getRequestedFor(urlPathEqualTo("/vorgangsposition")).withQueryParam("f.vorgang", equalTo("325332")),
         )
+    }
+
+    @Test
+    fun `a Printed paper without text has none`() {
+        wireMock.stubFor(
+            get(urlPathEqualTo("/drucksache-text/1")).willReturn(
+                status(404).withBody("""{"code":404,"message":"ID not found: 1"}"""),
+            ),
+        )
+
+        assertNull(dip.printedPaperText("1"))
     }
 
     @Test

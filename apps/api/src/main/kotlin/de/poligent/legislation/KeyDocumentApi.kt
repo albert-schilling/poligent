@@ -1,0 +1,26 @@
+package de.poligent.legislation
+
+import java.util.UUID
+
+/** The text of Key documents: what other modules can save and search. */
+interface KeyDocumentApi {
+    /** Source IDs of the Key documents whose full text is still missing. */
+    fun keyDocumentsWithoutText(source: Source): List<String>
+
+    /** Saves a Key document's full text, cuts it into chunks and embeds them. Saving it again replaces the chunks. */
+    fun saveText(source: Source, sourceId: String, text: String)
+
+    /** The chunks closest in meaning to the question, closest first. */
+    fun search(question: String, limit: Int): List<SearchHit>
+}
+
+/** A chunk of a Key document that a search found. */
+data class SearchHit(
+    val text: String,
+    val documentNumber: String,
+    val pdfUrl: String?,
+    /** Our IDs of the Procedures that cite the Key document. Usually one. */
+    val procedureIds: List<UUID>,
+    /** Cosine distance to the question: 0 is the same meaning, 2 the opposite. */
+    val distance: Double,
+)

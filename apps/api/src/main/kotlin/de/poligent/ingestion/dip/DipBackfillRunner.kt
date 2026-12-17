@@ -12,8 +12,13 @@ class DipBackfillRunner(private val backfill: DipBackfillService) : ApplicationR
 
     override fun run(args: ApplicationArguments) {
         for (electoralTerm in args.getOptionValues("backfill").orEmpty()) {
-            val saved = backfill.backfill(electoralTerm.toInt())
-            log.info("Backfill saved {} Procedures of Electoral term {}", saved, electoralTerm)
+            val result = backfill.backfill(electoralTerm.toInt())
+            log.info(
+                "Backfill saved {} Procedures of Electoral term {} and {} Key document texts",
+                result.procedures,
+                electoralTerm,
+                result.keyDocumentTexts,
+            )
         }
     }
 }

@@ -1,6 +1,6 @@
 # Data model
 
-Status: draft. `V2__create_legislation_tables.sql` creates `procedures` (without `merged_into_id`), `procedure_steps`, `printed_papers` (without `full_text`) and `entries_into_force`. The other tables and columns are planned. Update this file in the same change as any schema change (Flyway migration).
+Status: draft. `V2__create_legislation_tables.sql` creates `procedures` (without `merged_into_id`), `procedure_steps`, `printed_papers` and `entries_into_force`. `V3__add_key_document_text_and_chunks.sql` adds `printed_papers.full_text` and `chunks`. The other tables and columns are planned. Update this file in the same change as any schema change (Flyway migration).
 
 Each backend module owns its tables ([ADR 0005](adr/0005-modular-monolith-with-spring-modulith.md)). By default, no module reads or joins another module's tables, and there are no foreign keys between them. Exceptions need an ADR. Naming, IDs, value sets and constraints follow [conventions](conventions/postgres.md).
 
@@ -105,7 +105,6 @@ erDiagram
     chunks {
         uuid id PK
         uuid printed_paper_id FK
-        uuid procedure_id FK
         int position
         text text
         vector embedding
@@ -258,20 +257,22 @@ Saving a Procedure replaces all its rows here, since a source only lists the cur
 
 A Printed paper linked from a Procedure step: bills, committee recommendations, Federal Council decisions and so on.
 
-| Column                | Meaning                                                                                                                                                                      |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                  | Our ID.                                                                                                                                                                      |
-| `source`, `source_id` | Source and the source's document ID. Unique together.                                                                                                                        |
-| `source_type`         | The source's document type, stored raw, for example "Gesetzentwurf".                                                                                                         |
-| `document_type`       | Our type, mapped from `source_type`: `BILL`, `COMMITTEE_RECOMMENDATION`, `AMENDMENT`, `STATEMENT`, `DECISION` or `OTHER`. The UI shows papers by this type.                  |
-| `document_number`     | The official number, for example "21/3207" (Parliament) or "553/25" (Federal Council).                                                                                       |
-| `chamber`             | Chamber that published it.                                                                                                                                                   |
-| `published_on`        | Publication date printed on the paper.                                                                                                                                       |
-| `pdf_url`             | Link to the official PDF.                                                                                                                                                    |
-| `is_key_document`     | We analyse its full text: it is Parliament's Bill or Committee recommendation. Other papers are only listed with their link.                                                 |
-| `full_text`           | Text extracted from the PDF, only for Key documents. It is the source for `chunks` and Effect extraction, and the reference for checking that cited passages exist verbatim. |
+| Column                | Meaning                                                                                                                                                                                                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | Our ID.                                                                                                                                                                                                                                                                    |
+| `source`, `source_id` | Source and the source's document ID. Unique together.                                                                                                                                                                                                                      |
+| `source_type`         | The source's document type, stored raw, for example "Gesetzentwurf".                                                                                                                                                                                                       |
+| `document_type`       | Our type, mapped from `source_type`: `BILL`, `COMMITTEE_RECOMMENDATION`, `AMENDMENT`, `STATEMENT`, `DECISION` or `OTHER`. The UI shows papers by this type.                                                                                                                |
+| `document_number`     | The official number, for example "21/3207" (Parliament) or "553/25" (Federal Council).                                                                                                                                                                                     |
+| `chamber`             | Chamber that published it.                                                                                                                                                                                                                                                 |
+| `published_on`        | Publication date printed on the paper.                                                                                                                                                                                                                                     |
+| `pdf_url`             | Link to the official PDF.                                                                                                                                                                                                                                                  |
+| `is_key_document`     | We analyse its full text: it is Parliament's Bill or Committee recommendation. Other papers are only listed with their link.                                                                                                                                               |
+| `full_text`           | The full text from the source, only for Key documents. For DIP, its text endpoint, which already joins words that the PDF hyphenates at line ends. It is the source for `chunks` and Effect extraction, and the reference for checking that cited passages exist verbatim. |
 
 A Printed paper isn't tied to one Procedure: it is linked through steps, and one paper can be cited by steps of several Procedures.
+
+`full_text` is fetched once: the backfill only fetches papers that have no text yet. If the source later corrects a text, we keep the old one and its chunks. The daily sync will need to fetch changed texts again. A first idea: store DIP's `pdf_hash` next to `full_text`. The sync asks `/drucksache-text` for texts changed since its last run (`f.aktualisiert.start`), and re-fetches and re-embeds only Key documents whose hash changed. Comparing the hash skips updates that only touch metadata.
 
 Constraints: unique `(source, source_id)`; `source`, `document_type` and `chamber` only take the listed values.
 
@@ -279,15 +280,18 @@ Constraints: unique `(source, source_id)`; `source`, `document_type` and `chambe
 
 Key document text cut into pieces of a few hundred words for semantic search. They are derived from `full_text` and can be rebuilt at any time.
 
-| Column             | Meaning                                                                     |
-| ------------------ | --------------------------------------------------------------------------- |
-| `id`               | Our ID.                                                                     |
-| `printed_paper_id` | The Key document the chunk comes from.                                      |
-| `procedure_id`     | Its Procedure, so a search can be limited to one Procedure.                 |
-| `position`         | Order within the paper. Unique per paper.                                   |
-| `text`             | The chunk's text.                                                           |
-| `embedding`        | Its vector (pgvector), for similarity search.                               |
-| `embedding_model`  | The model that produced the vector. Chunks are re-embedded when it changes. |
+| Column             | Meaning                                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`               | Our ID.                                                                                                                                                |
+| `printed_paper_id` | The Key document the chunk comes from.                                                                                                                 |
+| `position`         | Order within the paper. Unique per paper.                                                                                                              |
+| `text`             | The chunk's text.                                                                                                                                      |
+| `embedding`        | Its vector (pgvector), for similarity search.                                                                                                          |
+| `embedding_model`  | The model that produced the vector, as the model reports it. A search only compares vectors of the same model. Chunks are re-embedded when it changes. |
+
+A chunk is an exact piece of `full_text`, of at most 300 words, ending at a sentence end where one is near. Chunks overlap by 50 words, so a passage cut at a boundary is still whole in one of them. A Printed paper can be cited by several Procedures, so a chunk links to its paper, and a search finds the Procedures through `procedure_steps`. The embedding comes from `snowflake-arctic-embed2` in Ollama and has 1024 dimensions ([ADR 0011](adr/0011-local-embeddings.md)).
+
+Constraints: unique `(printed_paper_id, position)`; deleting a Printed paper deletes its chunks. No vector index yet: an exact scan over a few thousand chunks is fast, and an approximate index can drop results when a query also filters.
 
 ### Matching tables
 

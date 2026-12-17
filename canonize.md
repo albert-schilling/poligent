@@ -78,3 +78,24 @@ Since 8c8224d (last canon update).
 - Source: docs/conventions/postgres.md
 - Topic: postgres.md (Rules), replaces "Booleans read as statements without an `is_` prefix"
 - Wording: Booleans start with a verb (`is_`, `has_`, `requires_`), so the name alone shows it is a yes or no: `is_key_document`, `requires_consent`. Without one, `key_document` reads like a reference and `struck_down` like a date.
+
+## JdbcClient single-column lists are nullable in Kotlin
+
+- Status: open
+- Source: docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md (Findings)
+- Wording: With strict nullability, `JdbcClient`'s `.query(String::class.java).list()` is a `List<String?>`. Map the column with a lambda (`.query { rs, _ -> rs.getString("name") }`) to get a `List<String>`.
+
+## Spring AI token usage has one series per token type
+
+- Status: open
+- Source: docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md (Findings)
+- Wording: Spring AI's `gen_ai.client.token.usage` counts input, output and total tokens as separate series of one meter, so summing it counts tokens twice. Filter by the tag `gen_ai.token.type`.
+
+## WireMock loses POST bodies from the JDK client's HTTP/2 upgrade
+
+- Status: open
+- Source: docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md (Findings)
+- Wording: With the JDK HTTP client, a POST over plain http asks to upgrade to HTTP/2, and WireMock then loses the request body or resets the stream. Most real servers ignore the upgrade. In WireMock tests of POST calls, add a `WireMockConfigurationCustomizer` that calls `http2PlainDisabled(true)`.
