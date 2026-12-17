@@ -1,0 +1,51 @@
+{
+  "id": "288177",
+  "drucksachetyp": "Gesetzentwurf",
+  "dokumentart": "Drucksache",
+  "autoren_anzahl": 0,
+  "typ": "Dokument",
+  "vorgangsbezug_anzahl": 1,
+  "dokumentnummer": "21/6178",
+  "wahlperiode": 21,
+  "herausgeber": "BT",
+  "pdf_hash": "b64e18f9ac35bc02755ef1ca86d264f1",
+  "aktualisiert": "2026-06-05T09:49:11+02:00",
+  "vorgangsbezug": [
+    {
+      "id": "334698",
+      "titel": "Zweites Gesetz zur Änderung des Allgemeinen Gleichbehandlungsgesetzes",
+      "vorgangstyp": "Gesetzgebung"
+    }
+  ],
+  "urheber": [
+    {
+      "einbringer": false,
+      "bezeichnung": "BRg",
+      "titel": "Bundesregierung"
+    }
+  ],
+  "ressort": [
+    {
+      "federfuehrend": true,
+      "titel": "Bundesministerium der Justiz und für Verbraucherschutz"
+    },
+    {
+      "federfuehrend": true,
+      "titel": "Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend"
+    }
+  ],
+  "fundstelle": {
+    "pdf_url": "https://dserver.bundestag.de/btd/21/061/2106178.pdf",
+    "id": "288177",
+    "dokumentnummer": "21/6178",
+    "datum": "2026-06-01",
+    "verteildatum": "2026-06-01",
+    "dokumentart": "Drucksache",
+    "drucksachetyp": "Gesetzentwurf",
+    "herausgeber": "BT",
+    "urheber": ["Bundesregierung"]
+  },
+  "text": "Deutscher Bundestag Drucksache 21/6178 \n21. Wahlperiode 01.06.2026 \nGesetzentwurf \nder Bundesregierung \nEntwurf eines Zweiten Gesetzes zur Änderung des Allgemeinen \nGleichbehandlungsgesetzes \nA. Problem und Ziel \nMit dem Allgemeinen Gleichbehandlungsgesetz (AGG) vom 18. August 2006 \nwurden die vier europäischen Antidiskriminierungsrichtlinien (2000/43/EG, \n2000/78/EG, 2004/113/EG und 2006/54/EG) umgesetzt und ein einheitliches\nRegelwerk zum Schutz vor Diskriminierung aufgrund bestimmter Merkmale auf den \nGebieten des Arbeits- und Zivilrechts geschaffen. Mit dem Zweiten Gesetz zur \nÄnderung des Allgemeinen Gleichbehandlungsgesetzes soll der Schutz von\nBetroffenen effektiver gestaltet, die Rechtsdurchsetzung gestärkt und Unklarheiten \nbei der Rechtsauslegung beseitigt werden. Dadurch soll das AGG zu einem\nmodernen und wirksamen Instrument des Diskriminierungsschutzes\nweiterentwickelt werden, das den Anforderungen einer vielfältigen und offenen Gesellschaft \ngerecht wird und die Gleichbehandlung aller Menschen nachhaltig sichert. \nDie Umsetzung der Richtlinie 2004/113/EG vom 13. Dezember 2004 zur\nVerwirklichung des Grundsatzes der Gleichbehandlung von Männern und Frauen \nbeim Zugang zu und bei der Versorgung mit Gütern und Dienstleistungen hat die \nEuropäische Kommission als unzureichend beanstandet und am 11. Dezember \n2015 ein Vertragsverletzungsverfahren gegen die Bundesrepublik Deutschland \neingeleitet. Darin mahnt sie an, dass die Richtlinie keine Ausnahmen vom\nAnwendungsbereich in quantitativer Hinsicht zulasse. Insofern sei die Vereinbarkeit \ndes zivilrechtlichen Benachteiligungsverbots in § 19 Absatz 1 Nummer 1 AGG \nmit der Richtlinie in Bezug auf das Merkmal „Geschlecht“ aufgrund der darin \nvorgenommenen Beschränkung auf Massengeschäfte zweifelhaft. Weiterhin\nentspreche die Einschränkung des Benachteiligungsverbots bei Mietverhältnissen \ndurch die Regelvermutung des § 19 Absatz 5 Satz 3 AGG unterhalb eines\nSchwellenwertes von 50 vermieteten Wohnungen nicht den Vorgaben der Richtlinie. Mit \ndem vorliegenden Entwurf soll der Schutz vor Diskriminierung klarer und\neffektiver ausgestaltet und den Bedenken der Europäischen Kommission im Hinblick \nauf die Umsetzung der Richtlinie 2004/113/EG durch Änderung der\nmaßgeblichen Vorschriften im AGG Rechnung getragen werden. \nZugleich dient dieses Gesetz der Umsetzung der folgenden zwei Richtlinien, die \ndas Europäische Parlament und der Rat der EU aufbauend auf den vier\neuropäischen Gleichbehandlungsrichtlinien und gestützt auf den Vertrag über die\nArbeitsweise der Europäischen Union (Artikel 19 und 157) zur Konkretisierung der\nAnforderungen an die Arbeitsweise der Antidiskriminierungs- oder\nGleichbehandlungsstellen beschlossen haben: \n– die Richtlinie (EU) 2024/1499 des Rates vom 7. Mai 2024 über Standards \nfür Gleichbehandlungsstellen im Bereich der Gleichbehandlung von\nPersonen ungeachtet ihrer Rasse oder ethnischen Herkunft, der Gleichbehandlung \nvon Personen in Beschäftigung und Beruf ungeachtet ihrer Religion oder \nWeltanschauung, einer Behinderung, des Alters und ihrer sexuellen\nAusrichtung sowie von Frauen und Männern im Bereich der sozialen Sicherheit und \nim Bereich des Zugangs zu und der Versorgung mit Gütern und\nDienstleistungen und zur Änderung der Richtlinien 2000/43/EG und 2004/113/EG \n(ABl. L, 2024/1499, 29.5.2024; 2024/90630, 18.10.2024; 2026/90006, \n9.1.2026) sowie \n– die Richtlinie (EU) 2024/1500 des Europäischen Parlaments und des Rates \nvom 14. Mai 2024 über Standards für Gleichbehandlungsstellen im Bereich \nder Gleichbehandlung und Chancengleichheit von Frauen und Männern in \nArbeits- und Beschäftigungsfragen und zur Änderung der Richtlinien \n2006/54/EG und 2010/41/EU (ABl. L, 2024/1500, 29.5.2024; 2026/90005, \n9.1.2026). \nDie Richtlinien (EU) 2024/1499 und (EU) 2024/1500 sind am 18. Juni 2024 in \nKraft getreten. Sie sind bis zum 19. Juni 2026 in nationales Recht umzusetzen. \nDieser Entwurf steht im Kontext der gefährdeten rechtzeitigen Erreichung der \nZiele der",
+  "titel": "Entwurf eines Zweiten Gesetzes zur Änderung des Allgemeinen Gleichbehandlungsgesetzes",
+  "datum": "2026-06-01"
+}

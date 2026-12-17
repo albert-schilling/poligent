@@ -15,16 +15,34 @@ services:
       timeout: 5s
       retries: 10
 
+  # Embeds Key documents and questions on the CPU: Docker on a Mac can't use the GPU.
+  # No host port, so it doesn't clash with an Ollama installed on the machine.
+  ollama:
+    image: ollama/ollama:0.40.21
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   api:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
     environment:
       DB_URL: jdbc:postgresql://db:5432/poligent
+      # .env can point this to an Ollama installed on the machine, which is much faster on a Mac.
+      SPRING_AI_OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      # Downloads the embedding model (about 1.2 GB) on the first start. Tests skip it.
+      SPRING_AI_OLLAMA_INIT_PULL_MODEL_STRATEGY: when_missing
     ports:
       - "8080:8080"
     depends_on:
       db:
+        condition: service_healthy
+      ollama:
         condition: service_healthy
 
   web:
@@ -38,3 +56,4 @@ services:
 
 volumes:
   db-data:
+  ollama-data:

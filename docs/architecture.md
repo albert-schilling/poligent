@@ -1,16 +1,16 @@
 # Architecture
 
-Status: draft. Only the skeleton exists: the backend in `apps/api` with three modules (`ingestion` backfills the labor-law Procedures of an Electoral term from DIP with the Scope rule and hands them to `legislation`, which stores them through its `LegislationApi` and maps DIP statuses to Legislative states; `assessment` is empty), Postgres, and the web app in `apps/web`, which shows whether the backend is up. `compose.yaml` starts all three; nginx serves the web app and forwards backend calls. The rest is planned. Update this file in the same change as anything that adds, removes or rewires a module, an external system or a data flow. The ADRs in [docs/adr/](adr/) say why; this file shows how the system looks now.
+Status: draft. Only the skeleton exists: the backend in `apps/api` with three modules (`ingestion` backfills the labor-law Procedures of an Electoral term from DIP with the Scope rule, plus the text of their Key documents, and hands both to `legislation`. `legislation` stores the Procedures through its `LegislationApi` and maps DIP statuses to Legislative states. Through its `KeyDocumentApi`, it chunks the texts, embeds them with a local model in Ollama and searches them. `assessment` is empty.), Postgres, and the web app in `apps/web`, which shows whether the backend is up. `compose.yaml` starts all three, plus Ollama; nginx serves the web app and forwards backend calls. The rest is planned. Update this file in the same change as anything that adds, removes or rewires a module, an external system or a data flow. The ADRs in [docs/adr/](adr/) say why; this file shows how the system looks now.
 
 ## Overview
 
-Everything runs in local Docker containers except the LLM API and the data sources ([ADR 0004](adr/0004-local-first-except-llm.md)).
+Everything runs in local Docker containers except the LLM API and the data sources ([ADR 0004](adr/0004-local-first-except-llm.md)). Embeddings run locally in Ollama ([ADR 0011](adr/0011-local-embeddings.md)).
 
 ```mermaid
 flowchart LR
     user([User])
     dip[(DIP API)]
-    llm[LLM and embedding API]
+    llm[LLM API]
 
     subgraph local [Local Docker]
         subgraph fe [Frontend: React + TanStack Router]
@@ -25,6 +25,7 @@ flowchart LR
         end
 
         db[(Postgres + pgvector)]
+        ollama[Ollama<br/>embedding model]
 
         subgraph obs [Grafana stack]
             otel[OpenTelemetry Collector]
@@ -42,8 +43,9 @@ flowchart LR
     ingestion --> db
     legislation --> db
     ingestion -- classify --> llm
-    legislation -- "extract, embed" --> llm
-    assessment -- "chat, embed question" --> llm
+    legislation -- extract --> llm
+    legislation -- "embed chunks and questions" --> ollama
+    assessment -- chat --> llm
     be -- OTLP --> otel
     fe -- "OTLP HTTP" --> otel
     otel --> store --> grafana
@@ -56,12 +58,12 @@ The backend is a modular monolith ([ADR 0005](adr/0005-modular-monolith-with-spr
 | Module        | Does                                                                                                                                                                                               | Talks to                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | `ingestion`   | Syncs sources daily, applies the scope rule and the Scope classifier, and translates source data into our model. One client per source.                                                            | DIP, LLM API, `legislation` |
-| `legislation` | Stores Procedures and their documents, maps Legislative states, chunks and embeds Key documents, extracts Effects, matches Profiles, and offers search. Publishes an event for each Status change. | LLM API                     |
+| `legislation` | Stores Procedures and their documents, maps Legislative states, chunks and embeds Key documents, extracts Effects, matches Profiles, and offers search. Publishes an event for each Status change. | LLM API, Ollama             |
 | `assessment`  | Runs the chat and the Relevance assessment for a Profile. Stores nothing.                                                                                                                          | `legislation`, LLM API      |
 
 ## Flows
 
-**Daily sync.** `ingestion` asks DIP for everything changed since the last run, keeps its own ID list up to date, and decides which Procedures are labor law. It hands those to `legislation`, which stores them, maps the Legislative state, and for new Key documents fetches the text, chunks and embeds it, and extracts Effects. Details are in [dip-ingestion.md](research/dip-ingestion.md).
+**Daily sync.** `ingestion` asks DIP for everything changed since the last run, keeps its own ID list up to date, and decides which Procedures are labor law. It hands those to `legislation`, which stores them and maps the Legislative state. `ingestion` then asks `legislation` which Key documents still lack their text, fetches it from DIP and hands it over. `legislation` chunks and embeds it, and extracts Effects. Details are in [dip-ingestion.md](research/dip-ingestion.md).
 
 **Procedure list.** The frontend sends the Profile in the body of a `POST` request; the backend doesn't store it. `legislation` matches it against the Affected groups ([ADR 0008](adr/0008-normalized-affected-groups.md)) and returns the Procedures ranked by Match and Impact level.
 

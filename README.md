@@ -23,16 +23,18 @@ You describe your situation once, for example as an employee working shifts or a
 | Observability | Grafana, Prometheus, Tempo, Loki, OpenTelemetry |
 | Tooling       | Nx, Docker Compose                              |
 
-Everything runs locally in Docker. The only external calls go to the DIP API and to the LLM and embedding provider.
+Everything runs locally in Docker. The embedding model runs locally in Ollama. The only external calls go to the DIP API and to the LLM provider.
 
 ## Run
 
 ```sh
-docker compose up --build                          # web app on localhost:8000
+docker compose up --build                          # web app on localhost:8000; the first start downloads the embedding model (1.2 GB)
 docker compose run --rm api --backfill=21          # loads the labor-law bills of Electoral term 21 from DIP
 ```
 
-The backfill takes about a minute. Once the log says how many Procedures it saved, stop it with Ctrl+C. Running it again updates them.
+Once the backfill's log says how many Procedures it saved, stop it with Ctrl+C. Running it again updates them and embeds only new Key documents.
+
+Docker on a Mac can't use the GPU, so the first backfill embeds for over an hour. With [Ollama](https://ollama.com) installed on the Mac, it takes about 5 minutes: add `OLLAMA_BASE_URL=http://host.docker.internal:11434` to `.env` (see [.env.example](.env.example)).
 
 ## Docs
 

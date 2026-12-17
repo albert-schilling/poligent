@@ -24,6 +24,10 @@ _Avoid_: Document, PDF
 A Printed paper whose full text we analyse for a Procedure: Parliament's Bill or Committee recommendation.
 _Avoid_: Main document
 
+**Chunk**:
+A piece of a Key document's text, of a few hundred words, with its embedding for search by meaning. A search returns chunks as the passages an answer can cite.
+_Avoid_: Snippet, segment, passage (a passage is what an answer cites, which may be shorter)
+
 **Bill** (DIP: _Gesetzentwurf_):
 The Printed paper that contains the proposed law text of a Procedure.
 _Avoid_: Draft, proposal

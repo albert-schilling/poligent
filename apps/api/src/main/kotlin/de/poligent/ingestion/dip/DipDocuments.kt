@@ -73,3 +73,6 @@ data class DipDocument(
     @JsonProperty("datum") val publishedOn: LocalDate,
     @JsonProperty("pdf_url") val pdfUrl: String? = null,
 )
+
+/** A Printed paper with its full text. */
+data class DipPrintedPaperText(val text: String? = null)
