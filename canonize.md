@@ -127,3 +127,10 @@ Since 8c8224d (last canon update).
 - Source: apps/api/src/test/kotlin/de/poligent/ModularityTest.kt
 - Topic: kotlin-spring.md (Findings)
 - Wording: Spring Modulith's `Documenter` deletes its output folder before writing, and renders only PlantUML (UML or C4), no Mermaid. Give it a folder of its own, set relative to the module, where Gradle runs tests.
+
+## Code review before handing over
+
+- Status: open
+- Source: AGENTS.md
+- Topic: general.md
+- Wording: Before you hand over a change of more than one file or about 30 lines, run the `code-review` skill against the base branch. Fix the clear findings and list the judgement calls for the user.
