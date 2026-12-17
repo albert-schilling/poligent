@@ -134,3 +134,17 @@ Since 8c8224d (last canon update).
 - Source: AGENTS.md
 - Topic: general.md
 - Wording: Before you hand over a change of more than one file or about 30 lines, run the `code-review` skill against the base branch. Fix the clear findings and list the judgement calls for the user.
+
+## Spring AI request options drop the configured model
+
+- Status: open
+- Source: docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md (Findings)
+- Wording: Options passed with a Spring AI Ollama embedding request replace the configured ones. Without a model they fall back to Spring AI's built-in default (`mxbai-embed-large`), not to `spring.ai.ollama.embedding.model`. Set the model in the request options too.
+
+## Where evals live
+
+- Status: open
+- Source: docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md
+- Wording: Evals, which score a model or prompt against real services, live in `src/test/kotlin/<base package>/eval`, tagged `eval`. The normal test task excludes the tag, and each eval runs through its own Gradle task. Move them to a source set of their own once they need their own dependencies or setup.

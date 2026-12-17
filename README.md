@@ -23,7 +23,7 @@ You describe your situation once, for example as an employee working shifts or a
 | Observability | Grafana, Prometheus, Tempo, Loki, OpenTelemetry |
 | Tooling       | Nx, Docker Compose                              |
 
-Everything runs locally in Docker. The embedding model runs locally in Ollama. The only external calls go to the DIP API and to the LLM provider.
+Everything runs locally in Docker. The embedding model, `snowflake-arctic-embed2`, runs locally in Ollama. It was chosen by [a retrieval eval](eval/README.md#retrieval) against two other local models. The only external calls go to the DIP API and to the LLM provider.
 
 ## Run
 
@@ -42,6 +42,7 @@ Docker on a Mac can't use the GPU, so the first backfill embeds for over an hour
 - [GLOSSARY.md](GLOSSARY.md) defines the domain terms.
 - [docs/adr/](docs/adr/) records the architecture decisions.
 - [docs/research/](docs/research/) holds research notes.
+- [eval/](eval/README.md) holds the test sets, how to run the evals and their scores.
 
 ## Limitations
 

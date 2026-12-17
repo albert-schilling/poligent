@@ -44,6 +44,7 @@ dependencies {
     testImplementation("com.tngtech.archunit:archunit:1.5.1")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
+    testImplementation("tools.jackson.dataformat:jackson-dataformat-yaml")
     testImplementation("org.wiremock.integrations:wiremock-spring-boot:4.4.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
@@ -60,6 +61,24 @@ ktlint {
     version = "2.0.0"
 }
 
-tasks.withType<Test> {
-    useJUnitPlatform()
+tasks.test {
+    // The eval needs Ollama and DIP and takes minutes, so CI and the pre-commit hook skip it.
+    useJUnitPlatform { excludeTags("eval") }
+}
+
+// Scores search with a real embedding model against eval/relevance/cases.yaml. See eval/README.md.
+tasks.register<Test>("evalRetrieval") {
+    description = "Runs the retrieval eval with the model given by -Pmodel."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("eval") }
+    // Empty without -Pmodel: the eval then lists the models. Failing here would fail every build.
+    systemProperty("eval.model", providers.gradleProperty("model").getOrElse(""))
+    systemProperty("eval.cases", rootDir.resolve("eval/relevance/cases.yaml").path)
+    systemProperty("eval.reports", layout.buildDirectory.dir("reports/eval").get().asFile.path)
+    // Its inputs are outside Gradle's view (models, DIP), so it always runs.
+    outputs.upToDateWhen { false }
+    // Prints the report.
+    testLogging.showStandardStreams = true
 }
