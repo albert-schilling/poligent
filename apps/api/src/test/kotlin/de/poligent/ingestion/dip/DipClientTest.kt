@@ -48,7 +48,10 @@ class DipClientTest(private val dip: DipClient) {
 
         assertEquals("Verkündet", enacted.dipStatus)
         assertEquals(listOf("Landwirtschaft und Ernährung"), enacted.subjectAreas)
-        assertEquals(DipDescriptor("Antibiotikum", "Sachbegriffe", isCentral = false), enacted.descriptors.first())
+        assertEquals(
+            DipDescriptor("Antibiotikum", "Sachbegriffe", isCentral = false),
+            enacted.descriptors.first(),
+        )
         assertEquals(LocalDate.of(2026, 3, 9), enacted.promulgations.first().promulgatedOn)
     }
 
@@ -70,14 +73,19 @@ class DipClientTest(private val dip: DipClient) {
 
     @Test
     fun `reads the steps of a Procedure`() {
-        wireMock.stubFor(get(urlPathEqualTo("/vorgangsposition")).willReturn(okJson(fixture("steps.json"))))
+        wireMock.stubFor(
+            get(urlPathEqualTo("/vorgangsposition")).willReturn(okJson(fixture("steps.json"))),
+        )
 
         val steps = dip.steps("325332")
 
         assertEquals(listOf("Gesetzentwurf", "Empfehlungen der Ausschüsse"), steps.map { it.title })
         assertEquals("426/25", steps.first().document.documentNumber)
         wireMock.verify(
-            getRequestedFor(urlPathEqualTo("/vorgangsposition")).withQueryParam("f.vorgang", equalTo("325332")),
+            getRequestedFor(urlPathEqualTo("/vorgangsposition")).withQueryParam(
+                "f.vorgang",
+                equalTo("325332"),
+            ),
         )
     }
 
@@ -103,7 +111,9 @@ class DipClientTest(private val dip: DipClient) {
                 .willSetStateTo("open"),
         )
         wireMock.stubFor(
-            get(path).inScenario("rate limit").whenScenarioStateIs("open").willReturn(okJson(fixture("steps.json"))),
+            get(path).inScenario("rate limit").whenScenarioStateIs("open").willReturn(
+                okJson(fixture("steps.json")),
+            ),
         )
 
         val steps = dip.steps("325332")
@@ -124,7 +134,9 @@ class DipClientTest(private val dip: DipClient) {
     private fun stubProcedurePages() {
         val path = urlPathEqualTo("/vorgang")
         wireMock.stubFor(
-            get(path).withQueryParam("cursor", absent()).willReturn(okJson(fixture("procedures-page-1.json"))),
+            get(path).withQueryParam("cursor", absent()).willReturn(
+                okJson(fixture("procedures-page-1.json")),
+            ),
         )
         wireMock.stubFor(
             get(path).withQueryParam("cursor", equalTo("cursor-1")).willReturn(

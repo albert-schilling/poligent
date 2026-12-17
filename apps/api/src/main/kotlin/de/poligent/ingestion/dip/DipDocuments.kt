@@ -21,7 +21,10 @@ data class DipProcedure(
     @JsonProperty("deskriptor") val descriptors: List<DipDescriptor> = emptyList(),
     /** Who introduced the bill, for example "Bundesregierung". */
     @JsonProperty("initiative") val initiators: List<String> = emptyList(),
-    /** Whether the law needs the Federal Council's consent, one note per stage, such as "Ja, laut Gesetzentwurf". */
+    /**
+     * Whether the law needs the Federal Council's consent, one note per stage, such as "Ja, laut
+     * Gesetzentwurf".
+     */
     @JsonProperty("zustimmungsbeduerftigkeit") val consentNotes: List<String> = emptyList(),
     @JsonProperty("verkuendung") val promulgations: List<DipPromulgation> = emptyList(),
     @JsonProperty("inkrafttreten") val entriesIntoForce: List<DipEntryIntoForce> = emptyList(),

@@ -26,11 +26,14 @@ class DipClient(builder: RestClient.Builder, properties: DipProperties) {
     // Paths, filters and values are DIP's German names.
 
     /** All legislative Procedures of an Electoral term. */
-    fun procedures(electoralTerm: Int): List<DipProcedure> =
-        fetchAll("/vorgang", mapOf("f.wahlperiode" to electoralTerm, "f.vorgangstyp" to "Gesetzgebung"))
+    fun procedures(electoralTerm: Int): List<DipProcedure> = fetchAll(
+        "/vorgang",
+        mapOf("f.wahlperiode" to electoralTerm, "f.vorgangstyp" to "Gesetzgebung"),
+    )
 
     /** All steps of one Procedure. */
-    fun steps(procedureId: String): List<DipStep> = fetchAll("/vorgangsposition", mapOf("f.vorgang" to procedureId))
+    fun steps(procedureId: String): List<DipStep> =
+        fetchAll("/vorgangsposition", mapOf("f.vorgang" to procedureId))
 
     /** The full text of a Printed paper, or null if DIP has none yet. */
     fun printedPaperText(printedPaperId: String): String? {
@@ -49,7 +52,10 @@ class DipClient(builder: RestClient.Builder, properties: DipProperties) {
     }
 
     /** Follows DIP's cursor until it stops changing or every document is loaded. */
-    private inline fun <reified T : Any> fetchAll(path: String, filters: Map<String, Any>): List<T> {
+    private inline fun <reified T : Any> fetchAll(
+        path: String,
+        filters: Map<String, Any>,
+    ): List<T> {
         val documents = mutableListOf<T>()
         var cursor: String? = null
 

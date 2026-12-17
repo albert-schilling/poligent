@@ -25,13 +25,18 @@ import kotlin.test.assertEquals
 @EnableWireMock(ConfigureWireMock(baseUrlProperties = ["dip.base-url"]))
 @Import(TestcontainersConfiguration::class, FakeEmbeddingConfiguration::class)
 @Transactional
-class DipBackfillServiceTest(private val backfill: DipBackfillService, private val jdbc: JdbcClient) {
+class DipBackfillServiceTest(
+    private val backfill: DipBackfillService,
+    private val jdbc: JdbcClient,
+) {
     @InjectWireMock
     private lateinit var wireMock: WireMockServer
 
     @BeforeEach
     fun stubDip() {
-        wireMock.stubFor(get(urlPathEqualTo("/vorgang")).willReturn(okJson(fixture("procedures.json"))))
+        wireMock.stubFor(
+            get(urlPathEqualTo("/vorgang")).willReturn(okJson(fixture("procedures.json"))),
+        )
         for (id in listOf("324929", "334698")) {
             wireMock.stubFor(
                 get(urlPathEqualTo("/vorgangsposition"))
@@ -41,7 +46,9 @@ class DipBackfillServiceTest(private val backfill: DipBackfillService, private v
         }
         for (id in listOf("281931", "285353", "288177")) {
             wireMock.stubFor(
-                get(urlPathEqualTo("/drucksache-text/$id")).willReturn(okJson(fixture("printed-paper-text-$id.json"))),
+                get(urlPathEqualTo("/drucksache-text/$id")).willReturn(
+                    okJson(fixture("printed-paper-text-$id.json")),
+                ),
             )
         }
     }
@@ -58,8 +65,11 @@ class DipBackfillServiceTest(private val backfill: DipBackfillService, private v
             jdbc
                 .sql(
                     """
-                    select concat_ws(' ', source_id, included_by, legislative_state, requires_consent::text, initiators,
-                        coalesce(promulgated_on::text, ''), coalesce(promulgation_citation, ''))
+                    select concat_ws(
+                        ' ', source_id, included_by, legislative_state, requires_consent::text,
+                        initiators, coalesce(promulgated_on::text, ''),
+                        coalesce(promulgation_citation, '')
+                    )
                     from procedures order by source_id
                     """,
                 ).query(String::class.java)
@@ -68,13 +78,17 @@ class DipBackfillServiceTest(private val backfill: DipBackfillService, private v
         assertEquals(2L, count("entries_into_force"))
         assertEquals(20L, count("procedure_steps"))
 
-        // Plenary protocols aren't stored. Only Parliament's Bills and Committee recommendation are Key documents.
+        // Plenary protocols aren't stored. Only Parliament's Bills and Committee recommendation are
+        // Key documents.
         assertEquals(13L, count("printed_papers"))
         assertEquals(
             listOf("BILL 21/1941", "BILL 21/6178", "COMMITTEE_RECOMMENDATION 21/4325"),
             jdbc
                 .sql(
-                    "select document_type || ' ' || document_number from printed_papers where is_key_document order by 1",
+                    """
+                    select document_type || ' ' || document_number from printed_papers
+                    where is_key_document order by 1
+                    """,
                 )
                 .query(String::class.java)
                 .list(),
@@ -91,7 +105,8 @@ class DipBackfillServiceTest(private val backfill: DipBackfillService, private v
                 .sql(
                     """
                     select document_number from printed_papers
-                    where full_text is not null and exists (select from chunks where printed_paper_id = printed_papers.id)
+                    where full_text is not null
+                        and exists (select from chunks where printed_paper_id = printed_papers.id)
                     order by 1
                     """,
                 ).query(String::class.java)
@@ -111,7 +126,8 @@ class DipBackfillServiceTest(private val backfill: DipBackfillService, private v
         wireMock.verify(1, getRequestedFor(urlPathEqualTo("/drucksache-text/281931")))
     }
 
-    private fun count(table: String) = jdbc.sql("select count(*) from $table").query(Long::class.java).single()
+    private fun count(table: String) =
+        jdbc.sql("select count(*) from $table").query(Long::class.java).single()
 
     private fun fixture(name: String) = javaClass.getResource("/dip/labor-law/$name")!!.readText()
 }

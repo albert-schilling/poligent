@@ -21,17 +21,26 @@ class DipLegislativeStateTest {
     fun `maps DIP statuses of the current term`() {
         assertEquals(INTRODUCED, dipLegislativeState("Noch nicht beraten", null, CURRENT))
         assertEquals(IN_DELIBERATION, dipLegislativeState("Überwiesen", null, CURRENT))
-        assertEquals(DECISION_READY, dipLegislativeState("Beschlussempfehlung liegt vor", null, CURRENT))
+        assertEquals(
+            DECISION_READY,
+            dipLegislativeState("Beschlussempfehlung liegt vor", null, CURRENT),
+        )
         assertEquals(PASSED, dipLegislativeState("Verabschiedet", null, CURRENT))
         assertEquals(FAILED, dipLegislativeState("Abgelehnt", null, CURRENT))
-        assertEquals(MERGED, dipLegislativeState("Zusammengeführt mit... (siehe Vorgangsablauf)", null, CURRENT))
+        assertEquals(
+            MERGED,
+            dipLegislativeState("Zusammengeführt mit... (siehe Vorgangsablauf)", null, CURRENT),
+        )
     }
 
     @Test
     fun `a promulgation date always means enacted`() {
         assertEquals(ENACTED, dipLegislativeState("Verkündet", promulgated, CURRENT))
         assertEquals(ENACTED, dipLegislativeState("Abgeschlossen", promulgated, PAST))
-        assertEquals(ENACTED, dipLegislativeState("Für mit dem Grundgesetz unvereinbar erklärt", promulgated, PAST))
+        assertEquals(
+            ENACTED,
+            dipLegislativeState("Für mit dem Grundgesetz unvereinbar erklärt", promulgated, PAST),
+        )
     }
 
     @Test
@@ -48,7 +57,10 @@ class DipLegislativeStateTest {
 
     @Test
     fun `a past term keeps its final state`() {
-        assertEquals(MERGED, dipLegislativeState("Zusammengeführt mit... (siehe Vorgangsablauf)", null, PAST))
+        assertEquals(
+            MERGED,
+            dipLegislativeState("Zusammengeführt mit... (siehe Vorgangsablauf)", null, PAST),
+        )
         assertEquals(FAILED, dipLegislativeState("Zurückgezogen", null, PAST))
     }
 

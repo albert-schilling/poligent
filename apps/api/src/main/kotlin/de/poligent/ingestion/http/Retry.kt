@@ -18,7 +18,9 @@ fun <T> withRetries(request: () -> T): T {
             return request()
         } catch (error: RestClientResponseException) {
             if (!isRetryable(error.statusCode.value())) throw error
-            Thread.sleep(retryDelay(attempt, error.responseHeaders?.getFirst(HttpHeaders.RETRY_AFTER)))
+            Thread.sleep(
+                retryDelay(attempt, error.responseHeaders?.getFirst(HttpHeaders.RETRY_AFTER)),
+            )
         } catch (_: ResourceAccessException) {
             Thread.sleep(retryDelay(attempt, retryAfter = null))
         }
@@ -27,7 +29,8 @@ fun <T> withRetries(request: () -> T): T {
 }
 
 /** Too many requests and server errors may pass; other errors won't. */
-internal fun isRetryable(status: Int) = status == HttpStatus.TOO_MANY_REQUESTS.value() || status >= 500
+internal fun isRetryable(status: Int) =
+    status == HttpStatus.TOO_MANY_REQUESTS.value() || status >= 500
 
 /**
  * The server's Retry-After in seconds if it sent one, else 2, 4, 8, … seconds.

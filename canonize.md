@@ -99,3 +99,17 @@ Since 8c8224d (last canon update).
 - Source: docs/conventions/kotlin-spring.md
 - Topic: kotlin-spring.md (Findings)
 - Wording: With the JDK HTTP client, a POST over plain http asks to upgrade to HTTP/2, and WireMock then loses the request body or resets the stream. Most real servers ignore the upgrade. In WireMock tests of POST calls, add a `WireMockConfigurationCustomizer` that calls `http2PlainDisabled(true)`.
+
+## Kotlin line limit of 100
+
+- Status: open
+- Source: .editorconfig, docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md
+- Wording: Set `max_line_length = 100` in `.editorconfig`, shorter than IntelliJ's 120, so code reads without side scrolling.
+
+## ktlint doesn't wrap comments or SQL
+
+- Status: open
+- Source: docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md (Findings)
+- Wording: ktlint wraps code at the line limit but not comments or SQL in strings. Wrap those by hand.

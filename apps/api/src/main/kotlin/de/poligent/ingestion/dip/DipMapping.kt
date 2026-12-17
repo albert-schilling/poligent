@@ -62,7 +62,10 @@ private fun DipDocument.toSourcePrintedPaper() = SourcePrintedPaper(
     pdfUrl = pdfUrl,
 )
 
-/** DIP adds a note per stage, so the last one decides: "Nein, laut Gesetzentwurf", then "Ja, laut Verkündung". */
+/**
+ * DIP adds a note per stage, so the last one decides: "Nein, laut Gesetzentwurf", then "Ja, laut
+ * Verkündung".
+ */
 internal fun requiresConsent(notes: List<String>): Boolean? {
     val latest = notes.lastOrNull() ?: return null
     return when {

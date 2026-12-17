@@ -21,7 +21,8 @@ import org.wiremock.spring.WireMockConfigurationCustomizer
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// Checks our Ollama settings and that every embedding call is measured. Other tests use a fake model.
+// Checks our Ollama settings and that every embedding call is measured. Other tests use a fake
+// model.
 @SpringBootTest
 @EnableWireMock(
     ConfigureWireMock(
@@ -30,7 +31,10 @@ import kotlin.test.assertTrue
     ),
 )
 @Import(TestcontainersConfiguration::class)
-class OllamaEmbeddingTest(private val embeddingModel: EmbeddingModel, private val meters: MeterRegistry) {
+class OllamaEmbeddingTest(
+    private val embeddingModel: EmbeddingModel,
+    private val meters: MeterRegistry,
+) {
     @InjectWireMock
     private lateinit var wireMock: WireMockServer
 
@@ -41,20 +45,33 @@ class OllamaEmbeddingTest(private val embeddingModel: EmbeddingModel, private va
         val response = embeddingModel.embedForResponse(listOf("Tariflohn"))
 
         assertEquals(EMBEDDING_DIMENSIONS, response.result.output.size)
-        // Search only compares chunks of the model the response names, so it must name the configured one.
+        // Search only compares chunks of the model the response names, so it must name the
+        // configured one.
         assertEquals("snowflake-arctic-embed2", response.metadata.model)
         wireMock.verify(
             postRequestedFor(urlPathEqualTo("/api/embed")).withRequestBody(
-                equalToJson("""{"model": "snowflake-arctic-embed2", "input": ["Tariflohn"]}""", true, true),
+                equalToJson(
+                    """{"model": "snowflake-arctic-embed2", "input": ["Tariflohn"]}""",
+                    true,
+                    true,
+                ),
             ),
         )
         assertTrue(meters.find("gen_ai.client.operation").timers().any { it.count() > 0 })
-        assertEquals(7.0, meters.find("gen_ai.client.token.usage").tag("gen_ai.token.type", "input").counter()?.count())
+        assertEquals(
+            7.0,
+            meters
+                .find("gen_ai.client.token.usage")
+                .tag("gen_ai.token.type", "input")
+                .counter()
+                ?.count(),
+        )
     }
 }
 
 /**
- * Java's HTTP client asks to upgrade plain HTTP to HTTP/2, and WireMock then loses the request body.
+ * Java's HTTP client asks to upgrade plain HTTP to HTTP/2, and WireMock then loses the request
+ * body.
  * Ollama ignores the upgrade and answers with HTTP/1.1, so WireMock does the same here.
  */
 class Http1Only : WireMockConfigurationCustomizer {
