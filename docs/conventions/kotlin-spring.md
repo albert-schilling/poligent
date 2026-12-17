@@ -13,6 +13,7 @@ The backend is Kotlin with Spring Boot and Spring AI ([ADR 0001](../adr/0001-kot
 - Gradle itself runs on the toolchain's Java version, pinned with `./gradlew updateDaemonJvm --jvm-version=<n>`. Otherwise it runs on whatever Java is on the PATH.
 - `gradle.properties` sets `org.gradle.configuration-cache=true`, so repeated builds skip the configuration phase.
 - Tests take Spring beans as plain constructor parameters: `src/test/resources/junit-platform.properties` sets `spring.test.constructor.autowire.mode=all`, so no `@Autowired`.
+- Evals, which score a model or prompt against real services, live in `src/test/kotlin/<base package>/eval`, tagged `eval`. The normal test task excludes the tag, and each eval runs through its own Gradle task. Move them to a source set of their own once they need their own dependencies or setup.
 - HTTP clients get connect and read timeouts (`spring.http.clients.connect-timeout`, `read-timeout`). Spring Boot sets none, so a hanging server blocks forever.
 - ktlint formats and lints Kotlin through its Gradle plugin (`org.jlleitschuh.gradle.ktlint`), with the Kotlin coding conventions as style: `.editorconfig` sets `ktlint_code_style = intellij_idea`, a line limit of 100 and trailing commas where things are declared. The Nx `lint` target runs `ktlintCheck`, and the pre-commit hook runs `ktlintFormat`.
 
@@ -26,5 +27,6 @@ The backend is Kotlin with Spring Boot and Spring AI ([ADR 0001](../adr/0001-kot
 - ktlint wraps code at the line limit but not comments or SQL in strings. Wrap those by hand.
 - `JdbcClient` expands a `List` parameter into one parameter per element, as for `in (...)`. Bind a Postgres array column with a Kotlin `Array` (`list.toTypedArray()`).
 - With strict nullability, `JdbcClient`'s `.query(String::class.java).list()` is a `List<String?>`. Map the column with a lambda (`.query { rs, _ -> rs.getString("name") }`) to get a `List<String>`.
+- Options passed with a Spring AI Ollama embedding request replace the configured ones. Without a model they fall back to Spring AI's built-in default (`mxbai-embed-large`), not to `spring.ai.ollama.embedding.model`. Set the model in the request options too.
 - Spring AI's `gen_ai.client.token.usage` counts input, output and total tokens as separate series of one meter, so summing it counts tokens twice. Filter by the tag `gen_ai.token.type`.
 - With the JDK HTTP client, a POST over plain http asks to upgrade to HTTP/2, and WireMock then loses the request body or resets the stream. Most real servers ignore the upgrade. In WireMock tests of POST calls, add a `WireMockConfigurationCustomizer` that calls `http2PlainDisabled(true)`.
