@@ -6,7 +6,7 @@ Checked on 2026-12-17. Prices are list prices per million tokens (MTok), without
 
 - **Claude** has the best documented German and native structured output in Spring AI 2.1. Inference runs "global" or "us" only. There is no EU option.
 - **Mistral** is the strongest EU option: a native Spring AI starter for chat and embeddings, JSON-schema output, an EU endpoint, and low prices. Its embedding model `mistral-embed` dates from 2023.
-- **Aleph Alpha** is merging into Cohere. Its new open model Bienenelfe 1.1 is reachable through a sales request or through STACKIT. There is no self-serve API.
+- **Aleph Alpha** is merging into Cohere. Its new open model Bienenelfe 1.1 is reachable through a sales request or through STACKIT. The older Bienenelfe 1 is self-serve on Hetzner's Inference API (see [german-hosting.md](german-hosting.md)).
 - **Apertus** (Swiss, open) is hosted by Infomaniak and Public AI through OpenAI-style APIs. It is untested for German legal text.
 - **"Giotto"** is Giotto.ai, a Lausanne start-up with the models Alto and Solo and a paid API. Little is documented.
 - **German hosters** (IONOS, STACKIT) serve open models, embedding models included, through OpenAI-compatible APIs in German data centers. The existing Spring AI OpenAI starter can use them by changing the base URL.
@@ -50,7 +50,7 @@ Checked on 2026-12-17. Prices are list prices per million tokens (MTok), without
 
 - Cohere and Aleph Alpha agreed to combine under the Cohere name, with Schwarz Group as backer and STACKIT as the cloud ([TechCrunch](https://techcrunch.com/2026/04/25/why-cohere-is-merging-with-aleph-alpha/), secondary). The closing status is not confirmed from a primary source.
 - Current model: **Bienenelfe 1.1** (formerly Kolibri 1.1), released on 23 November 2026. It has open weights (Apache 2.0), 75B parameters with 3B active, a 1M-token context, and is built for the public sector ([release](https://aleph-alpha.com/en/news/bienenelfe-1-1-release/)).
-- **API:** "Zugang zur API anfragen" means an email to sales ([sign-up page](https://aleph-alpha.com/signup-bienenelfe-api/)). There is no self-serve sign-up and no published price. Whether the old self-serve `api.aleph-alpha.com` still runs is not confirmed.
+- **API:** "Zugang zur API anfragen" means an email to sales ([sign-up page](https://aleph-alpha.com/signup-bienenelfe-api/)). There is no self-serve sign-up and no published price. The older Bienenelfe 1 (`Aleph-Alpha/Bienenelfe-1`) is self-serve on the [Hetzner Inference API](https://www.hetzner.com/ai/inference-api/) at €0.07 / €0.28, launched on 1 December 2026. Whether the old self-serve `api.aleph-alpha.com` still runs is not confirmed.
 - **Practical route:** STACKIT serves it as a shared model in public preview ([STACKIT models](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/basics/available-shared-models/)) at €0.45 / €0.65 ([STACKIT pricing](https://stackit.com/en/products/data-ai/stackit-ai-model-serving)).
 
 ## 4. Swiss: Apertus
