@@ -38,7 +38,7 @@ Checked on 2026-12-17. The question: which Swiss-owned cloud can run the whole C
 - **Kubernetes:** managed, with a free shared control plane and no SLA ([Kubernetes](https://www.infomaniak.com/en/hosting/public-cloud/kubernetes)).
 - **Postgres:** the managed Database Service lists PostgreSQL as "Available soon" ([Database Service](https://www.infomaniak.com/en/hosting/public-cloud/database)). Until then Postgres runs in Compose on the VM, as today.
 - **GPU:** A100, L40S, L4, A2 and T4 instances ([prices](https://www.infomaniak.com/en/hosting/public-cloud/prices)). An L4 with 4 vCPU / 8 GB costs CHF 0.28240 an hour, CHF 0.41765 from 2027, so about CHF 206 or 305 a month ([2027 price FAQ](https://www.infomaniak.com/en/support/faq/2944/verstandnis-der-preisanderung-ab-dem-1-januar-2027-public-cloud)).
-- **Hosted models (CHF per MTok, in / out):** Apertus v1.5 70B 0.70 / 2.50, Mistral Small 4 0.20 / 0.75, Gemma 4 31B 0.20 / 0.40, Qwen3.8 27B 0.40 / 3.00, Kimi K2.6 0.60 / 3.00, Qwen3.5 397B 0.80 / 3.60. Embeddings: Qwen3-Embedding-8B 0.07, BGE Multilingual Gemma2 0.065. Rerankers: bge-reranker-v2-m3 0.01. 1M free credits. Prices exclude VAT ([AI prices](https://www.infomaniak.com/en/hosting/ai-services/prices)).
+- **Hosted models:** prices for Apertus, Mistral Small 4, Qwen3.8 and the two embedding models are in [llm-providers.md](llm-providers.md#4-swiss-apertus). Not listed there (CHF per MTok, in / out): Gemma 4 31B 0.20 / 0.40, Kimi K2.6 0.60 / 3.00, Qwen3.5 397B 0.80 / 3.60, reranker bge-reranker-v2-m3 0.01. Prices exclude VAT ([AI prices](https://www.infomaniak.com/en/hosting/ai-services/prices)).
 - **API:** "OpenAI-compatible APIs". Models run in Infomaniak's Swiss data centers. Queries "are neither recorded nor used to train models" ([AI services](https://www.infomaniak.com/en/hosting/ai-services)). The path is `api.infomaniak.com/1/ai/{product_id}/openai/v1/...` ([API reference](https://developer.infomaniak.com/docs/api/post/1/ai/%7Bproduct_id%7D/openai/v1/embeddings)). That `{product_id}` sits inside the base URL, which Spring AI's `base-url` should accept. Not tested.
 - **Sign-up:** A phone number and a credit card; a CHF 20 pre-authorization ([prices FAQ](https://www.infomaniak.com/en/hosting/public-cloud/prices)). Nothing restricts it to companies.
 
@@ -78,7 +78,7 @@ Checked on 2026-12-17. The question: which Swiss-owned cloud can run the whole C
 
 ## 6. Others
 
-- **Swisscom:** 51 % Swiss Confederation ([shares](https://www.swisscom.ch/en/about/investors/shares.html)). Apertus is open to "Swisscom business customers" on its Swiss AI Platform ([Apertus news](https://www.swisscom.ch/en/about/news/2025/09/02-apertus.html)). No public per-token price was found.
+- **Swisscom:** 51 % Swiss Confederation ([shares](https://www.swisscom.ch/en/about/investors/shares.html)). Apertus for business customers only, see [llm-providers.md](llm-providers.md#4-swiss-apertus).
 - **Flow Swiss:** founded 2009, part of the Swiss Sonio Group since 2024 ([about](https://flow.swiss/about-us)). b1.4x8 (4 vCPU, 8 GB, 200 GB) CHF 180 a month, VAT excluded ([compute pricing](https://doc.flow.swiss/platform/pricing/compute)). No GPU or model API found.
 - **Public AI:** "a deployment layer that runs on compute from public and private partners around the world", with "global load-balancing" across countries ([utility](https://publicai.co/utility)). AWS is one partner ([Public AI and AWS](https://publicai.co/stories/amazon-intel)). Not Swiss-only.
 - **Nine, Hostpoint, Green:** not checked in depth. Nine has managed Kubernetes but no model API was found.
@@ -89,8 +89,8 @@ Checked on 2026-12-17. The question: which Swiss-owned cloud can run the whole C
 
 - **VM:** one Public Cloud instance with 4 vCPU / 8 GB / 50 GB, running the Compose stack as today, Postgres and Ollama included. About CHF 20 a month from 2027, plus VAT. Whether 8 GB is enough for the backend, Postgres, Ollama and the Grafana stack is not measured. The 16 GB size triples in price in 2027, so measure before sizing up.
 - **Small setup in total:** the VM at about CHF 20 a month plus chat calls. At an assumed 1 MTok in and 0.2 MTok out a month, Mistral Small 4 adds CHF 0.35 and Apertus 70B CHF 1.20. Postgres runs on the VM at no extra cost. Before VAT.
-- **Embeddings:** stay local with `snowflake-arctic-embed2` in Ollama ([ADR 0011](../adr/0011-local-embeddings.md)). No hosted model needed. Infomaniak's Qwen3-Embedding-8B at CHF 0.07 per MTok is the fallback if the CPU is too slow.
-- **Chat:** Infomaniak AI Services through the Spring AI OpenAI starter with a new base URL. Candidates for the Relevance eval: Mistral Small 4 (CHF 0.20 / 0.75) and Apertus 70B (CHF 0.70 / 2.50). Choosing the model is out of scope.
+- **Embeddings:** stay local with `snowflake-arctic-embed2` in Ollama ([ADR 0011](../adr/0011-local-embeddings.md)). No hosted model needed. Infomaniak's hosted Qwen3-Embedding-8B is the fallback ([llm-providers.md](llm-providers.md#4-swiss-apertus)) if the CPU is too slow.
+- **Chat:** Infomaniak AI Services through the Spring AI OpenAI starter with a new base URL. Candidates for the Relevance eval: Mistral Small 4 and Apertus 70B (prices in [llm-providers.md](llm-providers.md#4-swiss-apertus)). Choosing the model is out of scope.
 - **Fallback:** cloudscale for the VM if Infomaniak's price rises or its foundation structure changes, with Safe Swiss Cloud or EveryWare for models. Avoid Exoscale if the goal is Swiss ownership.
 
 ## Changes to ADR 0004
