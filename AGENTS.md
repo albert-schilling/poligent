@@ -7,6 +7,7 @@ Keep responses short: the answer, the key facts and what you need from the user.
 ## Implementing
 
 - Before implementing, search the web for the current versions and docs of the libraries involved.
+- Before you hand over a change of more than one file or about 30 lines, run the `code-review` skill against the base branch. Fix the clear findings and list the judgement calls for the user.
 - Keep the suggested commit message up to date in `commit.md` at the repo root (git-excluded, no Co-Authored-By line). The user reviews and commits.
 
 ## Conventions

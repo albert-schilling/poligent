@@ -55,6 +55,8 @@ flowchart LR
 
 The backend is a modular monolith ([ADR 0005](adr/0005-modular-monolith-with-spring-modulith.md)). Each module owns its tables ([data model](data-model.md)). Modules call each other only through public Kotlin interfaces or events, and `ApplicationModules.verify()` checks this in CI.
 
+`ModularityTest` draws the modules and their dependencies as PlantUML diagrams in [modules/](modules/), from the code. It rewrites them on every test run, so commit them with the change. The VS Code PlantUML extension shows them.
+
 | Module        | Does                                                                                                                                                                                               | Talks to                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | `ingestion`   | Syncs sources daily, applies the scope rule and the Scope classifier, and translates source data into our model. One client per source.                                                            | DIP, LLM API, `legislation` |
