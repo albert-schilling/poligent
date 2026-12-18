@@ -47,7 +47,9 @@ class RelevanceAssessmentService(
             passages.forEachIndexed { index, passage ->
                 appendLine()
                 appendLine("Passage ${index + 1} (Printed paper ${passage.documentNumber}):")
-                appendLine(passage.text)
+                passage.sentences.forEachIndexed { number, sentence ->
+                    appendLine("[${number + 1}] $sentence")
+                }
             }
         }
 }
@@ -66,7 +68,9 @@ private val SYSTEM_PROMPT =
     - The verdict is about whether the bill would affect the person, not whether it will pass.
       Count only effects in the person's current or next stage of life.
     - In the Profile, null or an empty list means unknown. Don't assume a value.
-    - Cite the passages the verdict rests on: the passage number and a quote copied word for word
-      from it, one or two sentences, in German.
+    - RELEVANT needs a passage that covers the person's situation. If the passages don't say
+      whether their kind of work or status is covered, say POSSIBLY_RELEVANT.
+    - Each passage is cut into numbered sentences. Cite the sentences the verdict rests on: the
+      passage number and the numbers of one to $MAX_SENTENCES sentences in it.
     - Write the reasoning in the language of the question, in two to four sentences.
     """.trimIndent()

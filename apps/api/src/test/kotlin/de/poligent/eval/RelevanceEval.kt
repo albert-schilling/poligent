@@ -40,44 +40,53 @@ class RelevanceEval(
     fun `assesses the eval cases`() {
         backfill.backfill(ELECTORAL_TERM)
 
-        val results = cases().map { case ->
-            val (assessment, time) = measureTimedValue {
-                runCatching { assessments.assess(case.question, case.profile) }
+        // The same question can get another answer, so each run asks every case again.
+        val cases = cases()
+        val runs = (1..runCount).map {
+            cases.map { case ->
+                val (assessment, time) = measureTimedValue {
+                    runCatching { assessments.assess(case.question, case.profile) }
+                }
+                RelevanceResult(case, assessment, time)
             }
-            RelevanceResult(case, assessment, time)
         }
 
-        val report = report(results)
+        val report = report(cases, runs)
         println(report)
         File(property("eval.reports")).apply { mkdirs() }
             .resolve("relevance-$model.md")
             .writeText(report)
     }
 
-    private fun report(results: List<RelevanceResult>): String {
-        val answered = results.mapNotNull { it.assessment.getOrNull() }
+    private fun report(cases: List<RelevanceCase>, runs: List<List<RelevanceResult>>): String {
+        val results = runs.flatten()
+        val failed = results.count { it.assessment.isFailure }
+        val withPassage = results.filter { it.case.passage != null }
         val seconds = results.map { it.time.inWholeMilliseconds / 1000.0 }.sorted()
+        val accuracyPerRun = runs.joinToString { run -> twoPlaces(share(run) { it.correct }) }
 
         return buildString {
             appendLine("# Relevance eval: $model")
             appendLine()
-            appendLine("- Cases: ${results.size}, ${results.size - answered.size} failed")
-            appendLine("- Verdict accuracy: ${twoPlaces(share(results) { it.correct })}")
-            appendLine("- Hard errors: ${results.count { it.hardError }}")
-            val withPassage = results.filter { it.case.passage != null }
+            appendLine("- Cases: ${cases.size}, runs: ${runs.size}, failed answers: $failed")
+            val accuracy = twoPlaces(share(results) { it.correct })
+            appendLine("- Verdict accuracy: $accuracy (runs: $accuracyPerRun)")
+            appendLine(
+                "- Hard errors: ${results.count { it.hardError }} of ${results.size} answers",
+            )
             appendLine(
                 "- Cites the case's passage: ${twoPlaces(share(withPassage) { it.citesPassage })}",
             )
             appendLine("- Median time: ${twoPlaces(seconds[seconds.size / 2])} s")
             appendLine("- Slowest: ${twoPlaces(seconds.last())} s")
             appendLine()
-            appendLine("| Case | Expected | Answer | Citations | Time |")
-            appendLine("| ---- | -------- | ------ | --------- | ---- |")
-            for (result in results) {
-                val citations = result.assessment.getOrNull()?.citations?.size ?: "–"
+            appendLine("| Case | Expected | Answers | Right |")
+            appendLine("| ---- | -------- | ------- | ----- |")
+            for (case in cases) {
+                val answers = results.filter { it.case == case }
                 appendLine(
-                    "| ${result.case.id} | ${result.case.expected} | ${result.answer} " +
-                        "| $citations | ${result.time.inWholeSeconds} s |",
+                    "| ${case.id} | ${case.expected} | ${answers.joinToString { it.answer }} " +
+                        "| ${answers.count { it.correct }}/${answers.size} |",
                 )
             }
         }
@@ -89,6 +98,8 @@ class RelevanceEval(
         private val model = property("eval.model").ifEmpty {
             error("Pick a chat model with -Pmodel, such as mistral-medium-2604")
         }
+
+        private val runCount = property("eval.runs").toInt()
 
         @JvmStatic
         @DynamicPropertySource

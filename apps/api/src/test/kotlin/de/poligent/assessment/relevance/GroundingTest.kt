@@ -9,38 +9,71 @@ import kotlin.test.assertEquals
 
 class GroundingTest {
     private val passages = listOf(
-        passage("21/1", "Der Mindest-\nlohn steigt auf 15 Euro."),
+        passage("21/1", "Der Mindestlohn steigt auf 15 Euro. Er gilt ab\n1. Januar 2027."),
         passage("21/2", "Beamte sind ausgenommen."),
     )
 
     @Test
-    fun `keeps quotes found in the passage they name, across line-end hyphens`() {
-        val assessment =
-            ground(answer(RELEVANT, ModelCitation(1, "Der Mindestlohn steigt")), passages)
+    fun `copies the sentences a citation names, in order`() {
+        val assessment = ground(answer(RELEVANT, ModelCitation(1, listOf(2, 1))), passages)
 
         assertEquals(RELEVANT, assessment.verdict)
+        assertEquals(
+            listOf("Der Mindestlohn steigt auf 15 Euro. Er gilt ab 1. Januar 2027."),
+            assessment.citations.map { it.quote },
+        )
         assertEquals(listOf("21/1"), assessment.citations.map { it.documentNumber })
     }
 
     @Test
-    fun `drops quotes that are not in the passage they name`() {
+    fun `quotes the first three sentences the model names`() {
+        val long = passage("21/3", "Eins. Zwei. Drei. Vier.")
+
+        val assessment =
+            ground(answer(RELEVANT, ModelCitation(1, listOf(4, 3, 2, 1))), listOf(long))
+
+        assertEquals(listOf("Zwei. Drei. Vier."), assessment.citations.map { it.quote })
+    }
+
+    @Test
+    fun `quotes a passage once, however often it is cited`() {
+        val long = passage("21/3", "Eins. Zwei. Drei. Vier.")
+
+        val assessment = ground(
+            answer(RELEVANT, ModelCitation(1, listOf(1, 2)), ModelCitation(1, listOf(2, 3, 4))),
+            listOf(long),
+        )
+
+        assertEquals(listOf("Eins. Zwei. Drei."), assessment.citations.map { it.quote })
+    }
+
+    @Test
+    fun `marks skipped sentences with an ellipsis`() {
+        val long = passage("21/3", "Eins. Zwei. Drei. Vier.")
+
+        val assessment = ground(answer(RELEVANT, ModelCitation(1, listOf(4, 1, 2))), listOf(long))
+
+        assertEquals(listOf("Eins. Zwei. … Vier."), assessment.citations.map { it.quote })
+    }
+
+    @Test
+    fun `drops sentences and passages that don't exist`() {
         val assessment = ground(
             answer(
                 NOT_RELEVANT,
-                ModelCitation(1, "Beamte sind ausgenommen."),
-                ModelCitation(3, "Beamte sind ausgenommen."),
-                ModelCitation(2, " "),
-                ModelCitation(2, "Beamte sind ausgenommen."),
+                ModelCitation(2, listOf(1, 2)),
+                ModelCitation(3, listOf(1)),
+                ModelCitation(1, emptyList()),
             ),
             passages,
         )
 
-        assertEquals(listOf("21/2"), assessment.citations.map { it.documentNumber })
+        assertEquals(listOf("Beamte sind ausgenommen."), assessment.citations.map { it.quote })
     }
 
     @Test
     fun `relevant left without a citation becomes possibly relevant`() {
-        val assessment = ground(answer(RELEVANT, ModelCitation(1, "Beamte")), passages)
+        val assessment = ground(answer(RELEVANT, ModelCitation(2, listOf(5))), passages)
 
         assertEquals(POSSIBLY_RELEVANT, assessment.verdict)
         assertEquals(emptyList(), assessment.citations)
@@ -48,14 +81,14 @@ class GroundingTest {
 
     @Test
     fun `not relevant stays not relevant without a citation`() {
-        val assessment = ground(answer(NOT_RELEVANT, ModelCitation(1, "Beamte")), passages)
+        val assessment = ground(answer(NOT_RELEVANT, ModelCitation(2, listOf(5))), passages)
 
         assertEquals(NOT_RELEVANT, assessment.verdict)
     }
 
     @Test
     fun `nothing found has no Verdict and no citations`() {
-        val answer = answer(RELEVANT, ModelCitation(1, "Der Mindestlohn")).copy(nothingFound = true)
+        val answer = answer(RELEVANT, ModelCitation(1, listOf(1))).copy(nothingFound = true)
 
         val assessment = ground(answer, passages)
 

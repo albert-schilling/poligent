@@ -133,7 +133,7 @@ The Profile attribute for the one stage of education or training a person is in,
 _Avoid_: Training status
 
 **Relevance assessment**:
-A grounded judgement of whether a Procedure may affect someone with a given Profile. It consists of a Verdict, its reasoning, and the passages it cites.
+A grounded judgement of whether a Procedure may affect someone with a given Profile. It consists of a Verdict, its reasoning, and the passages it cites: up to three sentences of each, copied word for word.
 _Avoid_: Relevance score, confidence, Match (that is the result computed in code)
 
 **Criterion**:
