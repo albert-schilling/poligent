@@ -106,3 +106,22 @@ Run on 2026-12-17 on a MacBook with an M5, with a native Ollama 0.40.23 on the G
 The median search time includes embedding the question and the database query. With 25 cases, one case moves recall by 0.04. `snowflake-arctic-embed2` and `bge-m3` are even: both find the right Procedure for all or all but one question, and the exact passage for about half of them. `bge-m3` is one case ahead on recall@5 and slightly ahead on MRR.
 
 `qwen3-embedding:4b` finds the right Procedure as reliably but the exact passage less often, and embeds about 19 times slower, which on a CPU in Docker means many hours. No model wins clearly, so `snowflake-arctic-embed2` stays ([ADR 0011](../docs/adr/0011-local-embeddings.md)). The passage scores leave room for better chunking (#27).
+
+With chunks along the headings (#27), run on 2026-12-18 with `snowflake-arctic-embed2`: 2,654 chunks, no passage split across two chunks.
+
+| Chunker        | recall@5 | recall@10 | MRR  | Procedure in top 5 |
+| -------------- | -------- | --------- | ---- | ------------------ |
+| Word count     | 0.40     | 0.52      | 0.21 | 1.00               |
+| Along headings | 0.44     | 0.56      | 0.24 | 1.00               |
+
+recall@5 and recall@10 each gain one case. The exclusion of mini-jobs in the Aktivrente Bill is still not in the top 10: the question speaks of a "Minijob", the Bill of "geringfügige Beschäftigung". Keyword search with synonyms (#43) is meant for that. The relevance eval with these chunks, three runs with Medium 3.5: Verdict accuracy 0.87 (runs 0.90, 0.83, 0.90), the same 3 hard errors of 87 answers on the mini-job case, and the case's passage cited in 0.24. Against #41's 0.89, the student assistant and the job seeker are now always right, and the church employer is now always "possibly relevant" instead of "relevant".
+
+## Chunk report
+
+`ChunkReport` shows how the chunker cuts every Key document in the dev database, so you can read what gets embedded. It needs the dev database from `compose.yaml` with the texts loaded by a backfill.
+
+```sh
+./gradlew :api:chunkReport
+```
+
+It writes `apps/api/build/reports/chunks/index.md`, a table of all Key documents with their chunk sizes, and one file per document with each chunk's heading path, word count and text. The heading path and the text together are what gets embedded.

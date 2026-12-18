@@ -46,7 +46,10 @@ class RelevanceAssessmentService(
             appendLine(question)
             passages.forEachIndexed { index, passage ->
                 appendLine()
-                appendLine("Passage ${index + 1} (Printed paper ${passage.documentNumber}):")
+                val headings = if (passage.headingPath.isEmpty()) "" else ", ${passage.headingPath}"
+                appendLine(
+                    "Passage ${index + 1} (Printed paper ${passage.documentNumber}$headings):",
+                )
                 passage.sentences.forEachIndexed { number, sentence ->
                     appendLine("[${number + 1}] $sentence")
                 }
@@ -57,7 +60,8 @@ class RelevanceAssessmentService(
 private val SYSTEM_PROMPT =
     """
     You check whether German labor-law bills may affect a person. You get the person's Profile,
-    their question, and numbered passages from Printed papers of Parliament.
+    their question, and numbered passages from Printed papers of Parliament, each with the headings
+    above it.
 
     - Use only the passages, not what you know about these laws from elsewhere.
     - If no passage is about the question, set nothingFound to true.

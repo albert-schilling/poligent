@@ -71,7 +71,12 @@ class RelevanceAssessmentTest(
                 .withRequestBody(
                     matchingJsonPath("$.response_format.type", containing("json_schema")),
                 )
-                .withRequestBody(containing("Passage 1 (Printed paper 21/2673):\\n[1] Wer die"))
+                .withRequestBody(
+                    containing(
+                        "Passage 1 (Printed paper 21/2673, Begründung › B. Besonderer Teil › " +
+                            "Zu Artikel 1):\\n[1] Wer die",
+                    ),
+                )
                 .withRequestBody(containing("PART_TIME")),
         )
         assertTrue(meters.find("gen_ai.client.operation").timers().any { it.count() > 0 })
@@ -126,6 +131,7 @@ private const val CHAT_PATH = "/v1/chat/completions"
 private val PROCEDURE_ID = UUID.fromString("01937a00-0000-7000-8000-000000000001")
 
 private val PASSAGE = SearchHit(
+    headingPath = "Begründung › B. Besonderer Teil › Zu Artikel 1",
     text = "Wer die gesetzliche Regelaltersgrenze erreicht und weiterarbeitet, kann seinen " +
         "Arbeitslohn bis zu 2 000 Euro im Monat steuerfrei erhalten (sog. Aktivrente).",
     documentNumber = "21/2673",

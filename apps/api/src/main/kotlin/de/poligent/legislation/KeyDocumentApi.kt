@@ -20,6 +20,8 @@ interface KeyDocumentApi {
 
 /** A chunk of a Key document that a search found. */
 data class SearchHit(
+    /** The headings above the chunk: "Begründung › B. Besonderer Teil". Empty if it has none. */
+    val headingPath: String,
     val text: String,
     val documentNumber: String,
     val pdfUrl: String?,

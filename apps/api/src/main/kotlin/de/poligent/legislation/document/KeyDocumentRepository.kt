@@ -39,30 +39,31 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
         .optional()
         .getOrNull()
 
-    fun replaceChunks(printedPaperId: UUID, chunks: List<EmbeddedText>) {
+    fun replaceChunks(printedPaperId: UUID, chunks: List<EmbeddedChunk>) {
         jdbc.sql("delete from chunks where printed_paper_id = :printedPaperId")
             .param("printedPaperId", printedPaperId)
             .update()
 
-        chunks.forEachIndexed { position, chunk ->
+        chunks.forEachIndexed { position, embedded ->
             jdbc
                 .sql(
                     """
                     insert into chunks (
-                        printed_paper_id, position, text, embedding, embedding_model
+                        printed_paper_id, position, heading_path, text, embedding, embedding_model
                     )
                     values (
-                        :printedPaperId, :position, :text, cast(:embedding as vector),
-                        :embeddingModel
+                        :printedPaperId, :position, :headingPath, :text,
+                        cast(:embedding as vector), :embeddingModel
                     )
                     """,
                 ).params(
                     mapOf(
                         "printedPaperId" to printedPaperId,
                         "position" to position,
-                        "text" to chunk.text,
-                        "embedding" to chunk.embedding.toVector(),
-                        "embeddingModel" to chunk.embeddingModel,
+                        "headingPath" to embedded.chunk.headingPath,
+                        "text" to embedded.chunk.text,
+                        "embedding" to embedded.embedding.vector.toVector(),
+                        "embeddingModel" to embedded.embedding.model,
                     ),
                 ).update()
         }
@@ -71,10 +72,11 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
     /**
      * Only compares with chunks of the same model: vectors of different models don't mean the same.
      */
-    fun search(embedding: FloatArray, embeddingModel: String, limit: Int): List<SearchHit> = jdbc
+    fun search(embedding: Embedding, limit: Int): List<SearchHit> = jdbc
         .sql(
             """
             select
+                c.heading_path,
                 c.text,
                 p.document_number,
                 p.pdf_url,
@@ -91,13 +93,14 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
             """,
         ).params(
             mapOf(
-                "embedding" to embedding.toVector(),
-                "embeddingModel" to embeddingModel,
+                "embedding" to embedding.vector.toVector(),
+                "embeddingModel" to embedding.model,
                 "limit" to limit,
             ),
         )
         .query { rs, _ ->
             SearchHit(
+                headingPath = rs.getString("heading_path"),
                 text = rs.getString("text"),
                 documentNumber = rs.getString("document_number"),
                 pdfUrl = rs.getString("pdf_url"),
@@ -108,11 +111,13 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
 }
 
 /**
- * A text with its vector and the model that made it, as the model reports it.
+ * A vector and the model that made it, as the model reports it.
  * A plain class, not a data class: arrays don't compare by value, so a data class's equals would
  * mislead.
  */
-class EmbeddedText(val text: String, val embedding: FloatArray, val embeddingModel: String)
+class Embedding(val vector: FloatArray, val model: String)
+
+class EmbeddedChunk(val chunk: Chunk, val embedding: Embedding)
 
 /** A Postgres `uuid[]` column as a list. The JDBC driver returns it as an untyped Java array. */
 private fun ResultSet.getUuids(column: String): List<UUID> =

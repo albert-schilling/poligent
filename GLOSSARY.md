@@ -25,8 +25,12 @@ A Printed paper whose full text we analyse for a Procedure: Parliament's Bill or
 _Avoid_: Main document
 
 **Chunk**:
-A piece of a Key document's text, of a few hundred words, with its embedding for search by meaning. A search returns chunks as the passages an answer can cite.
+A section of a Key document's text, of at most a few hundred words, with the headings above it and its embedding for search by meaning. A search returns chunks as the passages an answer can cite.
 _Avoid_: Snippet, segment, passage (a passage is what an answer cites, which may be shorter)
+
+**Heading path**:
+The headings above a Chunk, outermost first, such as "Begründung › B. Besonderer Teil › Zu Artikel 1". It is embedded with the Chunk's text and shown with each passage.
+_Avoid_: Breadcrumb, section path
 
 **Bill** (DIP: _Gesetzentwurf_):
 The Printed paper that contains the proposed law text of a Procedure.

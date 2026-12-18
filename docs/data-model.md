@@ -1,6 +1,6 @@
 # Data model
 
-Status: draft. `V2__create_legislation_tables.sql` creates `procedures` (without `merged_into_id`), `procedure_steps`, `printed_papers` and `entries_into_force`. `V3__add_key_document_text_and_chunks.sql` adds `printed_papers.full_text` and `chunks`. The other tables and columns are planned. Update this file in the same change as any schema change (Flyway migration).
+Status: draft. `V2__create_legislation_tables.sql` creates `procedures` (without `merged_into_id`), `procedure_steps`, `printed_papers`, `entries_into_force` and `chunks`. The other tables and columns are planned. Update this file in the same change as any schema change (Flyway migration).
 
 Each backend module owns its tables ([ADR 0005](adr/0005-modular-monolith-with-spring-modulith.md)). By default, no module reads or joins another module's tables, and there are no foreign keys between them. Exceptions need an ADR. Naming, IDs, value sets and constraints follow [conventions](conventions/postgres.md).
 
@@ -106,6 +106,7 @@ erDiagram
         uuid id PK
         uuid printed_paper_id FK
         int position
+        text heading_path
         text text
         vector embedding
         text embedding_model
@@ -285,11 +286,12 @@ Key document text cut into pieces of a few hundred words for semantic search. Th
 | `id`               | Our ID.                                                                                                                                                |
 | `printed_paper_id` | The Key document the chunk comes from.                                                                                                                 |
 | `position`         | Order within the paper. Unique per paper.                                                                                                              |
+| `heading_path`     | The headings above the chunk, outermost first: `Begründung › B. Besonderer Teil › Zu Artikel 1`. Empty for a text cut by word count.                   |
 | `text`             | The chunk's text.                                                                                                                                      |
 | `embedding`        | Its vector (pgvector), for similarity search.                                                                                                          |
 | `embedding_model`  | The model that produced the vector, as the model reports it. A search only compares vectors of the same model. Chunks are re-embedded when it changes. |
 
-A chunk is an exact piece of `full_text`, of at most 300 words, ending at a sentence end where one is near. Chunks overlap by 50 words, so a passage cut at a boundary is still whole in one of them. A Printed paper can be cited by several Procedures, so a chunk links to its paper, and a search finds the Procedures through `procedure_steps`. The embedding comes from `snowflake-arctic-embed2` in Ollama and has 1024 dimensions ([ADR 0011](adr/0011-local-embeddings.md)).
+Chunks follow the headings of the Key document: its parts (such as Vorblatt, Gesetzestext, Begründung, Anlagen, and in Committee recommendations Beschlussempfehlung and Bericht), A., I., Artikel, § and "Zu Artikel", "Zu Nummer" and so on. Small neighbouring sections under the same heading are merged, up to 300 words. Longer sections are split at numbered paragraphs, then at sentences, without overlap. A piece that starts inside a list repeats the sentence that leads into it. The embedding is made from the heading path and the text together. A text without known headings is cut into overlapping pieces of 300 words instead. Run `./gradlew :api:chunkReport` to read how the dev database's Key documents are cut ([eval/README.md](../eval/README.md#chunk-report)). A Printed paper can be cited by several Procedures, so a chunk links to its paper, and a search finds the Procedures through `procedure_steps`. The embedding comes from `snowflake-arctic-embed2` in Ollama and has 1024 dimensions ([ADR 0011](adr/0011-local-embeddings.md)).
 
 Constraints: unique `(printed_paper_id, position)`; deleting a Printed paper deletes its chunks. No vector index yet: an exact scan over a few thousand chunks is fast, and an approximate index can drop results when a query also filters.
 
