@@ -98,6 +98,8 @@ tasks.register<Test>("evalRelevance") {
     filter { includeTestsMatching("*RelevanceEval") }
     // The key comes from the MISTRAL_API_KEY environment variable, as in the app.
     systemProperty("eval.model", providers.gradleProperty("model").getOrElse(""))
+    // How often each case is asked. Answers vary, so one run is noisy.
+    systemProperty("eval.runs", providers.gradleProperty("runs").getOrElse("1"))
     systemProperty("eval.cases", rootDir.resolve("eval/relevance/cases.yaml").path)
     systemProperty("eval.reports", layout.buildDirectory.dir("reports/eval").get().asFile.path)
     // Its inputs are outside Gradle's view (models, DIP), so it always runs.

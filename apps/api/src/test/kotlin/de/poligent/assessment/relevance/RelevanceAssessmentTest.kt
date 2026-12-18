@@ -71,7 +71,7 @@ class RelevanceAssessmentTest(
                 .withRequestBody(
                     matchingJsonPath("$.response_format.type", containing("json_schema")),
                 )
-                .withRequestBody(containing("Passage 1 (Printed paper 21/2673)"))
+                .withRequestBody(containing("Passage 1 (Printed paper 21/2673):\\n[1] Wer die"))
                 .withRequestBody(containing("PART_TIME")),
         )
         assertTrue(meters.find("gen_ai.client.operation").timers().any { it.count() > 0 })
@@ -142,7 +142,7 @@ private val REQUEST =
     }
     """
 
-// The second quote is not in the passage, so it is dropped.
+// The passage has one sentence, so the second citation is dropped.
 private val MISTRAL_RESPONSE =
     """
     {
@@ -155,7 +155,7 @@ private val MISTRAL_RESPONSE =
         "finish_reason": "stop",
         "message": {
           "role": "assistant",
-          "content": "{\"reasoning\": \"Ja, bis 2 000 Euro im Monat sind steuerfrei.\", \"citations\": [{\"passage\": 1, \"quote\": \"kann seinen Arbeitslohn bis zu 2 000 Euro im Monat steuerfrei erhalten\"}, {\"passage\": 1, \"quote\": \"Die Rente steigt.\"}], \"nothingFound\": false, \"verdict\": \"RELEVANT\"}"
+          "content": "{\"reasoning\": \"Ja, bis 2 000 Euro im Monat sind steuerfrei.\", \"citations\": [{\"passage\": 1, \"sentences\": [1]}, {\"passage\": 1, \"sentences\": [7]}], \"nothingFound\": false, \"verdict\": \"RELEVANT\"}"
         }
       }],
       "usage": { "prompt_tokens": 812, "completion_tokens": 95, "total_tokens": 907 }

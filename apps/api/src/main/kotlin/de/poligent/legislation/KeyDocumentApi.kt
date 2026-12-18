@@ -1,5 +1,6 @@
 package de.poligent.legislation
 
+import de.poligent.legislation.document.splitSentences
 import java.util.UUID
 
 /** The text of Key documents: what other modules can save and search. */
@@ -26,4 +27,7 @@ data class SearchHit(
     val procedureIds: List<UUID>,
     /** Cosine distance to the question: 0 is the same meaning, 2 the opposite. */
     val distance: Double,
-)
+) {
+    /** The text cut into sentences, so a citation can name them by number. */
+    val sentences by lazy { splitSentences(text) }
+}
