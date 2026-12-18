@@ -24,7 +24,9 @@ class KeyDocumentService(
     override fun saveText(source: Source, sourceId: String, text: String) {
         // Embedding is slow and calls another service, so it runs before the transaction, not
         // inside it.
-        val chunks = chunkText(text).chunked(EMBEDDING_BATCH_SIZE).flatMap(::embed)
+        val chunks = chunkText(text).chunked(EMBEDDING_BATCH_SIZE).flatMap { batch ->
+            batch.zip(embed(batch.map { it.embeddedText }), ::EmbeddedChunk)
+        }
 
         transaction.executeWithoutResult {
             val printedPaperId =
@@ -36,17 +38,15 @@ class KeyDocumentService(
 
     override fun search(question: String, limit: Int): List<SearchHit> {
         val embedded = embed(listOf(embeddingProperties.queryPrefix + question)).single()
-        return repository.search(embedded.embedding, embedded.embeddingModel, limit)
+        return repository.search(embedded, limit)
     }
 
-    private fun embed(texts: List<String>): List<EmbeddedText> {
+    private fun embed(texts: List<String>): List<Embedding> {
         val response = embeddingModel.embedForResponse(texts)
         check(response.results.size == texts.size) {
             "Got ${response.results.size} embeddings for ${texts.size} texts"
         }
 
-        return texts.zip(response.results) { text, result ->
-            EmbeddedText(text, result.output, response.metadata.model)
-        }
+        return response.results.map { Embedding(it.output, response.metadata.model) }
     }
 }

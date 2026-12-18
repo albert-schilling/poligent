@@ -64,7 +64,8 @@ ktlint {
 
 tasks.test {
     // The eval needs Ollama and DIP and takes minutes, so CI and the pre-commit hook skip it.
-    useJUnitPlatform { excludeTags("eval") }
+    // The chunk report reads the dev database.
+    useJUnitPlatform { excludeTags("eval", "report") }
     // The Mistral starter needs a key to start. Tests answer its calls with WireMock.
     systemProperty("spring.ai.mistralai.api-key", "test")
 }
@@ -105,5 +106,22 @@ tasks.register<Test>("evalRelevance") {
     // Its inputs are outside Gradle's view (models, DIP), so it always runs.
     outputs.upToDateWhen { false }
     // Prints the report.
+    testLogging.showStandardStreams = true
+}
+
+// Writes how the chunker cuts every Key document in the dev database. See eval/README.md.
+tasks.register<Test>("chunkReport") {
+    description = "Writes the chunks of every Key document in the dev database."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("report") }
+    systemProperty("report.dir", layout.buildDirectory.dir("reports/chunks").get().asFile.path)
+    // The dev database from compose.yaml.
+    systemProperty("report.db.url", "jdbc:postgresql://localhost:5432/poligent")
+    systemProperty("report.db.user", "poligent")
+    systemProperty("report.db.password", "poligent")
+    // The database is outside Gradle's view, so it always runs.
+    outputs.upToDateWhen { false }
     testLogging.showStandardStreams = true
 }

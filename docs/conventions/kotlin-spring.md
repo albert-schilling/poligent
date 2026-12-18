@@ -14,6 +14,7 @@ The backend is Kotlin with Spring Boot and Spring AI ([ADR 0001](../adr/0001-kot
 - `gradle.properties` sets `org.gradle.configuration-cache=true`, so repeated builds skip the configuration phase.
 - Tests take Spring beans as plain constructor parameters: `src/test/resources/junit-platform.properties` sets `spring.test.constructor.autowire.mode=all`, so no `@Autowired`.
 - Evals, which score a model or prompt against real services, live in `src/test/kotlin/<base package>/eval`, tagged `eval`. The normal test task excludes the tag, and each eval runs through its own Gradle task. Move them to a source set of their own once they need their own dependencies or setup.
+- Reports, which write real data in a readable form for a person to check, are tagged `report` and run through their own Gradle task, like evals.
 - HTTP clients get connect and read timeouts (`spring.http.clients.connect-timeout`, `read-timeout`). Spring Boot sets none, so a hanging server blocks forever.
 - ktlint formats and lints Kotlin through its Gradle plugin (`org.jlleitschuh.gradle.ktlint`), with the Kotlin coding conventions as style: `.editorconfig` sets `ktlint_code_style = intellij_idea`, a line limit of 100 and trailing commas where things are declared. The Nx `lint` target runs `ktlintCheck`, and the pre-commit hook runs `ktlintFormat`.
 

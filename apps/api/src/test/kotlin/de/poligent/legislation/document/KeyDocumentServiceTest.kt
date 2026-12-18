@@ -78,6 +78,26 @@ class KeyDocumentServiceTest(
     }
 
     @Test
+    fun `embeds a chunk with its headings and finds it with them`() {
+        legislation.save(procedure("1", bill("bill-1", "21/1")))
+        val text = listOf(
+            "A. Problem und Ziel",
+            "Der Mindestlohn ist zu niedrig.",
+            "B. Lösung",
+            "Er steigt.",
+            "C. Alternativen",
+            "Keine.",
+        ).joinToString("\n")
+
+        keyDocuments.saveText(Source.DIP, "bill-1", text)
+        val embedded = embeddingModel.inputs.last()
+        val hit = keyDocuments.search("Steigt der Mindestlohn?", 1).single()
+
+        assertEquals("Vorblatt\n\n$text", embedded)
+        assertEquals("Vorblatt", hit.headingPath)
+    }
+
+    @Test
     fun `search puts the model's query prefix before the question`() {
         keyDocuments.search("Steigt der Mindestlohn?", 1)
 

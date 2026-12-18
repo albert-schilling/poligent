@@ -101,4 +101,4 @@ private fun answer(verdict: Verdict, vararg citations: ModelCitation) =
     ModelAnswer("Because.", citations.toList(), nothingFound = false, verdict = verdict)
 
 private fun passage(documentNumber: String, text: String) =
-    SearchHit(text, documentNumber, pdfUrl = null, procedureIds = emptyList(), distance = 0.1)
+    SearchHit("", text, documentNumber, pdfUrl = null, procedureIds = emptyList(), distance = 0.1)

@@ -13,6 +13,7 @@ One Postgres with pgvector holds relational and vector data ([ADR 0003](../adr/0
 - **Library tables** a library creates and owns (for example an auth library's) keep the library's names and ID types. Only the library and the repositories touch them.
 - **Constraints** (keys, foreign keys, unique, check) come with the table. Indexes come with the queries that need them.
 - Tests run against a real Postgres in Docker (Testcontainers), not a mock.
+- Until the first deploy, a schema change edits the migration that creates the table, so each table reads in one place. Then reset the local database (`docker compose down -v`).
 
 ## Findings
 

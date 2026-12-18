@@ -115,4 +115,43 @@ class SentencesTest {
             splitSentences("Er kann es verlangen. (2) Der Arbeitgeber muss zahlen.\u00A0Das gilt."),
         )
     }
+
+    @Test
+    fun `cuts lists into their items`() {
+        val text = """
+            Die Beschäftigung ist zu erlauben, wenn
+            1. das Verfahren läuft,
+            2. Die Behörde zugestimmt hat und
+            a) die Frist abgelaufen ist.
+            (2) Es gilt ab dem
+            1. Januar 2027.
+        """.trimIndent()
+
+        assertEquals(
+            listOf(
+                "Die Beschäftigung ist zu erlauben, wenn",
+                "1. das Verfahren läuft,",
+                "2. Die Behörde zugestimmt hat und",
+                "a) die Frist abgelaufen ist.",
+                "(2) Es gilt ab dem 1. Januar 2027.",
+            ),
+            splitSentences(text),
+        )
+    }
+
+    @Test
+    fun `ends a sentence after a year at a line start`() {
+        assertEquals(
+            listOf("Es tritt am 1. Januar 2027.", "Danach gilt es."),
+            splitSentences("Es tritt am 1. Januar\n2027. Danach gilt es."),
+        )
+    }
+
+    @Test
+    fun `ends a sentence after a reference number at a line start`() {
+        assertEquals(
+            listOf("Es gilt § 5 Absatz 2.", "Die Regelung endet."),
+            splitSentences("Es gilt § 5 Absatz\n2. Die Regelung endet."),
+        )
+    }
 }

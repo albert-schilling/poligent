@@ -162,3 +162,17 @@ Since 8c8224d (last canon update).
 - Source: docs/conventions/kotlin-spring.md
 - Topic: kotlin-spring.md (Findings)
 - Wording: Each Spring AI starter turns on every kind of model its provider has (Mistral: chat, embedding, moderation, OCR), and each wants an API key at startup. Pick the provider per kind with `spring.ai.model.<kind>`, and set the unused kinds to `none`.
+
+## Reports as tagged tests
+
+- Status: open
+- Source: docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md (Rules)
+- Wording: Reports, which write real data in a readable form for a person to check, are tagged `report` and run through their own Gradle task, like evals.
+
+## Edit migrations until the first deploy
+
+- Status: open
+- Source: docs/conventions/postgres.md
+- Topic: postgres.md (Rules)
+- Wording: Until the first deploy, a schema change edits the migration that creates the table, so each table reads in one place. Then reset the local database.
