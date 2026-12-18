@@ -54,6 +54,9 @@ jobs:
       - uses: ./.github/actions/chromium
       # Playwright starts the whole stack with docker compose.
       - run: pnpm nx affected -t e2e
+        env:
+          # The API needs a key to start. The e2e tests don't call the LLM.
+          MISTRAL_API_KEY: unused
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

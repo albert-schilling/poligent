@@ -31,6 +31,37 @@ The Verdict is about whether the bill would affect the person, not whether it wi
 - **Nothing found**: labor topics people ask about that no Procedure of term 21 covers, checked against the titles and abstracts of all 22. A new bill can change that, so these cases are dated by the load above.
 - **Language**: mostly German, as most users will ask, and a few English questions to check that answers follow the user's language.
 
+### Running it
+
+`RelevanceEval` asks every case through the Relevance assessment, with one chat model. It starts an empty database, loads term 21 from DIP, chunks and embeds every Key document, then sends each case's question and Profile to the model.
+
+```sh
+set -a && . ./.env && set +a    # MISTRAL_API_KEY
+./gradlew :api:evalRelevance -Pmodel=mistral-medium-2604
+```
+
+It needs Docker, the internet, Ollama as for the [retrieval eval](#retrieval) and a Mistral API key. The read timeout is 120 s, since reasoning models think for a while. The report goes to `apps/api/build/reports/eval/`.
+
+### Scores
+
+- **Verdict accuracy**: share of cases whose answer is the expected one. "Nothing found" counts as an answer.
+- **Hard errors**: relevant where the Bill excludes the person, or not relevant where it addresses them.
+- **Cites the case's passage**: share of cases with a passage where a kept citation overlaps it. The answer can be right with another passage of the same bill.
+- **Time**: per answer, search and LLM call together.
+
+### Results
+
+Run on 2026-12-18 on a MacBook with an M5, 29 cases, Mistral's EU endpoint, temperature 0.
+
+| Model                              | Verdict accuracy | Hard errors | Cites the case's passage | Median time | Slowest |
+| ---------------------------------- | ---------------- | ----------- | ------------------------ | ----------- | ------- |
+| `mistral-medium-2604` (Medium 3.5) | 0.90             | 0           | 0.20                     | 3.5 s       | 7.7 s   |
+| `mistral-large-4-0` (Large 4)      | 0.90             | 0           | 0.28                     | 29 s        | 61 s    |
+
+With 29 cases, one case moves accuracy by 0.03. Both models are even and make no hard errors. Large 4 reasons before it answers and is about 8 times slower, over the 10 s target for every case. It tends to answer "relevant" where a missing fact makes it only possibly relevant (3 cases). Medium 3.5 more often leaves "relevant" without a verbatim citation, which grounding then lowers to "possibly relevant". Answers vary a little between runs even at temperature 0: an earlier Medium run scored 0.86 with 2 different cases wrong. Medium 3.5 stays ([ADR 0012](../docs/adr/0012-mistral-chat-in-the-eu.md)).
+
+Few answers cite the exact passage of the case. As in the retrieval eval, the Bill often says the same thing in several places.
+
 ## Retrieval
 
 `RetrievalEval` scores how well search finds the passage of each case that has one, with one embedding model. It starts an empty database, loads term 21 from DIP, chunks and embeds every Key document with the model, then asks each case's `question` through search.

@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => ({
 
   server: {
     // Same paths as nginx in production, so the app only calls relative URLs.
-    proxy: { "/actuator": "http://localhost:8080" },
+    proxy: { "/actuator": "http://localhost:8080", "/api": "http://localhost:8080" },
   },
 
   test: {

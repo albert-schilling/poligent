@@ -6,8 +6,8 @@ import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.post
 import com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
-import com.github.tomakehurst.wiremock.core.WireMockConfiguration
 import de.poligent.EMBEDDING_DIMENSIONS
+import de.poligent.Http1Only
 import de.poligent.TestcontainersConfiguration
 import io.micrometer.core.instrument.MeterRegistry
 import org.junit.jupiter.api.Test
@@ -17,7 +17,6 @@ import org.springframework.context.annotation.Import
 import org.wiremock.spring.ConfigureWireMock
 import org.wiremock.spring.EnableWireMock
 import org.wiremock.spring.InjectWireMock
-import org.wiremock.spring.WireMockConfigurationCustomizer
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -66,17 +65,6 @@ class OllamaEmbeddingTest(
                 .counter()
                 ?.count(),
         )
-    }
-}
-
-/**
- * Java's HTTP client asks to upgrade plain HTTP to HTTP/2, and WireMock then loses the request
- * body.
- * Ollama ignores the upgrade and answers with HTTP/1.1, so WireMock does the same here.
- */
-class Http1Only : WireMockConfigurationCustomizer {
-    override fun customize(configuration: WireMockConfiguration, options: ConfigureWireMock) {
-        configuration.http2PlainDisabled(true)
     }
 }
 

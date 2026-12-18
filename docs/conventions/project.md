@@ -20,3 +20,13 @@ Rules only this repo has. Domain terms are in [GLOSSARY.md](../../GLOSSARY.md), 
 
 - Every LLM and embedding call records its duration, model, input tokens, output tokens and cached input tokens (plus reasoning tokens where the model reports them) as metrics and span attributes, so costs and latency show up in Grafana.
 - Every stored LLM result records its `model` and `prompt_version`. Results that depend on the Profile attribute list also record its hash (`attributes_version`).
+
+## Scope
+
+The scope is federal labor law from Parliament, through DIP. Extending it (for example to social security or the states) means changing all of these places:
+
+- `apps/api/src/main/resources/scope-rules.yaml`: Subject areas, Central descriptors and manual fixes.
+- The system prompt in `RelevanceAssessmentService`, which names labor-law bills.
+- [GLOSSARY.md](../../GLOSSARY.md): Labor-law procedure and Scope rule.
+- `eval/relevance/cases.yaml`: cases for the new laws, and the "nothing found" cases, which depend on what is in scope.
+- [PROJECT_BRIEF.md](../../PROJECT_BRIEF.md) and the README, which describe the scope.

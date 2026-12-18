@@ -13,10 +13,24 @@ spring:
       connect-timeout: 10s
       read-timeout: 30s
   ai:
-    # The Ollama starter also sets up a chat and a decision model, and would download both.
+    # Each starter sets up every kind of model its provider has: chat comes from Mistral,
+    # embeddings from Ollama, and the rest is not needed.
     model:
-      chat: none
+      chat: mistral
+      embedding: ollama
       decision: none
+      moderation: none
+      ocr: none
+    mistralai:
+      api-key: ${MISTRAL_API_KEY}
+      chat:
+        # The EU endpoint keeps the Profile in the EU (docs/research/llm-providers.md). Set here,
+        # not on spring.ai.mistralai.base-url, which the chat's own default overrides.
+        base-url: https://api.eu.mistral.ai
+        # Mistral Medium 3.5. Large 4 reasons for about 30 s per answer, see eval/README.md.
+        model: mistral-medium-2604
+        # The same question and Profile should get the same Verdict.
+        temperature: 0
     ollama:
       embedding:
         # See ADR 0011. Its 1024 dimensions match chunks.embedding.

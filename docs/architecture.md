@@ -1,16 +1,16 @@
 # Architecture
 
-Status: draft. Only the skeleton exists: the backend in `apps/api` with three modules (`ingestion` backfills the labor-law Procedures of an Electoral term from DIP with the Scope rule, plus the text of their Key documents, and hands both to `legislation`. `legislation` stores the Procedures through its `LegislationApi` and maps DIP statuses to Legislative states. Through its `KeyDocumentApi`, it chunks the texts, embeds them with a local model in Ollama and searches them. `assessment` is empty.), Postgres, and the web app in `apps/web`, which shows whether the backend is up. `compose.yaml` starts all three, plus Ollama; nginx serves the web app and forwards backend calls. The rest is planned. Update this file in the same change as anything that adds, removes or rewires a module, an external system or a data flow. The ADRs in [docs/adr/](adr/) say why; this file shows how the system looks now.
+Status: draft. Only the skeleton exists: the backend in `apps/api` with three modules (`ingestion` backfills the labor-law Procedures of an Electoral term from DIP with the Scope rule, plus the text of their Key documents, and hands both to `legislation`. `legislation` stores the Procedures through its `LegislationApi` and maps DIP statuses to Legislative states. Through its `KeyDocumentApi`, it chunks the texts, embeds them with a local model in Ollama and searches them. `assessment` answers `POST /api/assessments`: it finds passages through that search and asks Mistral for a Relevance assessment with cited passages.), Postgres, and the web app in `apps/web`, which shows whether the backend is up. `compose.yaml` starts all three, plus Ollama; nginx serves the web app and forwards backend calls. The rest is planned. Update this file in the same change as anything that adds, removes or rewires a module, an external system or a data flow. The ADRs in [docs/adr/](adr/) say why; this file shows how the system looks now.
 
 ## Overview
 
-Everything runs in local Docker containers except the LLM API and the data sources ([ADR 0004](adr/0004-local-first-except-llm.md)). Embeddings run locally in Ollama ([ADR 0011](adr/0011-local-embeddings.md)).
+Everything runs in local Docker containers except the LLM API and the data sources ([ADR 0004](adr/0004-local-first-except-llm.md)). Embeddings run locally in Ollama ([ADR 0011](adr/0011-local-embeddings.md)). The LLM is Mistral on its EU endpoint ([ADR 0012](adr/0012-mistral-chat-in-the-eu.md)).
 
 ```mermaid
 flowchart LR
     user([User])
     dip[(DIP API)]
-    llm[LLM API]
+    llm[Mistral API, EU]
 
     subgraph local [Local Docker]
         subgraph fe [Frontend: React + TanStack Router]

@@ -33,6 +33,7 @@ services:
       dockerfile: apps/api/Dockerfile
     environment:
       DB_URL: jdbc:postgresql://db:5432/poligent
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:?Set MISTRAL_API_KEY in .env}
       # .env can point this to an Ollama installed on the machine, which is much faster on a Mac.
       SPRING_AI_OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
       # Downloads the embedding model (about 1.2 GB) on the first start. Tests skip it.
