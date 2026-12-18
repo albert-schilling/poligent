@@ -33,6 +33,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
+    implementation("org.springframework.ai:spring-ai-starter-model-mistral-ai")
     implementation("org.springframework.ai:spring-ai-starter-model-ollama")
     implementation("org.springframework.modulith:spring-modulith-starter-core")
     implementation("tools.jackson.module:jackson-module-kotlin")
@@ -64,6 +65,8 @@ ktlint {
 tasks.test {
     // The eval needs Ollama and DIP and takes minutes, so CI and the pre-commit hook skip it.
     useJUnitPlatform { excludeTags("eval") }
+    // The Mistral starter needs a key to start. Tests answer its calls with WireMock.
+    systemProperty("spring.ai.mistralai.api-key", "test")
 }
 
 // Scores search with a real embedding model against eval/relevance/cases.yaml. See eval/README.md.
@@ -73,7 +76,27 @@ tasks.register<Test>("evalRetrieval") {
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform { includeTags("eval") }
+    filter { includeTestsMatching("*RetrievalEval") }
     // Empty without -Pmodel: the eval then lists the models. Failing here would fail every build.
+    systemProperty("eval.model", providers.gradleProperty("model").getOrElse(""))
+    systemProperty("eval.cases", rootDir.resolve("eval/relevance/cases.yaml").path)
+    systemProperty("eval.reports", layout.buildDirectory.dir("reports/eval").get().asFile.path)
+    // Its inputs are outside Gradle's view (models, DIP), so it always runs.
+    outputs.upToDateWhen { false }
+    // The Mistral starter needs a key to start. This eval doesn't call the LLM.
+    systemProperty("spring.ai.mistralai.api-key", "test")
+    // Prints the report.
+    testLogging.showStandardStreams = true
+}
+
+tasks.register<Test>("evalRelevance") {
+    description = "Runs the relevance eval with the chat model given by -Pmodel."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("eval") }
+    filter { includeTestsMatching("*RelevanceEval") }
+    // The key comes from the MISTRAL_API_KEY environment variable, as in the app.
     systemProperty("eval.model", providers.gradleProperty("model").getOrElse(""))
     systemProperty("eval.cases", rootDir.resolve("eval/relevance/cases.yaml").path)
     systemProperty("eval.reports", layout.buildDirectory.dir("reports/eval").get().asFile.path)

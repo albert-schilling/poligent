@@ -17,10 +17,13 @@ top to bottom direction
 
 System_Boundary("PoligentApplication_boundary", "PoligentApplication", $tags="") {
   Container_Boundary("PoligentApplication.PoligentApplication_boundary", "PoligentApplication", $tags="") {
+    Component(PoligentApplication.PoligentApplication.Legislation, "Legislation", $techn="Module", $descr="", $tags="", $link="")
     Component(PoligentApplication.PoligentApplication.Assessment, "Assessment", $techn="Module", $descr="", $tags="", $link="")
   }
 
 }
+
+Rel(PoligentApplication.PoligentApplication.Assessment, PoligentApplication.PoligentApplication.Legislation, "uses", $techn="", $tags="", $link="")
 
 SHOW_LEGEND(true)
 hide stereotypes

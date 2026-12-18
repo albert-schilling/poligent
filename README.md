@@ -23,9 +23,11 @@ You describe your situation once, for example as an employee working shifts or a
 | Observability | Grafana, Prometheus, Tempo, Loki, OpenTelemetry |
 | Tooling       | Nx, Docker Compose                              |
 
-Everything runs locally in Docker. The embedding model, `snowflake-arctic-embed2`, runs locally in Ollama. It was chosen by [a retrieval eval](eval/README.md#retrieval) against two other local models. The only external calls go to the DIP API and to the LLM provider.
+Everything runs locally in Docker. The embedding model, `snowflake-arctic-embed2`, runs locally in Ollama. It was chosen by [a retrieval eval](eval/README.md#retrieval) against two other local models. The only external calls go to the DIP API and to Mistral's EU API, which runs the chat ([ADR 0012](docs/adr/0012-mistral-chat-in-the-eu.md)).
 
 ## Run
+
+Copy [.env.example](.env.example) to `.env` and add a Mistral API key.
 
 ```sh
 docker compose up --build                          # web app on localhost:8000; the first start downloads the embedding model (1.2 GB)
@@ -33,6 +35,17 @@ docker compose run --rm api --backfill=21          # loads the labor-law bills o
 ```
 
 Once the backfill's log says how many Procedures it saved, stop it with Ctrl+C. Running it again updates them and embeds only new Key documents.
+
+Ask a question for a Profile:
+
+```sh
+curl -s localhost:8000/api/assessments -H 'Content-Type: application/json' -d '{
+  "question": "Ich bin Rentner und arbeite in Teilzeit weiter. Ändert sich etwas bei meinen Steuern?",
+  "profile": { "employment": ["EMPLOYEE"], "retired": true, "workingTime": "PART_TIME" }
+}'
+```
+
+The answer has a `verdict` (empty when nothing was found), a `reasoning` and `citations` with the quoted passage and its Printed paper.
 
 Docker on a Mac can't use the GPU, so the first backfill embeds for over an hour. With [Ollama](https://ollama.com) installed on the Mac, it takes about 5 minutes: add `OLLAMA_BASE_URL=http://host.docker.internal:11434` to `.env` (see [.env.example](.env.example)).
 

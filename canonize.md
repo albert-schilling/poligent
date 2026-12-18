@@ -148,3 +148,17 @@ Since 8c8224d (last canon update).
 - Source: docs/conventions/kotlin-spring.md
 - Topic: kotlin-spring.md
 - Wording: Evals, which score a model or prompt against real services, live in `src/test/kotlin/<base package>/eval`, tagged `eval`. The normal test task excludes the tag, and each eval runs through its own Gradle task. Move them to a source set of their own once they need their own dependencies or setup.
+
+## Spring AI Mistral chat ignores the common base URL
+
+- Status: open
+- Source: docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md (Findings)
+- Wording: Spring AI's Mistral chat properties set their own default base URL, which overrides `spring.ai.mistralai.base-url`. Set the EU endpoint on `spring.ai.mistralai.chat.base-url`.
+
+## Spring AI starters turn on every model kind
+
+- Status: open
+- Source: docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md (Findings)
+- Wording: Each Spring AI starter turns on every kind of model its provider has (Mistral: chat, embedding, moderation, OCR), and each wants an API key at startup. Pick the provider per kind with `spring.ai.model.<kind>`, and set the unused kinds to `none`.
