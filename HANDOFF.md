@@ -11,15 +11,15 @@ Branch `43-keyword-search`, commit "searches Key documents by legal terms as wel
 - V2 is edited in place (nothing deployed). A local database needs `docker compose down -v`.
 - `docs/presentation/retrieval.md` is the write-up for PM meeting 2 (Jan 6), as Marp slides.
 
-Results (2026-12-19, `snowflake-arctic-embed2`, Mistral Medium 3.5, 3 runs):
+Results (`snowflake-arctic-embed2`, Mistral Medium 3.5; retrieval 2026-12-19, relevance 2026-12-22 with 5 runs each on main and the branch):
 
-|                  | Meaning only (#27) | This branch             |
-| ---------------- | ------------------ | ----------------------- |
-| recall@10        | 0.56               | 0.60                    |
-| Verdict accuracy | 0.87               | 0.87 (0.86, 0.86, 0.90) |
-| Hard errors      | 3 of 87            | 0 of 87                 |
+|                  | Main (#27)   | This branch  |
+| ---------------- | ------------ | ------------ |
+| recall@10        | 0.56         | 0.60         |
+| Verdict accuracy | 0.83 ± 0.035 | 0.88 ± 0.032 |
+| Hard errors      | 10 of 145    | 5 of 145     |
 
-The mini-job exclusion passage is at combined rank 9; the LLM sees 10 passages. It is right 3 of 3.
+The mini-job exclusion passage is at combined rank 9; the LLM sees 10 passages. It is right 5 of 5. The other 5 hard errors are the retail fixed-term case, failing on main too: #73.
 
 ## Review done
 

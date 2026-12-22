@@ -126,6 +126,17 @@ With keyword search and rank fusion (#43), run on 2026-12-18 with `snowflake-arc
 
 The mini-job exclusion is now at rank 9: the list holds the Bill's own compound "geringfügige Beschäftigungsverhältnisse", since Postgres doesn't split German compounds. The relevance eval, three runs with Medium 3.5: Verdict accuracy 0.87 (runs 0.86, 0.86, 0.90), no hard errors, the case's passage cited in 0.29. The mini-job pensioner is now always right. A run without the compound scored 0.89; the cases that differ don't use the list, so this is the spread between runs. A first try searched all words of the question by keyword: recall@10 also reached 0.60, but common words pushed the right Bill out for two cases, and accuracy fell to 0.82 with the 3 hard errors kept.
 
+Main and #43 on the same day, five runs each with Medium 3.5 on 2026-12-22:
+
+|                                      | Main (#27)   | #43          |
+| ------------------------------------ | ------------ | ------------ |
+| Verdict accuracy (mean ± sd of runs) | 0.83 ± 0.035 | 0.88 ± 0.032 |
+| Hard errors                          | 10 of 145    | 5 of 145     |
+| Mini-job pensioner                   | 0/5          | 5/5          |
+| Cites the case's passage             | 0.22         | 0.24         |
+
+Only three cases differ: the mini-job pensioner, the job seeker (4/5 to 5/5) and the asylum seeker (2/5 to 3/5). The other 5 hard errors are the retail fixed-term case, "relevant" in every run on both, though mostly right in the runs before; #73 looks into it.
+
 ## Chunk report
 
 `ChunkReport` shows how the chunker cuts every Key document in the dev database, so you can read what gets embedded. It needs the dev database from `compose.yaml` with the texts loaded by a backfill.
