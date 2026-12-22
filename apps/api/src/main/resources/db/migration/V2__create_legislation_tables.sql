@@ -89,9 +89,14 @@ create table chunks (
 
     embedding vector(1024) not null,
     embedding_model text not null,
+    -- The words of heading_path and text, stemmed with Postgres's German configuration, for keyword search.
+    search_vector tsvector not null generated always as (to_tsvector('german', heading_path || ' ' || text)) stored,
 
     unique (printed_paper_id, position)
 );
 
 -- No vector index yet: an exact scan over a few thousand chunks is fast, and an approximate index can drop
 -- results when a query also filters.
+
+-- Serves keyword search.
+create index chunks_search_vector_idx on chunks using gin (search_vector);
