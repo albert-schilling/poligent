@@ -1,0 +1,50 @@
+---
+marp: true
+theme: default
+paginate: true
+title: Poligent, how retrieval improved
+style: |
+  section {
+    font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+    color: #1e293b;
+    padding: 60px 80px;
+  }
+  h1, h2 { color: #1e3a5f; }
+  h2 { font-size: 44px; margin-bottom: 8px; }
+  strong { color: #0f766e; }
+  section:not(.lead) { justify-content: flex-start; padding-top: 70px; }
+  h3 { color: #64748b; font-size: 26px; font-weight: 400; }
+  section::after { color: #94a3b8; font-size: 18px; }
+  table { font-size: 24px; }
+---
+
+## Retrieval improved step by step, measured each time
+
+### 25 questions with a known passage, all labor-law Bills of the current Electoral term
+
+| Step                                           | recall@10 | Procedure in top 5 | Verdict accuracy | Hard errors |
+| ---------------------------------------------- | --------- | ------------------ | ---------------- | ----------- |
+| 1. Local embedding model, chunks by word count | 0.52      | 1.00               | 0.89             | 3 of 87     |
+| 2. Chunks along headings, with heading path    | 0.56      | 1.00               | 0.87             | 3 of 87     |
+| 3. Plus keyword search for legal terms         | **0.60**  | 1.00               | 0.87             | **0**       |
+
+- **recall@10:** the exact passage is among the 10 passages the LLM sees
+- **Verdict accuracy, hard errors:** 29 questions, 3 runs each, Mistral Medium 3.5. A hard error says "relevant" where the answer is "not relevant", or the other way round. Accuracy moves by about 0.03 between runs, so the hard errors are what changed
+
+---
+
+## What each step did
+
+1. **Embedding model:** compared 3 local models on the same questions. `snowflake-arctic-embed2` is as good as the best and fast enough on a CPU
+2. **Chunks along headings:** cut each Bill at its Artikel, § and "Zu Artikel" headings, and embed each chunk with its heading path ("Begründung › Zu Artikel 1 › Zu Nummer 3"). No passage is cut in half any more
+3. **Keyword search:** "Minijob" never appears in a Bill; it says "geringfügige Beschäftigung". A short list maps everyday words to legal terms, Postgres finds them by full-text search, and both rankings are fused
+
+---
+
+## What did not work
+
+- **Searching all words of the question by keyword:** common words like "Arbeitgeber" matched hundreds of chunks and pushed the right Bill out. Accuracy fell to 0.82
+- **More candidates** (200 instead of 50) per ranking: no change
+- **Larger models** (`qwen3-embedding:4b`): fewer exact passages, 19 times slower
+
+### Lesson: change one thing, run the same eval, keep what the numbers support

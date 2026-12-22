@@ -14,7 +14,10 @@ interface KeyDocumentApi {
      */
     fun saveText(source: Source, sourceId: String, text: String)
 
-    /** The chunks closest in meaning to the question, closest first. */
+    /**
+     * The chunks that best answer the question, best first: ranked by meaning and by the legal
+     * terms for everyday words in the question.
+     */
     fun search(question: String, limit: Int): List<SearchHit>
 }
 

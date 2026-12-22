@@ -25,12 +25,16 @@ A Printed paper whose full text we analyse for a Procedure: Parliament's Bill or
 _Avoid_: Main document
 
 **Chunk**:
-A section of a Key document's text, of at most a few hundred words, with the headings above it and its embedding for search by meaning. A search returns chunks as the passages an answer can cite.
+A section of a Key document's text, of at most a few hundred words, with the headings above it, its embedding for search by meaning and its words for keyword search. A search returns chunks as the passages an answer can cite.
 _Avoid_: Snippet, segment, passage (a passage is what an answer cites, which may be shorter)
 
 **Heading path**:
 The headings above a Chunk, outermost first, such as "Begründung › B. Besonderer Teil › Zu Artikel 1". It is embedded with the Chunk's text and shown with each passage.
 _Avoid_: Breadcrumb, section path
+
+**Legal term**:
+The word a Bill uses for something people call differently, such as "geringfügige Beschäftigung" for "Minijob". Keyword search looks only for the legal terms of everyday words in the question.
+_Avoid_: Synonym
 
 **Bill** (DIP: _Gesetzentwurf_):
 The Printed paper that contains the proposed law text of a Procedure.
@@ -100,7 +104,7 @@ _Avoid_: Category, topic
 
 **Descriptor** (DIP: _Deskriptor_):
 A keyword from DIP's controlled thesaurus that DIP indexers attach to a Procedure. It is a concept (DIP: _Sachbegriff_), a law (DIP: _Rechtsmaterial_), an institution, a place, a person or a free keyword.
-_Avoid_: Tag, keyword
+_Avoid_: Tag, keyword (keyword search means the full-text search of Chunks)
 
 **Central descriptor** (DIP: `fundstelle: true`):
 A Descriptor the indexers marked as central to the Procedure. Other Descriptors only appear in passing, for example a law an Omnibus bill changes as a side effect.

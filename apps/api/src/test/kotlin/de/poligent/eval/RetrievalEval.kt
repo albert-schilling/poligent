@@ -4,8 +4,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import de.poligent.TestcontainersConfiguration
 import de.poligent.ingestion.dip.DipBackfillService
-import de.poligent.legislation.KeyDocumentApi
 import de.poligent.legislation.SearchHit
+import de.poligent.legislation.document.KeyDocumentService
+import de.poligent.legislation.document.Ranking
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.springframework.ai.document.Document
@@ -36,14 +37,14 @@ import kotlin.time.measureTimedValue
  * Scores how well search finds each eval case's passage, with one embedding model.
  * Loads term 21 from DIP into a fresh database, so it measures our own chunking and search.
  * Run it with `./gradlew :api:evalRetrieval -Pmodel=<model>`, see eval/README.md.
- * As an eval, it may use `ingestion`'s backfill and read `legislation`'s tables directly.
+ * As an eval, it may use `ingestion`'s backfill and `legislation`'s service and tables directly.
  */
 @Tag("eval")
 @SpringBootTest
 @Import(TestcontainersConfiguration::class)
 class RetrievalEval(
     private val backfill: DipBackfillService,
-    private val keyDocuments: KeyDocumentApi,
+    private val keyDocuments: KeyDocumentService,
     private val embeddingModel: TimedEmbeddingModel,
     private val jdbc: JdbcClient,
 ) {
@@ -68,16 +69,22 @@ class RetrievalEval(
                 val passage = normalize(case.passage?.text ?: continue)
                 val procedure = requireNotNull(case.procedure) { "${case.id} has no procedure" }
                 val procedureId = procedureId(procedure.sourceId)
-                val (hits, time) = measureTimedValue { keyDocuments.search(case.question, TOP_K) }
-                add(
-                    CaseResult(
-                        id = case.id,
-                        inOneChunk = chunks.any { passage in it },
-                        passageRank = hits.rank { passage in normalize(it.text) },
-                        procedureRank = hits.rank { procedureId in it.procedureIds },
-                        searchTime = time,
-                    ),
-                )
+                val inOneChunk = chunks.any { passage in it }
+                for (ranking in Ranking.entries) {
+                    val (hits, time) = measureTimedValue {
+                        keyDocuments.search(case.question, TOP_K, ranking)
+                    }
+                    add(
+                        CaseResult(
+                            id = case.id,
+                            ranking = ranking,
+                            inOneChunk = inOneChunk,
+                            passageRank = hits.rank { passage in normalize(it.text) },
+                            procedureRank = hits.rank { procedureId in it.procedureIds },
+                            searchTime = time,
+                        ),
+                    )
+                }
             }
         }
 
@@ -95,31 +102,52 @@ class RetrievalEval(
         .single()
 
     private fun report(results: List<CaseResult>, chunkCount: Int, corpusTime: Duration): String {
-        fun recallAt(k: Int) = share(results) { it.passageRank.isAtMost(k) }
-        val mrr = results.sumOf { it.passageRank?.let { rank -> 1.0 / rank } ?: 0.0 } / results.size
-        val procedureInTop = share(results) { it.procedureRank.isAtMost(SHORT_K) }
-        val searchMillis = results.map { it.searchTime.inWholeMilliseconds }.sorted()
-        val splitCount = results.count { !it.inOneChunk }
+        val byRanking = results.groupBy { it.ranking }
+        val cases = results.filter { it.ranking == Ranking.COMBINED }
+        val splitCount = cases.count { !it.inOneChunk }
 
         return buildString {
             appendLine("# Retrieval eval: ${candidate.model}")
             appendLine()
             appendLine("- Corpus: $chunkCount chunks, embedded in ${corpusTime.inWholeSeconds} s")
             // A passage split across two chunks can't be found as a whole, so it is a miss.
-            appendLine("- Cases: ${results.size}, $splitCount with the passage split across chunks")
-            appendLine("- recall@$SHORT_K: ${twoPlaces(recallAt(SHORT_K))}")
-            appendLine("- recall@$TOP_K: ${twoPlaces(recallAt(TOP_K))}")
-            appendLine("- MRR: ${twoPlaces(mrr)}")
-            appendLine("- Procedure in top $SHORT_K: ${twoPlaces(procedureInTop)}")
-            appendLine("- Median search time: ${searchMillis[searchMillis.size / 2]} ms")
+            appendLine("- Cases: ${cases.size}, $splitCount with the passage split across chunks")
             appendLine()
-            appendLine("| Case | Passage rank | Procedure rank |")
-            appendLine("| ---- | ------------ | -------------- |")
-            for (result in results) {
-                val passageRank = if (result.inOneChunk) rankText(result.passageRank) else "split"
-                appendLine("| ${result.id} | $passageRank | ${rankText(result.procedureRank)} |")
+            appendLine(
+                "| Ranking | recall@$SHORT_K | recall@$TOP_K | MRR | Procedure in top $SHORT_K " +
+                    "| Median search |",
+            )
+            appendLine("| --- | --- | --- | --- | --- | --- |")
+            for ((ranking, rankingResults) in byRanking) {
+                appendLine("| ${ranking.name.lowercase()} | ${scores(rankingResults)} |")
+            }
+            appendLine()
+            val rankings = Ranking.entries.joinToString(", ") { it.name.lowercase() }
+            appendLine("| Case | Passage rank: $rankings | Procedure rank |")
+            appendLine("| --- | --- | --- |")
+            for ((id, caseResults) in results.groupBy { it.id }) {
+                val passageRanks = caseResults.joinToString(", ") {
+                    if (it.inOneChunk) rankText(it.passageRank) else "split"
+                }
+                val combined = caseResults.single { it.ranking == Ranking.COMBINED }
+                appendLine("| $id | $passageRanks | ${rankText(combined.procedureRank)} |")
             }
         }
+    }
+
+    private fun scores(results: List<CaseResult>): String {
+        fun recallAt(k: Int) = share(results) { it.passageRank.isAtMost(k) }
+        val mrr = results.sumOf { it.passageRank?.let { rank -> 1.0 / rank } ?: 0.0 } / results.size
+        val procedureInTop = share(results) { it.procedureRank.isAtMost(SHORT_K) }
+        val searchMillis = results.map { it.searchTime.inWholeMilliseconds }.sorted()
+
+        return listOf(
+            twoPlaces(recallAt(SHORT_K)),
+            twoPlaces(recallAt(TOP_K)),
+            twoPlaces(mrr),
+            twoPlaces(procedureInTop),
+            "${searchMillis[searchMillis.size / 2]} ms",
+        ).joinToString(" | ")
     }
 
     @TestConfiguration(proxyBeanMethods = false)
@@ -224,6 +252,7 @@ private data class Passage(val text: String)
 
 private data class CaseResult(
     val id: String,
+    val ranking: Ranking,
     val inOneChunk: Boolean,
     val passageRank: Int?,
     val procedureRank: Int?,

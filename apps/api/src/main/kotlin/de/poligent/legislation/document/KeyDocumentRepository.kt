@@ -70,45 +70,99 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
     }
 
     /**
-     * Only compares with chunks of the same model: vectors of different models don't mean the same.
+     * Ranks chunks by meaning and by keywords, and fuses both rankings: each chunk scores
+     * 1 / (60 + rank) in each ranking it appears in, times the ranking's weight. Only compares with
+     * chunks of the same model: vectors of different models don't mean the same.
      */
-    fun search(embedding: Embedding, limit: Int): List<SearchHit> = jdbc
-        .sql(
-            """
-            select
-                c.heading_path,
-                c.text,
-                p.document_number,
-                p.pdf_url,
-                array(
-                    select distinct s.procedure_id from procedure_steps s
-                    where s.printed_paper_id = p.id
-                ) as procedure_ids,
-                c.embedding <=> cast(:embedding as vector) as distance
-            from chunks c
-            join printed_papers p on p.id = c.printed_paper_id
-            where c.embedding_model = :embeddingModel
-            order by distance
-            limit :limit
-            """,
-        ).params(
-            mapOf(
-                "embedding" to embedding.vector.toVector(),
-                "embeddingModel" to embedding.model,
-                "limit" to limit,
-            ),
-        )
-        .query { rs, _ ->
-            SearchHit(
-                headingPath = rs.getString("heading_path"),
-                text = rs.getString("text"),
-                documentNumber = rs.getString("document_number"),
-                pdfUrl = rs.getString("pdf_url"),
-                procedureIds = rs.getUuids("procedure_ids"),
-                distance = rs.getDouble("distance"),
+    fun search(
+        embedding: Embedding,
+        keywords: String,
+        ranking: Ranking,
+        limit: Int,
+    ): List<SearchHit> {
+        // Each ranking contributes at most CANDIDATES chunks, so more could never be ranked fully.
+        require(limit <= CANDIDATES) { "limit $limit is over $CANDIDATES" }
+
+        return jdbc
+            .sql(
+                """
+                with semantic as (
+                    select id, row_number() over (order by embedding <=> cast(:embedding as vector)) as rank
+                    from chunks
+                    where embedding_model = :embeddingModel
+                    order by rank
+                    limit :candidates
+                ),
+                keyword as (
+                    select id, row_number() over (order by ts_rank_cd(search_vector, query) desc) as rank
+                    from chunks, websearch_to_tsquery('german', :keywords) as query
+                    where embedding_model = :embeddingModel and search_vector @@ query
+                    order by rank
+                    limit :candidates
+                ),
+                fused as (
+                    select
+                        coalesce(s.id, k.id) as id,
+                        coalesce(:semanticWeight / (:rrfK + s.rank), 0)
+                            + coalesce(:keywordWeight / (:rrfK + k.rank), 0) as score
+                    from semantic s
+                    full outer join keyword k on k.id = s.id
+                )
+                select
+                    c.heading_path,
+                    c.text,
+                    p.document_number,
+                    p.pdf_url,
+                    array(
+                        select distinct s.procedure_id from procedure_steps s
+                        where s.printed_paper_id = p.id
+                    ) as procedure_ids,
+                    c.embedding <=> cast(:embedding as vector) as distance
+                from fused f
+                join chunks c on c.id = f.id
+                join printed_papers p on p.id = c.printed_paper_id
+                where f.score > 0
+                order by f.score desc, distance
+                limit :limit
+                """,
+            ).params(
+                mapOf(
+                    "embedding" to embedding.vector.toVector(),
+                    "embeddingModel" to embedding.model,
+                    "keywords" to keywords,
+                    "semanticWeight" to ranking.semanticWeight,
+                    "keywordWeight" to ranking.keywordWeight,
+                    "rrfK" to RRF_K,
+                    "candidates" to CANDIDATES,
+                    "limit" to limit,
+                ),
             )
-        }.list()
+            .query { rs, _ ->
+                SearchHit(
+                    headingPath = rs.getString("heading_path"),
+                    text = rs.getString("text"),
+                    documentNumber = rs.getString("document_number"),
+                    pdfUrl = rs.getString("pdf_url"),
+                    procedureIds = rs.getUuids("procedure_ids"),
+                    distance = rs.getDouble("distance"),
+                )
+            }.list()
+    }
 }
+
+/** Which rankings a search fuses, and how much each counts. */
+enum class Ranking(val semanticWeight: Double, val keywordWeight: Double) {
+    SEMANTIC(1.0, 0.0),
+    KEYWORD(0.0, 1.0),
+    COMBINED(1.0, 1.0),
+}
+
+// Reciprocal rank fusion's usual constant: it keeps the top ranks from outweighing all others.
+private const val RRF_K = 60
+
+// How many chunks each ranking contributes before they are fused: far more than the 10 a search
+// returns. 200 changed nothing in the retrieval eval.
+private const val CANDIDATES = 50
 
 /**
  * A vector and the model that made it, as the model reports it.
