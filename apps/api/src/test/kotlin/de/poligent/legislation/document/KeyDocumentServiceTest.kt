@@ -100,19 +100,25 @@ class KeyDocumentServiceTest(
     fun `finds the legal term for an everyday word by keyword`() {
         legislation.save(procedure("1", bill("bill-1", "21/1")))
         legislation.save(procedure("2", bill("bill-2", "21/2")))
+        // Closer in meaning and saved first, so only the keyword ranking can put bill-1 on top.
+        keyDocuments.saveText(
+            Source.DIP,
+            "bill-2",
+            "Eltern haben mit einem Kind Anspruch auf Elterngeld.",
+        )
         keyDocuments.saveText(
             Source.DIP,
             "bill-1",
             "Für geringfügige Beschäftigung gilt das nicht.",
         )
-        keyDocuments.saveText(Source.DIP, "bill-2", "Das Elterngeld wird für Eltern vereinfacht.")
 
         val question = "Habe ich mit einem Minijob Anspruch?"
-        val byKeyword = keyDocuments.search(question, 2, Ranking.KEYWORD)
-        val combined = keyDocuments.search(question, 2)
+        fun numbers(ranking: Ranking) =
+            keyDocuments.search(question, 2, ranking).map { it.documentNumber }
 
-        assertEquals(listOf("21/1"), byKeyword.map { it.documentNumber })
-        assertEquals("21/1", combined.first().documentNumber)
+        assertEquals(listOf("21/2", "21/1"), numbers(Ranking.SEMANTIC))
+        assertEquals(listOf("21/1"), numbers(Ranking.KEYWORD))
+        assertEquals(listOf("21/1", "21/2"), numbers(Ranking.COMBINED))
     }
 
     @Test
