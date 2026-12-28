@@ -18,7 +18,6 @@ private val legalTermsByWordStart = mapOf(
     "werkstudent" to listOf("Studierende", "studentische Beschäftigte"),
     "homeoffice" to listOf("mobile Arbeit", "Telearbeit"),
     "überstunden" to listOf("Mehrarbeit"),
-    "chef" to listOf("Arbeitgeber"),
     "bürgergeld" to listOf("Grundsicherung für Arbeitsuchende"),
     "selbstständig" to listOf("selbständig"),
     "schwerbehindert" to listOf("schwerbehinderte Menschen"),
