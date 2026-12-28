@@ -16,7 +16,7 @@ interface KeyDocumentApi {
 
     /**
      * The chunks that best answer the question, best first: ranked by meaning and by the legal
-     * terms for everyday words in the question.
+     * terms for everyday words in the question. The [limit] is at most 50.
      */
     fun search(question: String, limit: Int): List<SearchHit>
 }

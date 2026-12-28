@@ -73,7 +73,7 @@ The backend is a modular monolith with three Spring Modulith modules: `ingestion
    - Unmapped values become `UNKNOWN`.
    - A filled `verkuendung` always means `ENACTED`, and Entry into force dates are always shown.
 3. **Chat**:
-   - The backend retrieves Procedures and chunks using structured and semantic search together.
+   - The backend retrieves Procedures and chunks using structured, semantic and keyword search together.
    - It produces a Relevance assessment against the Profile: a Verdict, its reasoning and the citations it relies on, with no numeric confidence.
    - Answers are grounded only in retrieved text, and there is an explicit "nothing found" answer.
    - Chat is multi-turn but not persisted.

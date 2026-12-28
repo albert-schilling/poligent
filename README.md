@@ -9,7 +9,7 @@ You describe your situation once, for example as an employee working shifts or a
 ## How it works
 
 1. **Ingest.** Poligent fetches labor-law bills from the [DIP API](https://dip.bundestag.de/über-dip/hilfe/api). It maps their raw status to a small set of legislative states and embeds the key documents.
-2. **Retrieve.** It combines structured and semantic search over one Postgres + pgvector store.
+2. **Retrieve.** It combines structured, semantic and keyword search over one Postgres + pgvector store.
 3. **Match.** Once per bill, an LLM extracts whom it affects and how, with a cited passage. Your profile is matched against that in code, without an LLM: _yes_, _possibly_ or _no_.
 4. **Assess.** In the chat, an LLM decides whether a bill is _relevant_, _possibly relevant_ or _not relevant_ for your profile. It must give its reasoning and cite the passages it relies on.
 

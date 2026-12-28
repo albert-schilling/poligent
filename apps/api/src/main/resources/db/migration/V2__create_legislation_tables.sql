@@ -76,7 +76,7 @@ create table procedure_steps (
     unique (source, source_id)
 );
 
--- Key document text cut into pieces for semantic search. Derived from full_text, so it can be rebuilt any time.
+-- Key document text cut into pieces for search. Derived from full_text, so it can be rebuilt any time.
 -- A Printed paper can be cited by several Procedures, so chunks link to the paper, not to a Procedure.
 create table chunks (
     id uuid primary key default uuidv7(),

@@ -29,7 +29,9 @@ style: |
 | 3. Plus keyword search for legal terms         | **0.60**  | 1.00               | **0.88**         | **5 of 145** |
 
 - **recall@10:** the exact passage is among the 10 passages the LLM sees
-- **Verdict accuracy, hard errors:** 29 questions, Mistral Medium 3.5; step 1 with 3 runs, steps 2 and 3 with 5 runs on the same day. A hard error says "relevant" where the answer is "not relevant", or the other way round. Accuracy moves by about 0.03 between runs. Step 3 fixes the mini-job case (0 of 5 right to 5 of 5); the other 5 hard errors are one retail case that fails on both (#73)
+- **Verdict accuracy, hard errors:** 29 questions, Mistral Medium 3.5; step 1 with 3 runs on 2026-12-18, steps 2 and 3 with 5 runs on 2026-12-22. A hard error says "relevant" where the answer is "not relevant", or the other way round. Accuracy moves by about 0.03 between runs. Step 3 fixes the mini-job case (0 of 5 right to 5 of 5); the other 5 hard errors are one retail case that fails on both (#73)
+- **Step 1 against step 2:** not comparable, the retail case only started to fail after step 1's runs. On 2026-12-18, step 2 scored 0.87 with 3 of 87 hard errors
+- Step 3 was measured before ties in the keyword ranking were broken by meaning
 
 ---
 
