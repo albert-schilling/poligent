@@ -103,7 +103,7 @@ class RetrievalEval(
 
     private fun report(results: List<CaseResult>, chunkCount: Int, corpusTime: Duration): String {
         val byRanking = results.groupBy { it.ranking }
-        val cases = results.filter { it.ranking == Ranking.COMBINED }
+        val cases = byRanking.getValue(Ranking.COMBINED)
         val splitCount = cases.count { !it.inOneChunk }
 
         return buildString {

@@ -87,14 +87,22 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
             .sql(
                 """
                 with semantic as (
-                    select id, row_number() over (order by embedding <=> cast(:embedding as vector)) as rank
+                    select
+                        id,
+                        row_number() over (
+                            order by embedding <=> cast(:embedding as vector)
+                        ) as rank
                     from chunks
                     where embedding_model = :embeddingModel
                     order by rank
                     limit :candidates
                 ),
                 keyword as (
-                    select id, row_number() over (order by ts_rank_cd(search_vector, query) desc) as rank
+                    select
+                        id,
+                        row_number() over (
+                            order by ts_rank_cd(search_vector, query) desc
+                        ) as rank
                     from chunks, websearch_to_tsquery('german', :keywords) as query
                     where embedding_model = :embeddingModel and search_vector @@ query
                     order by rank

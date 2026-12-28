@@ -32,10 +32,9 @@ private val wordPattern = Regex("""[\p{L}\d]+""")
  * no such word. The question's own words stay out: common words like "Arbeitgeber" match
  * hundreds of chunks and push the right ones out of the fused ranking.
  */
-internal fun keywordQuery(question: String): String = wordPattern.findAll(question)
-    .flatMap { word ->
-        legalTermsByWordStart.filterKeys { word.value.lowercase().startsWith(it) }.values
-    }
+internal fun keywordQuery(question: String): String = wordPattern
+    .findAll(question.lowercase())
+    .flatMap { word -> legalTermsByWordStart.filterKeys { word.value.startsWith(it) }.values }
     .flatten()
     .distinct()
     .joinToString(" or ") { "\"$it\"" }

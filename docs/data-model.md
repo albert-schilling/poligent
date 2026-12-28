@@ -280,7 +280,7 @@ Constraints: unique `(source, source_id)`; `source`, `document_type` and `chambe
 
 ### `chunks`
 
-Key document text cut into pieces of a few hundred words for semantic search. They are derived from `full_text` and can be rebuilt at any time.
+Key document text cut into pieces of a few hundred words for search. They are derived from `full_text` and can be rebuilt at any time.
 
 | Column             | Meaning                                                                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |

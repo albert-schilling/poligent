@@ -15,5 +15,5 @@ Embeddings miss passages whose wording is far from the question's: the exclusion
 ## Consequences
 
 - `chunks.search_vector` is a generated column with a GIN index, so it is always in step with the text.
-- The synonym list is part of the scope ([project.md](../conventions/project.md#scope)): a new everyday word for a legal term goes there.
+- The list of legal terms is part of the scope ([project.md](../conventions/project.md#scope)): a new everyday word for a legal term goes there.
 - The retrieval eval reports the semantic, the keyword and the combined ranking side by side.
