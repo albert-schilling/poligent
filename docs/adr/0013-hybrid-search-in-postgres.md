@@ -1,8 +1,8 @@
 # Hybrid search with Postgres full-text search and rank fusion
 
-Search ranks chunks twice, by meaning (pgvector) and by keywords (Postgres full-text search with the German configuration), and fuses both rankings with reciprocal rank fusion: each chunk scores 1 / (60 + rank) in each ranking it appears in. Both run in one SQL query on the `chunks` table ([ADR 0003](0003-postgres-pgvector-single-store.md)). The keyword search looks only for the legal terms of everyday words in the question, such as "geringfügige Beschäftigung" for "Minijob". The list lives in `Keywords.kt`. A question without such a word is searched by meaning only.
+Search ranks chunks twice, by meaning (pgvector) and by keywords (Postgres full-text search with the German configuration), and fuses both rankings with reciprocal rank fusion: each chunk scores 1 / (60 + rank) in each ranking it appears in. Both run in one SQL query on the `chunks` table ([ADR 0003](0003-postgres-pgvector-single-store.md)). The keyword search looks only for the legal terms of everyday words in the question, such as "geringfügige Beschäftigung" for "Minijob". The list lives in `Keywords.kt`. Chunks with the same keyword score are ranked by meaning. A question without such a word is searched by meaning only.
 
-Embeddings miss passages whose wording is far from the question's: the exclusion of mini-jobs in the Aktivrente Bill speaks of "geringfügige Beschäftigungsverhältnisse nach § 8 Absatz 1 SGB IV", and the question of a "Minijob". Keywords find exact legal terms, numbers and paragraph references; embeddings find paraphrases.
+Embeddings miss passages whose wording is far from the question's: the exclusion of mini-jobs in the Aktivrente Bill speaks of "geringfügige Beschäftigungsverhältnisse nach § 8 Absatz 1 SGB IV", and the question of a "Minijob". Keywords find the exact legal terms on the list; embeddings find paraphrases.
 
 ## Considered Options
 

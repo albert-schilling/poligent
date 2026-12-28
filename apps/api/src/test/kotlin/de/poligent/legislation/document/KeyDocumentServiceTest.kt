@@ -116,6 +116,28 @@ class KeyDocumentServiceTest(
     }
 
     @Test
+    fun `chunks with the same keyword score are ranked by meaning`() {
+        legislation.save(procedure("1", bill("bill-1", "21/1")))
+        legislation.save(procedure("2", bill("bill-2", "21/2")))
+        // The far chunk is saved first, so the order of insertion can't pass for the right one.
+        keyDocuments.saveText(
+            Source.DIP,
+            "bill-1",
+            "Für geringfügige Beschäftigung gilt das nicht.",
+        )
+        keyDocuments.saveText(
+            Source.DIP,
+            "bill-2",
+            "Anspruch mit einem Minijob: geringfügige Beschäftigung zählt.",
+        )
+
+        val question = "Habe ich mit einem Minijob Anspruch?"
+        val hits = keyDocuments.search(question, 2, Ranking.KEYWORD)
+
+        assertEquals(listOf("21/2", "21/1"), hits.map { it.documentNumber })
+    }
+
+    @Test
     fun `search puts the model's query prefix before the question`() {
         keyDocuments.search("Steigt der Mindestlohn?", 1)
 

@@ -71,8 +71,9 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
 
     /**
      * Ranks chunks by meaning and by keywords, and fuses both rankings: each chunk scores
-     * 1 / (60 + rank) in each ranking it appears in, times the ranking's weight. Only compares with
-     * chunks of the same model: vectors of different models don't mean the same.
+     * 1 / (60 + rank) in each ranking it appears in, times the ranking's weight. Chunks with the
+     * same keyword score, which is common, are ranked by meaning. Only compares with chunks of the
+     * same model: vectors of different models don't mean the same.
      */
     fun search(
         embedding: Embedding,
@@ -101,7 +102,9 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
                     select
                         id,
                         row_number() over (
-                            order by ts_rank_cd(search_vector, query) desc
+                            order by
+                                ts_rank_cd(search_vector, query) desc,
+                                embedding <=> cast(:embedding as vector)
                         ) as rank
                     from chunks, websearch_to_tsquery('german', :keywords) as query
                     where embedding_model = :embeddingModel and search_vector @@ query
