@@ -1,8 +1,5 @@
-import { setupWorker } from "msw/browser";
 import { test as base } from "vitest";
-import { healthHandlers } from "#/health/health-handlers.ts";
-
-const worker = setupWorker(...healthHandlers);
+import { worker } from "./test-worker.ts";
 
 /**
  * Vitest's `test`, with MSW answering network calls.
