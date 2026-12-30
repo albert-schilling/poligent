@@ -189,7 +189,7 @@ Since 8c8224d (last canon update).
 - Status: open
 - Source: apps/web/vite.config.ts, docs/conventions/web.md
 - Topic: web.md
-- Wording: Stories run in their own Vitest project next to the unit tests, inside the same `test` target. Create the `browser` object once per project: Vitest writes into it, and sharing one fails with "project name … was already defined".
+- Wording: Stories run in their own Vitest project next to the unit tests, inside the same `test` target. Set `browser` once in the root `test` config and let both projects inherit it with `extends: true`. Passing one object to both fails with "project name … was already defined", because Vitest writes into it.
 
 ## MSW in Storybook without the addon
 

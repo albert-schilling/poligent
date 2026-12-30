@@ -17,24 +17,20 @@ export default defineConfig(({ mode }) => ({
   },
 
   test: {
+    browser: {
+      enabled: true,
+      provider: playwright(),
+      headless: true,
+      instances: [{ browser: "chromium" }],
+    },
     projects: [
-      { extends: true, test: { name: "unit", browser: headlessChromium() } },
+      { extends: true, test: { name: "unit" } },
       {
         extends: true,
         // Turns each story into a test.
         plugins: [storybookTest()],
-        test: { name: "storybook", browser: headlessChromium() },
+        test: { name: "storybook" },
       },
     ],
   },
 }));
-
-/** Browser settings for one test project. Vitest writes into the object, so projects can't share one. */
-function headlessChromium() {
-  return {
-    enabled: true,
-    provider: playwright(),
-    headless: true,
-    instances: [{ browser: "chromium" as const }],
-  };
-}

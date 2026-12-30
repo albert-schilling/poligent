@@ -19,6 +19,6 @@ The frontend is a web app.
 - The app calls only relative URLs (`/api/...`, `/actuator/...`). Vite's dev proxy and nginx in production forward them to the backend, so no build holds a backend address.
 - `msw init` writes `mockServiceWorker.js` into a public folder, which Vite copies into every build. Put it in `test-public/` and set `publicDir: mode === "test" ? "test-public" : "public"`, so production builds don't ship it.
 - A Vitest fixture without dependencies needs `async ({}, use)`: Vitest reads the dependencies from that pattern. Disable `no-empty-pattern` on that line.
-- Vitest writes into a project's `browser` object, so two projects that share one fail with "project name … was already defined". Create one per project.
+- Vitest writes into a project's `browser` object, so two projects that share one fail with "project name … was already defined". Set `browser` once in the root `test` config instead: with `extends: true`, each project gets its own copy.
 - On a Storybook docs page, all stories share one page and so one set of MSW handlers. `docs.story.inline: false` gives each story its own iframe. The controls on the docs page then no longer change the story.
 - Storybook sends a first telemetry event before it reads `main.ts`, so `disableTelemetry` there is not enough: the `storybook` commands also pass `--disable-telemetry`.
