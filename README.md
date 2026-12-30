@@ -49,6 +49,12 @@ The answer has a `verdict` (empty when nothing was found), a `reasoning` and `ci
 
 Docker on a Mac can't use the GPU, so the first backfill embeds for over an hour. With [Ollama](https://ollama.com) installed on the Mac, it takes about 5 minutes: add `OLLAMA_BASE_URL=http://host.docker.internal:11434` to `.env` (see [.env.example](.env.example)).
 
+Work on the web app's components in Storybook, on localhost:6006:
+
+```sh
+pnpm nx storybook web
+```
+
 ## Docs
 
 - [PROJECT_BRIEF.md](PROJECT_BRIEF.md) covers scope, architecture and next steps.

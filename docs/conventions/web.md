@@ -5,7 +5,8 @@ The frontend is a web app.
 ## Rules
 
 - Vite with TanStack Router.
-- Component tests run in Vitest Browser Mode (Chromium through Playwright), rendered with `vitest-browser-react`. Assertions use `expect.element`, which retries until the page matches.
+- Stories run as tests in the Vitest project `storybook` ([react](react.md#stories)), all other tests in `unit`. Both are part of the `test` target.
+- Component tests outside stories run in Vitest Browser Mode (Chromium through Playwright), rendered with `vitest-browser-react`. Assertions use `expect.element`, which retries until the page matches.
 - MSW answers network calls in tests. Each feature exports its default handlers; a test overrides one with `worker.use(...)`. CI installs Chromium only when a web project is affected.
 - Playwright for end-to-end tests, in their own project `apps/<app>-e2e` with `implicitDependencies` on the app and the backend, so `nx affected` runs them when either changes. They run against the whole Docker Compose stack, as users get it: Playwright's `webServer` runs `docker compose up --build`, waits until the backend answers through the web server, and stops it with SIGTERM. Locally, an already running stack is reused.
 - A deployed build never falls back to a local address. Local defaults go in `.env.development`, not `.env`, which Vite also loads for production builds. A build that lacks a required value fails, or shows an error state, instead of calling localhost.
@@ -18,3 +19,6 @@ The frontend is a web app.
 - The app calls only relative URLs (`/api/...`, `/actuator/...`). Vite's dev proxy and nginx in production forward them to the backend, so no build holds a backend address.
 - `msw init` writes `mockServiceWorker.js` into a public folder, which Vite copies into every build. Put it in `test-public/` and set `publicDir: mode === "test" ? "test-public" : "public"`, so production builds don't ship it.
 - A Vitest fixture without dependencies needs `async ({}, use)`: Vitest reads the dependencies from that pattern. Disable `no-empty-pattern` on that line.
+- Vitest writes into a project's `browser` object, so two projects that share one fail with "project name … was already defined". Create one per project.
+- On a Storybook docs page, all stories share one page and so one set of MSW handlers. `docs.story.inline: false` gives each story its own iframe. The controls on the docs page then no longer change the story.
+- Storybook sends a first telemetry event before it reads `main.ts`, so `disableTelemetry` there is not enough: the `storybook` commands also pass `--disable-telemetry`.

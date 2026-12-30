@@ -176,3 +176,52 @@ Since 8c8224d (last canon update).
 - Source: docs/conventions/postgres.md
 - Topic: postgres.md (Rules)
 - Wording: Until the first deploy, a schema change edits the migration that creates the table, so each table reads in one place. Then reset the local database.
+
+## Stories as component docs and tests
+
+- Status: open
+- Source: docs/conventions/react.md
+- Topic: react.md (Stories)
+- Wording: Every component has stories for the states a user can see, in `<name>.stories.tsx` next to it, written with CSF 4 factories. Storybook's Vitest addon runs each story as a test, with `a11y.test: "error"`, so an accessibility violation fails it. A story whose content arrives later has a `play` function that waits for it, or the check may see only the loading state.
+
+## Stories in their own Vitest project
+
+- Status: open
+- Source: apps/web/vite.config.ts, docs/conventions/web.md
+- Topic: web.md
+- Wording: Stories run in their own Vitest project next to the unit tests, inside the same `test` target. Create the `browser` object once per project: Vitest writes into it, and sharing one fails with "project name … was already defined".
+
+## MSW in Storybook without the addon
+
+- Status: open
+- Source: apps/web/.storybook/preview.tsx, docs/conventions/web.md
+- Topic: web.md (Findings)
+- Wording: `msw-storybook-addon` supports MSW 2 only. With MSW 3, start `setupWorker` in the preview's `beforeAll` and reset its handlers after each story. Set `docs.story.inline: false`, so each story on a docs page has its own iframe and handlers; the controls there then no longer change the story.
+
+## WCAG 2.2 rules in Storybook
+
+- Status: open
+- Source: apps/web/.storybook/preview.tsx
+- Topic: web.md (Findings)
+- Wording: axe leaves out the WCAG 2.2 rules by default. List the tags in `a11y.options.runOnly`, including `wcag22aa` and `best-practice`.
+
+## Storybook telemetry
+
+- Status: open
+- Source: docs/conventions/web.md
+- Topic: web.md (Findings)
+- Wording: Storybook sends a first telemetry event before it reads `main.ts`. Besides `core.disableTelemetry: true`, pass `--disable-telemetry` to `storybook dev` and `storybook build`.
+
+## Import the Storybook preview through `imports`
+
+- Status: open
+- Source: apps/web/package.json, docs/conventions/typescript.md
+- Topic: typescript.md (Imports)
+- Wording: Stories import the preview as `#.storybook/preview.tsx`, mapped in the `imports` field: `"#.storybook/*": "./.storybook/*"`.
+
+## Storybook types with pnpm
+
+- Status: open
+- Source: apps/web/tsconfig.json, docs/conventions/typescript.md
+- Topic: typescript.md (Findings)
+- Wording: With pnpm and `declaration: true`, stories fail with TS2883 (the inferred type can't be named) unless the project loads a type of the `storybook` package. Add `storybook/test` to `types` in the tsconfig, and include `.storybook/**/*`: a bare `.storybook` matches nothing.
