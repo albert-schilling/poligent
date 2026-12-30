@@ -74,10 +74,12 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
      * 1 / (60 + rank) in each ranking it appears in, times the ranking's weight. Chunks with the
      * same keyword score, which is common, are ranked by meaning. Only compares with chunks of the
      * same model: vectors of different models don't mean the same.
+     *
+     * @param keywordQuery one query for `websearch_to_tsquery`, built in `Keywords.kt`; may be empty
      */
     fun search(
         embedding: Embedding,
-        keywords: String,
+        keywordQuery: String,
         ranking: Ranking,
         limit: Int,
     ): List<SearchHit> {
@@ -106,7 +108,7 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
                                 ts_rank_cd(search_vector, query) desc,
                                 embedding <=> cast(:embedding as vector)
                         ) as rank
-                    from chunks, websearch_to_tsquery('german', :keywords) as query
+                    from chunks, websearch_to_tsquery('german', :keywordQuery) as query
                     where embedding_model = :embeddingModel and search_vector @@ query
                     order by rank
                     limit :candidates
@@ -140,7 +142,7 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
                 mapOf(
                     "embedding" to embedding.vector.toVector(),
                     "embeddingModel" to embedding.model,
-                    "keywords" to keywords,
+                    "keywordQuery" to keywordQuery,
                     "semanticWeight" to ranking.semanticWeight,
                     "keywordWeight" to ranking.keywordWeight,
                     "rrfK" to RRF_K,

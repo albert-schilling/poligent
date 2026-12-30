@@ -6,8 +6,10 @@ Embeddings miss passages whose wording is far from the question's: the exclusion
 
 ## Considered Options
 
+Only the first option was measured. If search turns out too weak, compare them in the retrieval eval, together with everyday words written by an LLM (#78).
+
 - **Search all words of the question by keyword.** Tried first: common words like "Arbeitgeber" or "Vertrag" match hundreds of chunks and push the right ones out of the top 10. Verdict accuracy fell from 0.87 to 0.82, and two cases always found nothing.
-- **Postgres synonym or thesaurus dictionaries.** They work inside the text search configuration, but need files in the database server's `tsearch_data` folder, so a custom Postgres image for Compose, CI and Testcontainers. Adding the terms in our code keeps them in one reviewed file.
+- **Postgres synonym or thesaurus dictionaries.** They work inside the text search configuration, but need files in the database server's `tsearch_data` folder, so a custom Postgres image for Compose, CI and Testcontainers. Postgres ships only sample files, no German thesaurus, so the terms would still be ours to write. Adding the terms in our code keeps them in one reviewed file.
 - **BM25 through an extension** (`pg_textsearch`, ParadeDB). Better ranking than `ts_rank_cd`, but another extension to install and keep up to date. Worth it if keyword ranking turns out to be the weak part.
 - **A search engine outside Postgres** (OpenSearch, Meilisearch). A second store to keep in sync, against ADR 0003.
 - **Weights other than 1 : 1.** RRF's usual constant and equal weights, until the retrieval eval shows a better mix.
