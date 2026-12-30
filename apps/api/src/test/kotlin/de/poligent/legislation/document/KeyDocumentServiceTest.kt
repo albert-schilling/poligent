@@ -6,7 +6,6 @@ import de.poligent.TestcontainersConfiguration
 import de.poligent.legislation.Chamber.PARLIAMENT
 import de.poligent.legislation.DocumentType.BILL
 import de.poligent.legislation.IncludedBy
-import de.poligent.legislation.KeyDocumentApi
 import de.poligent.legislation.LegislationApi
 import de.poligent.legislation.Source
 import de.poligent.legislation.SourcePrintedPaper
@@ -27,7 +26,7 @@ import kotlin.test.assertEquals
 @Transactional
 class KeyDocumentServiceTest(
     private val legislation: LegislationApi,
-    private val keyDocuments: KeyDocumentApi,
+    private val keyDocuments: KeyDocumentService,
     private val jdbc: JdbcClient,
     private val embeddingModel: FakeEmbeddingModel,
 ) {
@@ -95,6 +94,53 @@ class KeyDocumentServiceTest(
 
         assertEquals("Vorblatt\n\n$text", embedded)
         assertEquals("Vorblatt", hit.headingPath)
+    }
+
+    @Test
+    fun `finds the legal term for an everyday word by keyword`() {
+        legislation.save(procedure("1", bill("bill-1", "21/1")))
+        legislation.save(procedure("2", bill("bill-2", "21/2")))
+        // Closer in meaning and saved first, so only the keyword ranking can put bill-1 on top.
+        keyDocuments.saveText(
+            Source.DIP,
+            "bill-2",
+            "Eltern haben mit einem Kind Anspruch auf Elterngeld.",
+        )
+        keyDocuments.saveText(
+            Source.DIP,
+            "bill-1",
+            "Für geringfügige Beschäftigung gilt das nicht.",
+        )
+
+        val question = "Habe ich mit einem Minijob Anspruch?"
+        fun numbers(ranking: Ranking) =
+            keyDocuments.search(question, 2, ranking).map { it.documentNumber }
+
+        assertEquals(listOf("21/2", "21/1"), numbers(Ranking.SEMANTIC))
+        assertEquals(listOf("21/1"), numbers(Ranking.KEYWORD))
+        assertEquals(listOf("21/1", "21/2"), numbers(Ranking.COMBINED))
+    }
+
+    @Test
+    fun `chunks with the same keyword score are ranked by meaning`() {
+        legislation.save(procedure("1", bill("bill-1", "21/1")))
+        legislation.save(procedure("2", bill("bill-2", "21/2")))
+        // The far chunk is saved first, so the order of insertion can't pass for the right one.
+        keyDocuments.saveText(
+            Source.DIP,
+            "bill-1",
+            "Für geringfügige Beschäftigung gilt das nicht.",
+        )
+        keyDocuments.saveText(
+            Source.DIP,
+            "bill-2",
+            "Anspruch mit einem Minijob: geringfügige Beschäftigung zählt.",
+        )
+
+        val question = "Habe ich mit einem Minijob Anspruch?"
+        val hits = keyDocuments.search(question, 2, Ranking.KEYWORD)
+
+        assertEquals(listOf("21/2", "21/1"), hits.map { it.documentNumber })
     }
 
     @Test

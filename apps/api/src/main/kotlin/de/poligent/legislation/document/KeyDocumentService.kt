@@ -36,9 +36,13 @@ class KeyDocumentService(
         }
     }
 
-    override fun search(question: String, limit: Int): List<SearchHit> {
+    override fun search(question: String, limit: Int): List<SearchHit> =
+        search(question, limit, Ranking.COMBINED)
+
+    /** Search with one [ranking]. The retrieval eval compares them. */
+    fun search(question: String, limit: Int, ranking: Ranking): List<SearchHit> {
         val embedded = embed(listOf(embeddingProperties.queryPrefix + question)).single()
-        return repository.search(embedded, limit)
+        return repository.search(embedded, keywordQuery(question), ranking, limit)
     }
 
     private fun embed(texts: List<String>): List<Embedding> {

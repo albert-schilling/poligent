@@ -29,4 +29,5 @@ The scope is federal labor law from Parliament, through DIP. Extending it (for e
 - The system prompt in `RelevanceAssessmentService`, which names labor-law bills.
 - [GLOSSARY.md](../../GLOSSARY.md): Labor-law procedure and Scope rule.
 - `eval/relevance/cases.yaml`: cases for the new laws, and the "nothing found" cases, which depend on what is in scope.
+- `Keywords.kt` in `legislation.document`: everyday words and the legal terms of the new laws.
 - [PROJECT_BRIEF.md](../../PROJECT_BRIEF.md) and the README, which describe the scope.
