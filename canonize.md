@@ -182,7 +182,7 @@ Since 8c8224d (last canon update).
 - Status: open
 - Source: docs/conventions/react.md
 - Topic: react.md (Stories)
-- Wording: Every component has stories for the states a user can see, in `<name>.stories.tsx` next to it, written with CSF 4 factories. Storybook's Vitest addon runs each story as a test, with `a11y.test: "error"`, so an accessibility violation fails it. A story whose content arrives later has a `play` function that waits for it, or the check may see only the loading state.
+- Wording: Every component outside the route files has stories for the states a user can see, in `<name>.stories.tsx` next to it, written with CSF 4 factories. Storybook's Vitest addon runs each story as a test, with `a11y.test: "error"`, so an accessibility violation fails it. A story whose content arrives later has a `play` function that waits for it, or the check may see only the loading state.
 
 ## Stories in their own Vitest project
 
@@ -210,7 +210,7 @@ Since 8c8224d (last canon update).
 - Status: open
 - Source: docs/conventions/web.md
 - Topic: web.md (Findings)
-- Wording: Storybook sends a first telemetry event before it reads `main.ts`. Besides `core.disableTelemetry: true`, pass `--disable-telemetry` to `storybook dev` and `storybook build`.
+- Wording: Storybook sends a first telemetry event before it reads `main.ts`. Besides `core.disableTelemetry: true`, pass `--disable-telemetry` to `storybook dev` and `storybook build`. `--no-version-updates` stops the update check of `storybook dev`.
 
 ## Import the Storybook preview through `imports`
 

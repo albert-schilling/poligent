@@ -18,7 +18,7 @@ The web app uses React ([ADR 0001](../adr/0001-kotlin-spring-ai-and-react.md)).
 
 ## Stories
 
-- Every component has stories, in `<name>.stories.tsx` next to it ([ADR 0014](../adr/0014-storybook-for-component-docs-and-tests.md)). They use CSF 4 factories: `preview.meta(...)`, then `meta.story(...)`.
+- Every component outside `routes/` has stories, in `<name>.stories.tsx` next to it ([ADR 0014](../adr/0014-storybook-for-component-docs-and-tests.md)). They use CSF 4 factories: `preview.meta(...)`, then `meta.story(...)`.
 - One story per state a user can see, such as loaded, loading, empty and error, named after the state. The TSDoc comments on the component and its stories become the text of its docs page.
 - Every story runs as a test with accessibility checks, and a violation fails it. Fix the component instead of turning the check off.
 - A story whose content arrives later has a `play` function that waits for it. Otherwise the check may see only the loading state.

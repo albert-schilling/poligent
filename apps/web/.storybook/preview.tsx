@@ -6,6 +6,7 @@ import { worker } from "#/lib/test-worker.ts";
 
 export default definePreview({
   addons: [addonDocs(), addonA11y()],
+  // Storybook writes docs pages only for stories with this tag.
   tags: ["autodocs"],
   parameters: {
     a11y: {
