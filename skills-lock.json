@@ -104,6 +104,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "orchestrate": {
+      "commit": "ef07158b11d9b04ecd50246f8b882f552ac83223",
+      "computedHash": "7e9d941343393d1dd5525128764c3683ef2d15c7c09c35bdc91b0fb01dc34b3c",
+      "skillPath": "skills/orchestrate/SKILL.md",
+      "source": "albert-schilling/skills",
+      "sourceType": "github"
+    },
     "pr": {
       "computedHash": "a66195583d0f9323004cdd4da169f93449071f29023671f3e31a916e740f6861",
       "skillPath": "skills/engineering/pr/SKILL.md",
@@ -117,9 +124,10 @@
       "sourceType": "github"
     },
     "research": {
-      "computedHash": "7662666af51f8b1672ed7d88360d4b82656da21bb7b11c49e956eeb3036b85d5",
-      "skillPath": "skills/engineering/research/SKILL.md",
-      "source": "mattpocock/skills",
+      "commit": "ef07158b11d9b04ecd50246f8b882f552ac83223",
+      "computedHash": "36e42230530d1aabd8aedbf4be1335ad7fd4aec7f9ebf0990cc944cf065abeab",
+      "skillPath": "skills/research/SKILL.md",
+      "source": "albert-schilling/skills",
       "sourceType": "github"
     },
     "retro": {
