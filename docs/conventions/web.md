@@ -24,3 +24,4 @@ The frontend is a web app.
 - Vitest writes into a project's `browser` object, so two projects that share one fail with "project name … was already defined". Set `browser` once in the root `test` config instead: with `extends: true`, each project gets its own copy.
 - On a Storybook docs page, all stories share one page and so one set of MSW handlers. `docs.story.inline: false` gives each story its own iframe. The controls on the docs page then no longer change the story.
 - Storybook sends a first telemetry event before it reads `main.ts`, so `disableTelemetry` there is not enough: the `storybook` commands also pass `--disable-telemetry`. `--no-version-updates` stops the update check of `storybook dev`.
+- Storybook's toolbar globals don't reach stories in their own iframe on a docs page (`docs.story.inline: false`). A story with its own `globals` shows them there too, but then ignores the toolbar.

@@ -27,6 +27,15 @@ The web app uses React ([ADR 0001](../adr/0001-kotlin-spring-ai-and-react.md)).
 - A story whose content arrives later has a `play` function that waits for it. Otherwise the check may see only the loading state.
 - A story gets a different response with `worker.use(...)` in its `beforeEach`. The preview resets the handlers after each story.
 
+## Translations
+
+- react-i18next with one JSON file per domain or entity and language: `src/i18n/locales/<language>/<namespace>.json`. Each file is a namespace. Texts that only concern the UI, such as confirm and cancel, go in `ui.json`.
+- Keys are snake_case and name the content, not where the UI uses it: `non_matching`, not `list.empty.title`. The key for a value of an enum is the value itself (`employment.EMPLOYEE`).
+- Plurals and contexts are separated with `__` (`staff_count__one`), so a `_` in a key has no meaning to i18next.
+- Keys are typed, but variables and a plural's `count` are not, because the texts are JSON. A unit test compares the keys and variables of both languages. Test each text with variables or plurals in both.
+- Tests and stories use the real texts. `TestProviders` gives each mount its own i18next instance, in German by default.
+- Format dates with `formatDate`, and numbers inside texts with `{{count, number}}`.
+
 ## Accessibility
 
 - Text that changes after the screen loads, such as a loading or status line, sits in a live region (`role="status"`), so screen readers announce it. Errors use `role="alert"`.
