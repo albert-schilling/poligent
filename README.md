@@ -23,7 +23,7 @@ You describe your situation once, for example as an employee working shifts or a
 | Observability | Grafana, Prometheus, Tempo, Loki, OpenTelemetry |
 | Tooling       | Nx, Docker Compose                              |
 
-Everything runs locally in Docker. The embedding model, `snowflake-arctic-embed2`, runs locally in Ollama. It was chosen by [a retrieval eval](eval/README.md#retrieval) against two other local models. The only external calls go to the DIP API and to Mistral's EU API, which runs the chat ([ADR 0012](docs/adr/0012-mistral-chat-in-the-eu.md)).
+Everything runs locally in Docker. The embedding model, `snowflake-arctic-embed2`, runs locally in Ollama. It was chosen by [a retrieval eval](eval/README.md#retrieval) against two other local models. The only external calls go to the DIP API and to Mistral's EU API, which runs the chat ([ADR 0012](docs/adr/0012-mistral-chat-in-the-eu.md)) and extracts whom a bill affects ([ADR 0014](docs/adr/0014-effect-extraction-in-parts-with-mistral-large.md)).
 
 ## Run
 
@@ -31,10 +31,10 @@ Copy [.env.example](.env.example) to `.env` and add a Mistral API key.
 
 ```sh
 docker compose up --build                          # web app on localhost:8000; the first start downloads the embedding model (1.2 GB)
-docker compose run --rm api --backfill=21          # loads the labor-law bills of Electoral term 21 from DIP
+docker compose run --rm api --backfill=21          # loads the labor-law bills of Electoral term 21 from DIP and extracts whom they affect
 ```
 
-Once the backfill's log says how many Procedures it saved, stop it with Ctrl+C. Running it again updates them and embeds only new Key documents.
+Once the backfill's log says how many Key documents it extracted Effects from, stop it with Ctrl+C. The extraction asks Mistral several times per Key document, so it takes a while and costs tokens. Running the backfill again updates the Procedures and only embeds and extracts new Key documents.
 
 Ask a question for a Profile:
 
