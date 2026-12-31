@@ -22,3 +22,4 @@ The repo is an Nx monorepo for the backend and the web app ([ADR 0002](../adr/00
 - Nx counts a file towards no project unless it lies under a project's folder, so a change only to such a file triggers no affected target. Make the folder a project without targets and add it to `implicitDependencies` where a check depends on it.
 - `nx affected` in CI needs the full git history (`fetch-depth: 0`) and `nrwl/nx-set-shas` to find the last green commit on main. That action needs `actions: read`.
 - `nx` and `lefthook` need no install script: Nx's only updates the Nx Cloud client, lefthook's only runs `lefthook install`, which the `prepare` script already does.
+- `@nx/gradle` caches the `licensee` target but doesn't know that it depends on the build file and the allowed licenses, so `nx licensee api` can return an old result. `validate:licenses` calls `./gradlew` directly.

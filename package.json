@@ -4,7 +4,8 @@
   "scripts": {
     "prepare": "lefthook install",
     "validate": "pnpm validate:repo && nx affected -t lint typecheck test build",
-    "validate:repo": "oxfmt --check && nx sync:check && oxlint tools && vitest run --dir tools"
+    "validate:repo": "oxfmt --check && nx sync:check && oxlint tools && vitest run --dir tools && pnpm validate:licenses",
+    "validate:licenses": "node tools/check-licenses.mjs && ./gradlew :api:licensee"
   },
   "devDependencies": {
     "@nx/gradle": "24.1.1",
@@ -18,6 +19,7 @@
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
+    "spdx-satisfies": "6.0.1",
     "typescript": "6.0.3",
     "vite": "8.4.2",
     "vitest": "5.1.2"

@@ -23,6 +23,7 @@ Applies to every repo.
 - Dependencies, actions and tools are installed only at versions at least 7 days old, to dodge hijacked releases, which are usually caught within days. Each tool's topic says how it enforces this.
 - Each `FROM` in a Dockerfile names an exact version tag and the digest of the multi-platform index (`node:26.15.0-slim@sha256:…`). A tag can be moved to another image, a digest can't.
 - The Node image has the version in `.node-version`. A test in `tools/` compares them.
+- Every dependency has a license listed in `tools/allowed-licenses.json`, with a reason for each that isn't plainly permissive. npm and Gradle are checked against this one file. List only licenses that occur. A package without a known license gets an entry in `exceptions` with its exact version (`name@1.0.0`, `group:artifact:1.0.0`) and the reason.
 
 ## Issues
 

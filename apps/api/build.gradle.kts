@@ -1,9 +1,13 @@
+import app.cash.licensee.UnusedAction
+import groovy.json.JsonSlurper
+
 plugins {
     kotlin("jvm") version "2.4.21"
     kotlin("plugin.spring") version "2.4.21"
     id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
     id("org.jlleitschuh.gradle.ktlint") version "15.0.0"
+    id("app.cash.licensee") version "1.14.1"
 }
 
 group = "de.poligent"
@@ -60,6 +64,29 @@ kotlin {
 ktlint {
     // The plugin's default ktlint (1.5) can't parse files when Kotlin 2.4 is on the classpath.
     version = "2.0.0"
+}
+
+// Checks the runtime dependencies. tools/check-licenses.mjs reads the same file for npm.
+licensee {
+    val json = rootProject.layout.projectDirectory.file("tools/allowed-licenses.json")
+
+    @Suppress("UNCHECKED_CAST")
+    val allowed =
+        JsonSlurper().parseText(providers.fileContents(json).asText.get())
+            as Map<String, Map<String, String>>
+    val licenses = allowed.getValue("licenses")
+    licenses.keys.forEach { allow(it) }
+    // License URLs that Licensee can't match to an SPDX ID itself.
+    allowed.getValue("urls").filterValues { it in licenses }.forEach { (url, id) ->
+        allowUrl(url) { because("it is $id") }
+    }
+    // Gradle coordinates have colons, npm packages don't.
+    allowed.getValue("exceptions").filterKeys { ":" in it }.forEach { (coordinates, reason) ->
+        val (group, artifact, version) = coordinates.split(":")
+        allowDependency(group, artifact, version) { because(reason) }
+    }
+    // The file also has licenses that only npm packages use.
+    unusedAction(UnusedAction.IGNORE)
 }
 
 tasks.test {
