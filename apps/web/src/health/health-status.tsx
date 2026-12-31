@@ -10,5 +10,9 @@ export function HealthStatus() {
 
   if (health.isError) return <p role="alert">Backend: unreachable</p>;
 
-  return <p role="status">Backend: {health.data?.status ?? "checking…"}</p>;
+  return (
+    <p style={{ color: "#c00000" }} role="status">
+      Backend: {health.data?.status ?? "checking…"}
+    </p>
+  );
 }
