@@ -18,7 +18,7 @@ services:
   # Embeds Key documents and questions on the CPU: Docker on a Mac can't use the GPU.
   # No host port, so it doesn't clash with an Ollama installed on the machine.
   ollama:
-    image: ollama/ollama:0.40.21
+    image: ollama/ollama:0.40.25
     volumes:
       - ollama-data:/root/.ollama
     healthcheck:
