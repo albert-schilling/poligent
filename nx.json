@@ -15,7 +15,6 @@
       {
         "rule": "@nx/conformance/enforce-project-boundaries",
         "projects": [
-          "*",
           {
             "matcher": "!poligent",
             "explanation": "The Gradle root project, which holds no code and depends on every Gradle project."
