@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { openOtherTab } from "#/lib/open-other-tab.ts";
+import { openOtherTab } from "#/testing/open-other-tab.ts";
 import {
   PROFILE_STORAGE_KEY,
   deleteProfile,

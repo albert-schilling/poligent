@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { render } from "vitest-browser-react";
-import { openOtherTab } from "#/lib/open-other-tab.ts";
+import { openOtherTab } from "#/testing/open-other-tab.ts";
 import { PROFILE_STORAGE_KEY, deleteProfile, updateProfile } from "./profile-store.ts";
 import { useProfile } from "./use-profile.ts";
 

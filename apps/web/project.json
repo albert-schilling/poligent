@@ -5,6 +5,17 @@
     "lint": {
       "command": "oxlint apps/web",
       "cache": true
+    },
+    "storybook": {
+      "command": "storybook dev --port 6006 --disable-telemetry --no-version-updates",
+      "options": { "cwd": "{projectRoot}" },
+      "continuous": true
+    },
+    "build-storybook": {
+      "command": "storybook build --disable-telemetry",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": true,
+      "outputs": ["{projectRoot}/storybook-static"]
     }
   }
 }

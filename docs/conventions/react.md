@@ -17,6 +17,15 @@ The web app uses React ([ADR 0001](../adr/0001-kotlin-spring-ai-and-react.md)).
 - One-off layout tweaks, such as a margin between two blocks, may stay utility classes in the markup.
 - A component CSS file starts with `@reference` to the main stylesheet. Tailwind v4 builds each CSS file on its own, so `@apply` can't see the theme without it.
 
+## Stories
+
+- Component docs and component tests come from the same stories, in Storybook. We don't use Chromatic, because it renders and stores the stories in its cloud.
+- Every component outside `routes/` has stories, in `<name>.stories.tsx` next to it. They use CSF 4 factories: `preview.meta(...)`, then `meta.story(...)`.
+- One story per state a user can see, such as loaded, loading, empty and error, named after the state. The TSDoc comments on the component and its stories become the text of its docs page.
+- Every story runs as a test with accessibility checks, and a violation fails it. Fix the component instead of turning the check off.
+- A story whose content arrives later has a `play` function that waits for it. Otherwise the check may see only the loading state.
+- A story gets a different response with `worker.use(...)` in its `beforeEach`. The preview resets the handlers after each story.
+
 ## Accessibility
 
 - Text that changes after the screen loads, such as a loading or status line, sits in a live region (`role="status"`), so screen readers announce it. Errors use `role="alert"`.

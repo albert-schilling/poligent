@@ -2,7 +2,9 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "out-tsc",
-    "types": ["vite/client"]
+    // Without storybook/test, tsc can't name the types of stories in the declarations it
+    // writes (TS2883), because pnpm keeps the package behind a symlink.
+    "types": ["vite/client", "storybook/test"]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", ".storybook/**/*", "vite.config.ts"]
 }

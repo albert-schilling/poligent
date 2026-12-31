@@ -1,6 +1,6 @@
 # Nx monorepo
 
-The repo is an Nx monorepo for the backend, the web app and the eval suite ([ADR 0002](../adr/0002-nx-with-gradle.md)).
+The repo is an Nx monorepo for the backend and the web app ([ADR 0002](../adr/0002-nx-with-gradle.md)).
 
 ## Rules
 
