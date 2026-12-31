@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { openOtherTab } from "#/testing/open-other-tab.ts";
+import { startProfileStore } from "#/testing/start-profile-store.ts";
 import {
   PROFILE_STORAGE_KEY,
   deleteProfile,
@@ -59,7 +60,7 @@ describe("the Profile store", () => {
     ["broken JSON", '{"version":1,"profile":{"retired"'],
     ["another type", "null"],
     ["no version", '{"profile":{"retired":true}}'],
-    ["an older version", '{"version":0,"profile":{"retired":true}}'],
+    ["an unknown version", '{"version":0,"profile":{"retired":true}}'],
     ["a newer version", '{"version":2,"profile":{"retired":true}}'],
     ["an invalid value", '{"version":1,"profile":{"retired":true,"education":"TEACHER"}}'],
   ])("returns no Profile for stored data with %s, without logging it", (_, text) => {
@@ -124,22 +125,16 @@ describe("the Profile store", () => {
 });
 
 describe("the start of the Profile store", () => {
-  /** Loads the store again, as a new page does. */
-  async function startStore() {
-    // `vi.resetModules()` has no effect in the browser, but a new query makes a new module.
-    await import(/* @vite-ignore */ `./profile-store.ts?start=${crypto.randomUUID()}`);
-  }
-
   test.each([
     ["broken JSON", '{"version":1,"profile":{"retired"'],
     ["another type", "null"],
     ["no version", '{"profile":{"retired":true}}'],
-    ["an older version", '{"version":0,"profile":{"retired":true}}'],
+    ["an unknown version", '{"version":0,"profile":{"retired":true}}'],
     ["an invalid value", '{"version":1,"profile":{"retired":true,"education":"TEACHER"}}'],
   ])("removes stored data with %s", async (_, text) => {
     localStorage.setItem(PROFILE_STORAGE_KEY, text);
 
-    await startStore();
+    await startProfileStore();
 
     expect(localStorage.getItem(PROFILE_STORAGE_KEY)).toBeNull();
   });
@@ -147,10 +142,11 @@ describe("the start of the Profile store", () => {
   test.each([
     ["a valid Profile", '{"version":1,"profile":{"retired":true}}'],
     ["data of a newer version", '{"version":2,"profile":{"pension":"PARTIAL"}}'],
+    ["data of a newer version in another shape", '{"version":2,"answers":[]}'],
   ])("keeps %s", async (_, text) => {
     localStorage.setItem(PROFILE_STORAGE_KEY, text);
 
-    await startStore();
+    await startProfileStore();
 
     expect(localStorage.getItem(PROFILE_STORAGE_KEY)).toBe(text);
   });

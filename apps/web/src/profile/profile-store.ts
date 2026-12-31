@@ -1,20 +1,18 @@
 import { z } from "zod";
-import { type Profile, type ProfileChanges, changeProfile, profileSchema } from "./profile.ts";
+import { MIGRATION_STEPS, migrateProfile } from "./profile-migrations.ts";
+import { type Profile, type ProfileChanges, changeProfile } from "./profile.ts";
 
 /** The `localStorage` key that holds the Profile. */
 export const PROFILE_STORAGE_KEY = "poligent.profile";
 
-/** Raise it when stored Profiles no longer fit the schema. Older ones are then removed at startup. */
-const SCHEMA_VERSION = 1;
+/** The version of the Profile schema. A new migration step raises it. */
+const SCHEMA_VERSION = MIGRATION_STEPS.length + 1;
 
-/** Checks what `localStorage` holds: a Profile with the current schema version. */
-const storedProfileSchema = z.object({
-  version: z.literal(SCHEMA_VERSION),
-  profile: profileSchema,
+/** Checks the frame around stored data. The Profile in it may be of any version, so it stays unchecked. */
+const storedDataSchema = z.object({
+  version: z.int().positive(),
+  profile: z.unknown().optional(),
 });
-
-/** Checks for data that a newer version of the app stored. */
-const newerVersionSchema = z.object({ version: z.number().gt(SCHEMA_VERSION) });
 
 /** The functions to call after every change. */
 const listeners = new Set<() => void>();
@@ -25,7 +23,7 @@ let unsavedText: string | null = null;
 /** The last text read and its Profile, so the same text always gives the same object. */
 let lastRead: { text: string | null; profile: Profile | null } = { text: null, profile: null };
 
-removeUnusableData();
+updateStoredData();
 window.addEventListener("storage", handleStorage);
 
 /** Returns the current Profile, or null when there is none. */
@@ -39,17 +37,7 @@ export function getProfile(): Profile | null {
 
 /** Changes some Profile attributes and stores the Profile at once. Creates it when there is none. */
 export function updateProfile(changes: ProfileChanges): void {
-  const profile = changeProfile(getProfile() ?? {}, changes);
-  const text = JSON.stringify({ version: SCHEMA_VERSION, profile });
-
-  try {
-    localStorage.setItem(PROFILE_STORAGE_KEY, text);
-    unsavedText = null;
-  } catch {
-    // Storage is blocked or full.
-    unsavedText = text;
-  }
-
+  storeProfile(changeProfile(getProfile() ?? {}, changes));
   notifyListeners();
 }
 
@@ -91,6 +79,19 @@ function readStorage(): string | null {
   }
 }
 
+/** Stores the Profile, or keeps it in memory when the browser refuses. */
+function storeProfile(profile: Profile): void {
+  const text = JSON.stringify({ version: SCHEMA_VERSION, profile });
+
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, text);
+    unsavedText = null;
+  } catch {
+    // Storage is blocked or full.
+    unsavedText = text;
+  }
+}
+
 /** Removes the stored text. */
 function clearStorage(): void {
   try {
@@ -101,23 +102,30 @@ function clearStorage(): void {
 }
 
 /**
- * Removes stored data that is corrupt, invalid or of an older version, since nobody could see or delete it.
+ * Stores a Profile of an older version in the current one, and removes data that holds no usable Profile,
+ * since nobody could see or delete it.
  * Data of a newer version stays, so a tab that still runs an old version of the app doesn't delete it.
  */
-function removeUnusableData(): void {
+function updateStoredData(): void {
   const text = readStorage();
+  if (text === null) return;
 
-  if (text === null || parseStoredProfile(text)) return;
-  if (newerVersionSchema.safeParse(parseJson(text)).success) return;
+  const version = storedDataSchema.safeParse(parseJson(text)).data?.version ?? 0;
+  if (version > SCHEMA_VERSION) return;
 
-  clearStorage();
+  const profile = parseStoredProfile(text);
+  if (!profile) clearStorage();
+  else if (version < SCHEMA_VERSION) storeProfile(profile);
 }
 
-/** Returns null for text that is no valid Profile of the current version. */
+/** Returns the Profile in the current version, or null for text that holds no usable one. */
 function parseStoredProfile(text: string | null): Profile | null {
   if (text === null) return null;
 
-  return storedProfileSchema.safeParse(parseJson(text)).data?.profile ?? null;
+  const stored = storedDataSchema.safeParse(parseJson(text)).data;
+  if (!stored || stored.version > SCHEMA_VERSION) return null;
+
+  return migrateProfile(stored.profile, stored.version, MIGRATION_STEPS);
 }
 
 /** Returns null for text that is no JSON. */

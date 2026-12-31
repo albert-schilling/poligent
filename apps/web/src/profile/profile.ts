@@ -21,7 +21,10 @@ export const companySizeSchema = z
   .refine(({ min, max }) => min !== undefined || max !== undefined)
   .refine(({ min = 1, max = Infinity }) => min <= max);
 
-/** Checks a Profile. Every attribute may be missing, which means unknown. */
+/**
+ * Checks a Profile. Every attribute may be missing, which means unknown.
+ * A change that breaks stored Profiles needs a step in `profile-migrations.ts`.
+ */
 export const profileSchema = z.object({
   employment: z
     .array(employmentSchema)

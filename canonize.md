@@ -182,7 +182,7 @@ Since 8c8224d (last canon update).
 - Status: open
 - Source: docs/conventions/react.md
 - Topic: react.md (Rules)
-- Wording: State whose source is outside React, such as `localStorage`, lives in a small store read through one hook with `useSyncExternalStore`, not in Context or Zustand. The snapshot must be the same object until the data changes, so parse stored text only when it differs from the last text read. The `storage` event reports changes from other tabs only; its key is null after `localStorage.clear()`.
+- Wording: State whose source is outside React, such as `localStorage`, lives in a small store read through one hook with `useSyncExternalStore`, or in a Zustand store. In an own store, the snapshot must be the same object until the data changes, so parse stored text only when it differs from the last text read. The `storage` event reports changes from other tabs only; its key is null after `localStorage.clear()`. Stored data carries a schema version. A schema change that breaks stored data comes with a migration step, so users never enter it again. The steps are one list, and the current version is derived from its length.
 
 ## Stories as component docs and tests
 
