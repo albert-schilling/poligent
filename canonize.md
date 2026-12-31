@@ -191,6 +191,13 @@ Since 8c8224d (last canon update).
 - Topic: web.md
 - Wording: Stories run in their own Vitest project next to the unit tests, inside the same `test` target. Set `browser` once in the root `test` config and let both projects inherit it with `extends: true`. Passing one object to both fails with "project name … was already defined", because Vitest writes into it.
 
+## Test helpers in their own folder
+
+- Status: open
+- Source: .oxlintrc.json, docs/conventions/web.md
+- Topic: web.md
+- Wording: Helpers for tests and stories live in `src/testing/`, not in `lib/`, where they look like app code. App code never imports them: an oxlint override with `no-restricted-imports` on `#/testing/*` checks this for everything but tests, stories and the folder itself.
+
 ## MSW in Storybook without the addon
 
 - Status: open

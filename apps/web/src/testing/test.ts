@@ -1,5 +1,5 @@
 import { test as base } from "vitest";
-import { worker } from "./test-worker.ts";
+import { worker } from "./msw-worker.ts";
 
 /**
  * Vitest's `test`, with MSW answering network calls.

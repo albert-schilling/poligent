@@ -7,6 +7,7 @@ The frontend is a web app.
 - Vite with TanStack Router.
 - Stories run as tests in the Vitest project `storybook` ([react](react.md#stories)), all other tests in `unit`. Both are part of the `test` target.
 - Component tests outside stories run in Vitest Browser Mode (Chromium through Playwright), rendered with `vitest-browser-react`. Assertions use `expect.element`, which retries until the page matches.
+- Helpers for tests and stories live in `src/testing/`. App code never imports them; oxlint checks this.
 - MSW answers network calls in tests. Each feature exports its default handlers; a test overrides one with `worker.use(...)`. CI installs Chromium only when a web project is affected.
 - Playwright for end-to-end tests, in their own project `apps/<app>-e2e` with `implicitDependencies` on the app and the backend, so `nx affected` runs them when either changes. They run against the whole Docker Compose stack, as users get it: Playwright's `webServer` runs `docker compose up --build`, waits until the backend answers through the web server, and stops it with SIGTERM. Locally, an already running stack is reused.
 - A deployed build never falls back to a local address. Local defaults go in `.env.development`, not `.env`, which Vite also loads for production builds. A build that lacks a required value fails, or shows an error state, instead of calling localhost.

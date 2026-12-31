@@ -1,8 +1,8 @@
 import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/react-vite";
-import { TestProviders } from "#/lib/test-providers.tsx";
-import { worker } from "#/lib/test-worker.ts";
+import { TestProviders } from "#/testing/providers.tsx";
+import { worker } from "#/testing/msw-worker.ts";
 
 export default definePreview({
   addons: [addonDocs(), addonA11y()],

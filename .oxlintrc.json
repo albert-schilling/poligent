@@ -14,5 +14,13 @@
     // Packages resolve through their exports, so only our own files need an extension.
     "import/extensions": ["error", "always", { "ignorePackages": true }],
     "func-style": ["error", "declaration"]
-  }
+  },
+  "overrides": [
+    {
+      // App code never imports test helpers.
+      "files": ["apps/web/src/**"],
+      "excludeFiles": ["**/*.test.*", "**/*.stories.*", "apps/web/src/testing/**"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": ["#/testing/*"] }] }
+    }
+  ]
 }

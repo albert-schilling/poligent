@@ -1,6 +1,6 @@
 import { HttpResponse, delay, http } from "msw";
 import preview from "#.storybook/preview.tsx";
-import { worker } from "#/lib/test-worker.ts";
+import { worker } from "#/testing/msw-worker.ts";
 import { HealthStatus } from "./health-status.tsx";
 
 const meta = preview.meta({ component: HealthStatus });
