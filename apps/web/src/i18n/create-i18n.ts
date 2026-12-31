@@ -1,5 +1,5 @@
 import { type i18n, createInstance } from "i18next";
-import { DEFAULT_LANGUAGE, LANGUAGES, type Language } from "./language.ts";
+import { DEFAULT_LANGUAGE, type Language } from "./language.ts";
 import { TRANSLATIONS } from "./translations.ts";
 
 declare module "i18next" {
@@ -27,7 +27,6 @@ export function createI18n(language: Language): i18n {
   void i18n.init({
     lng: language,
     fallbackLng: DEFAULT_LANGUAGE,
-    supportedLngs: LANGUAGES,
     resources: TRANSLATIONS,
     defaultNS: "ui",
     // With the default `_`, `reason` would pass as a plural of the key `reason_other`.
