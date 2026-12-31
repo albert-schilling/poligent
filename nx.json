@@ -21,16 +21,25 @@
           }
         ],
         "options": {
+          // Every constraint asks for a known type and a known scope, so a project with a
+          // missing or unknown tag matches none and may not depend on anything.
           "depConstraints": [
-            { "sourceTag": "type:app", "onlyDependOnProjectsWithTags": ["type:lib"] },
-            { "sourceTag": "type:lib", "onlyDependOnProjectsWithTags": ["type:lib"] },
-            { "sourceTag": "type:tool", "onlyDependOnProjectsWithTags": ["type:lib"] },
-            { "sourceTag": "type:e2e", "onlyDependOnProjectsWithTags": ["type:app", "type:lib"] },
             {
-              "sourceTag": "scope:web",
+              "allSourceTags": ["/^type:(app|lib|tool)$/", "/^scope:(web|shared)$/"],
+              "onlyDependOnProjectsWithTags": ["type:lib"]
+            },
+            {
+              "allSourceTags": ["type:e2e", "/^scope:(web|shared)$/"],
+              "onlyDependOnProjectsWithTags": ["type:app", "type:lib"]
+            },
+            {
+              "allSourceTags": ["scope:web", "/^type:(app|lib|tool|e2e)$/"],
               "onlyDependOnProjectsWithTags": ["scope:web", "scope:shared"]
             },
-            { "sourceTag": "scope:shared", "onlyDependOnProjectsWithTags": ["scope:shared"] }
+            {
+              "allSourceTags": ["scope:shared", "/^type:(app|lib|tool|e2e)$/"],
+              "onlyDependOnProjectsWithTags": ["scope:shared"]
+            }
           ]
         }
       }
