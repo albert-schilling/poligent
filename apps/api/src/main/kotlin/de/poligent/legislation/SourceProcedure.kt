@@ -28,7 +28,7 @@ data class SourceProcedure(
     val steps: List<SourceStep>,
 )
 
-data class EntryIntoForce(val appliesFrom: LocalDate, val explanation: String?)
+data class EntryIntoForce(val appliesOn: LocalDate, val explanation: String?)
 
 data class SourceStep(
     val sourceId: String,

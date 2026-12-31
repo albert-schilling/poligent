@@ -35,7 +35,7 @@ fun DipProcedure.toSourceProcedure(steps: List<DipStep>, includedBy: IncludedBy)
         requiresConsent = requiresConsent(consentNotes),
         promulgatedOn = promulgation?.promulgatedOn,
         promulgationCitation = promulgation?.citation,
-        entriesIntoForce = entriesIntoForce.map { EntryIntoForce(it.appliesFrom, it.explanation) },
+        entriesIntoForce = entriesIntoForce.map { EntryIntoForce(it.appliesOn, it.explanation) },
 
         includedBy = includedBy,
         steps = steps.map { it.toSourceStep() },
