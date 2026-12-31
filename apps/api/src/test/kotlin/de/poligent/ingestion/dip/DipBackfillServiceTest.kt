@@ -5,11 +5,18 @@ import com.github.tomakehurst.wiremock.client.WireMock.equalTo
 import com.github.tomakehurst.wiremock.client.WireMock.get
 import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.okJson
+import com.github.tomakehurst.wiremock.client.WireMock.post
+import com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import de.poligent.FakeEmbeddingConfiguration
+import de.poligent.Http1Only
 import de.poligent.TestcontainersConfiguration
+import de.poligent.legislation.effect.CHAT_PATH
+import de.poligent.legislation.effect.EMPLOYEE_EFFECT
+import de.poligent.legislation.effect.mistralAnswer
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.springframework.boot.DefaultApplicationArguments
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.Import
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -22,11 +29,17 @@ import kotlin.test.assertEquals
 // Recorded DIP responses of term 21: two labor-law Procedures and one the Scope rule rejects.
 // The texts of their three Key documents are cut to their first 4000 characters.
 @SpringBootTest(properties = ["dip.request-interval=0s"])
-@EnableWireMock(ConfigureWireMock(baseUrlProperties = ["dip.base-url"]))
+@EnableWireMock(
+    ConfigureWireMock(
+        baseUrlProperties = ["dip.base-url", "legislation.effect-extraction.base-url"],
+        configurationCustomizers = [Http1Only::class],
+    ),
+)
 @Import(TestcontainersConfiguration::class, FakeEmbeddingConfiguration::class)
 @Transactional
 class DipBackfillServiceTest(
     private val backfill: DipBackfillService,
+    private val runner: DipBackfillRunner,
     private val jdbc: JdbcClient,
 ) {
     @InjectWireMock
@@ -124,6 +137,20 @@ class DipBackfillServiceTest(
         assertEquals(13L, count("printed_papers"))
         // A text that is already saved isn't fetched again.
         wireMock.verify(1, getRequestedFor(urlPathEqualTo("/drucksache-text/281931")))
+    }
+
+    @Test
+    fun `starting with --backfill also extracts the Effects, once`() {
+        wireMock.stubFor(
+            post(urlPathEqualTo(CHAT_PATH)).willReturn(mistralAnswer(EMPLOYEE_EFFECT)),
+        )
+
+        runner.run(DefaultApplicationArguments("--backfill=21"))
+        runner.run(DefaultApplicationArguments("--backfill=21"))
+
+        // The fixtures are short, so each of the three Key documents is one part.
+        assertEquals(3L, count("procedure_effects"))
+        wireMock.verify(3, postRequestedFor(urlPathEqualTo(CHAT_PATH)))
     }
 
     private fun count(table: String) =

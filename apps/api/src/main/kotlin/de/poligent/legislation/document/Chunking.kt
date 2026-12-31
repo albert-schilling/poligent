@@ -12,7 +12,7 @@ private const val OVERLAP_WORDS = 50
 // How far back from the size limit a word-count chunk may end early, at the end of a sentence.
 private const val SENTENCE_END_LOOKBACK_WORDS = 60
 
-private const val HEADING_SEPARATOR = " › "
+internal const val HEADING_SEPARATOR = " › "
 
 private val wordPattern = Regex("""\S+""")
 
@@ -120,7 +120,7 @@ private fun sharedHeadings(a: List<String>, b: List<String>): List<String>? {
 }
 
 /** Cuts [text] at the given positions, dropping blank pieces. */
-private fun cut(text: String, positions: Sequence<Int>): List<String> =
+internal fun cut(text: String, positions: Sequence<Int>): List<String> =
     (sequenceOf(0) + positions + text.length)
         .zipWithNext { start, end -> text.substring(start, end) }
         .filter { it.isNotBlank() }
@@ -132,7 +132,7 @@ private fun cutByWords(text: String): List<String> {
     return cut(text, wordStarts.filterIndexed { index, _ -> index > 0 && index % MAX_WORDS == 0 })
 }
 
-private fun wordCount(text: String) = wordPattern.findAll(text).count()
+internal fun wordCount(text: String) = wordPattern.findAll(text).count()
 
 /**
  * Cuts text into overlapping chunks of at most [MAX_WORDS] words. Each chunk is an exact piece of
