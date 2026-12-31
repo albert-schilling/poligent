@@ -1,6 +1,5 @@
 package de.poligent.legislation.effect
 
-import org.springframework.ai.mistralai.api.MistralAiApi.ChatCompletionRequest.ReasoningEffort
 import org.springframework.boot.context.properties.ConfigurationProperties
 import java.time.Duration
 
@@ -10,8 +9,6 @@ data class EffectExtractionProperties(
     val baseUrl: String,
     val apiKey: String,
     val model: String,
-    /** Null leaves it to the model. */
-    val reasoningEffort: ReasoningEffort?,
     /** Reasoning counts too. */
     val maxTokens: Int,
     val readTimeout: Duration,

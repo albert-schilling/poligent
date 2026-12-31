@@ -50,7 +50,6 @@ class EffectRepository(private val jdbc: JdbcClient) {
         ).param("id", id)
         .query { rs, _ ->
             KeyDocument(
-                id = id,
                 documentNumber = rs.getString("document_number"),
                 text = rs.getString("full_text"),
                 procedureTitles = rs.getString("procedure_titles"),
@@ -174,7 +173,6 @@ class EffectRepository(private val jdbc: JdbcClient) {
 
 /** A Key document to extract Effects from. */
 data class KeyDocument(
-    val id: UUID,
     val documentNumber: String,
     val text: String,
     /** The titles of the Procedures that cite it. Usually one. */

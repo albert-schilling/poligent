@@ -64,7 +64,6 @@ class EffectModel(
                 .model(properties.model)
                 .temperature(0.0)
                 .maxTokens(properties.maxTokens)
-                .reasoningEffort(properties.reasoningEffort)
                 .outputSchema(json.writeValueAsString(schema()))
                 .build(),
         )

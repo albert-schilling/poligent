@@ -56,7 +56,7 @@ legislation:
     # The chat's EU endpoint.
     base-url: ${spring.ai.mistralai.chat.base-url}
     api-key: ${spring.ai.mistralai.api-key}
-    # Mistral Large 4. It always reasons: leave reasoning-effort (high, none) out for its default.
+    # Mistral Large 4, which always reasons.
     model: mistral-large-4-0
     # Reasoning counts too, so this is far more than the answer needs.
     max-tokens: 32000
