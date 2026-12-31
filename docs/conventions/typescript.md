@@ -15,7 +15,7 @@ The web app and its end-to-end tests are TypeScript. Types sent between server a
 
 ## Imports
 
-- Each TS package maps `#/*` to its own `src/*` in the `imports` field of its `package.json`. A `#/` path always resolves inside the package of the importing file, also when an app bundles a lib's source. No tsconfig `paths`, no bundler aliases.
+- Each TS package maps `#/*` to its own `src/*` in the `imports` field of its `package.json`. A `#/` path always resolves inside the package of the importing file, also when an app bundles a lib's source. No tsconfig `paths`, no bundler aliases. `#.storybook/*` maps to the Storybook config the same way, because stories import its preview.
 - Import from the same folder with `./`, from anywhere else in the package with `#/`. Never `../` (`import/no-relative-parent-imports`).
 - Always write the file extension: `#/tree/use-tree.ts`, `./tree-view.tsx`. TypeScript and Node don't add it for `#/` paths. Renaming `.ts` to `.tsx` means updating the imports (`import/extensions: always`).
 - Lib packages export `src` under a custom condition (for example `@poligent/source`). Every bundler that runs lib code lists that condition (see [web](web.md)).
@@ -42,3 +42,4 @@ The web app and its end-to-end tests are TypeScript. Types sent between server a
 - `npx skills` checks the hashes of installed skills, so formatting them breaks updates. Formatters skip `.agents/` (oxfmt: `ignorePatterns`).
 - oxfmt is beta. If it causes trouble, switch to Prettier, whose output is nearly identical.
 - `import/extensions: always` also flags package imports such as `react`. Set `ignorePackages: true`, so only our own files need an extension.
+- With pnpm, tsc can't name Storybook's types in the declarations it writes for stories (TS2883) unless the project loads a type of the `storybook` package. `"types": ["storybook/test"]` in the tsconfig does that.
