@@ -13,6 +13,7 @@ import com.github.tomakehurst.wiremock.stubbing.Scenario.STARTED
 import de.poligent.FakeEmbeddingConfiguration
 import de.poligent.Http1Only
 import de.poligent.TestcontainersConfiguration
+import de.poligent.legislation.DocumentType
 import de.poligent.legislation.EffectApi
 import de.poligent.legislation.EffectExtractionResult
 import de.poligent.legislation.KeyDocumentApi
@@ -26,9 +27,11 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.Import
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 import org.wiremock.spring.ConfigureWireMock
 import org.wiremock.spring.EnableWireMock
 import org.wiremock.spring.InjectWireMock
+import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -51,6 +54,9 @@ class EffectExtractionServiceTest(
     private val legislation: LegislationApi,
     private val keyDocuments: KeyDocumentApi,
     private val effects: EffectApi,
+    private val model: EffectModel,
+    private val properties: EffectExtractionProperties,
+    private val transaction: TransactionTemplate,
     private val jdbc: JdbcClient,
     private val meters: MeterRegistry,
 ) {
@@ -84,7 +90,7 @@ class EffectExtractionServiceTest(
         )
         // The age isn't an attribute of its own.
         assertEquals(
-            listOf("birth_year true LT 18", "employment false CONTAINS EMPLOYEE"),
+            listOf("birth_year true LTE 17", "employment false CONTAINS EMPLOYEE"),
             strings(
                 """
                 select concat_ws(' ', a.name, c.is_age::text, c.operator, c.value)
@@ -154,18 +160,97 @@ class EffectExtractionServiceTest(
     }
 
     @Test
-    fun `stores the Effects for each Procedure that cites the document, also later ones`() {
+    fun `gives a Procedure that cites the document later its Effects without asking again`() {
         saveBill("1", WAGE)
         legislation.save(procedure("2", bill("bill-1", "21/1")))
         answer(WAGE, mistralAnswer(EMPLOYEE_EFFECT))
         effects.extractMissingEffects()
-        assertEquals(2, count("procedure_effects"))
+        assertEquals(listOf("1 21/1", "2 21/1"), effectOrigins())
 
         legislation.save(procedure("3", bill("bill-1", "21/1")))
+
+        assertEquals(EffectExtractionResult(0, 0), effects.extractMissingEffects())
+        assertEquals(listOf("1 21/1", "2 21/1", "3 21/1"), effectOrigins())
+        wireMock.verify(1, postRequestedFor(urlPathEqualTo(CHAT_PATH)))
+    }
+
+    @Test
+    fun `deletes a Procedure's Effects when its step cites another document`() {
+        saveBill("1", WAGE)
+        answer(WAGE, mistralAnswer(EMPLOYEE_EFFECT))
         effects.extractMissingEffects()
 
-        assertEquals(3, count("procedure_effects"))
+        saveBill("1", LEAVE, billId = "2")
+        answer(LEAVE, mistralAnswer())
+        effects.extractMissingEffects()
+
+        assertEquals(emptyList(), effectOrigins())
+        assertEquals(0, count("affected_groups"))
+
+        // Nobody cited the first document for a while, so its Effects are gone.
+        legislation.save(procedure("2", bill("bill-1", "21/1")))
+        assertEquals(EffectExtractionResult(1, 0), effects.extractMissingEffects())
+        assertEquals(listOf("2 21/1"), effectOrigins())
+    }
+
+    @Test
+    fun `moves the Effects along when the step moves to another Procedure`() {
+        saveBill("1", WAGE)
+        answer(WAGE, mistralAnswer(EMPLOYEE_EFFECT))
+        effects.extractMissingEffects()
+
+        val other = procedure("2", bill("bill-1", "21/1"))
+        legislation.save(other.copy(steps = other.steps.map { it.copy(sourceId = "step-1") }))
+
         assertEquals(EffectExtractionResult(0, 0), effects.extractMissingEffects())
+        assertEquals(listOf("2 21/1"), effectOrigins())
+        wireMock.verify(1, postRequestedFor(urlPathEqualTo(CHAT_PATH)))
+    }
+
+    @Test
+    fun `deletes the Effects of a document that is no longer a Key document`() {
+        saveBill("1", WAGE)
+        answer(WAGE, mistralAnswer(EMPLOYEE_EFFECT))
+        effects.extractMissingEffects()
+
+        val paper = bill("bill-1", "21/1")
+        legislation.save(procedure("1", paper.copy(documentType = DocumentType.OTHER)))
+        assertEquals(EffectExtractionResult(0, 0), effects.extractMissingEffects())
+        assertEquals(emptyList(), effectOrigins())
+        assertEquals(0, count("affected_groups"))
+
+        legislation.save(procedure("1", paper))
+        assertEquals(EffectExtractionResult(1, 0), effects.extractMissingEffects())
+        assertEquals(listOf("1 21/1"), effectOrigins())
+    }
+
+    @Test
+    fun `stores nothing if the text changes while the LLM reads it`() {
+        saveBill("1", WAGE)
+        answer(WAGE, mistralAnswer(EMPLOYEE_EFFECT))
+        answer(LEAVE, mistralAnswer(EMPLOYEE_EFFECT))
+        val changing = object : EffectRepository(jdbc) {
+            override fun keyDocument(id: UUID) =
+                super.keyDocument(id).also { keyDocuments.saveText(Source.DIP, "bill-1", LEAVE) }
+        }
+
+        assertEquals(EffectExtractionResult(0, 1), service(changing).extractMissingEffects())
+        assertEquals(0, count("procedure_effects"))
+
+        assertEquals(EffectExtractionResult(1, 0), effects.extractMissingEffects())
+        assertEquals(listOf(LEAVE), strings("select cited_passage from procedure_effects"))
+    }
+
+    @Test
+    fun `goes on when a document vanishes`() {
+        saveBill("1", WAGE)
+        answer(WAGE, mistralAnswer(EMPLOYEE_EFFECT))
+        val vanishing = object : EffectRepository(jdbc) {
+            override fun keyDocumentsToExtract() =
+                listOf(UUID.randomUUID()) + super.keyDocumentsToExtract()
+        }
+
+        assertEquals(EffectExtractionResult(1, 1), service(vanishing).extractMissingEffects())
     }
 
     @Test
@@ -234,10 +319,24 @@ class EffectExtractionServiceTest(
         wireMock.verify(1, requestsAbout(LEAVE))
     }
 
-    private fun saveBill(id: String, text: String) {
-        legislation.save(procedure(id, bill("bill-$id", "21/$id")))
-        keyDocuments.saveText(Source.DIP, "bill-$id", text)
+    private fun saveBill(id: String, text: String, billId: String = id) {
+        legislation.save(procedure(id, bill("bill-$billId", "21/$billId")))
+        keyDocuments.saveText(Source.DIP, "bill-$billId", text)
     }
+
+    private fun service(repository: EffectRepository) =
+        EffectExtractionService(repository, model, properties, transaction)
+
+    /** The Procedure and the document of each stored Effect. */
+    private fun effectOrigins() = strings(
+        """
+        select p.source_id || ' ' || d.document_number
+        from procedure_effects e
+        join procedures p on p.id = e.procedure_id
+        join printed_papers d on d.id = e.printed_paper_id
+        order by 1
+        """,
+    )
 
     /** What Mistral answers about the part with this sentence. */
     private fun answer(sentence: String, response: ResponseDefinitionBuilder) {

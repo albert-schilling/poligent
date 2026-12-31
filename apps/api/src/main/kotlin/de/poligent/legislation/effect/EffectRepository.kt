@@ -1,5 +1,6 @@
 package de.poligent.legislation.effect
 
+import org.springframework.jdbc.core.RowCallbackHandler
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.util.UUID
@@ -11,22 +12,82 @@ import java.util.UUID
 @Repository
 class EffectRepository(private val jdbc: JdbcClient) {
     /**
-     * Key documents with a text that weren't extracted yet. Also those a Procedure started to cite
-     * after the extraction, so it has none of their Effects.
+     * Makes other transactions that call this wait until this one ends. Without it, one could
+     * delete an unused group that another one is about to use.
      */
+    fun lockEffects() {
+        jdbc
+            .sql("select pg_advisory_xact_lock(hashtext('procedure_effects'))")
+            .query(RowCallbackHandler { })
+    }
+
+    /** Copies an extracted document's Effects to the Procedures that cite it but have none of it. */
+    fun copyEffectsToNewProcedures() {
+        jdbc
+            .sql(
+                """
+                insert into procedure_effects (
+                    procedure_id, printed_paper_id, affected_group_id,
+                    addressee_quote, effect, impact_level, is_fully_mapped, cited_passage,
+                    model, prompt_version, attributes_version
+                )
+                select distinct
+                    s.procedure_id, e.printed_paper_id, e.affected_group_id,
+                    e.addressee_quote, e.effect, e.impact_level, e.is_fully_mapped, e.cited_passage,
+                    e.model, e.prompt_version, e.attributes_version
+                from procedure_effects e
+                join printed_papers p on p.id = e.printed_paper_id
+                join procedure_steps s on s.printed_paper_id = p.id
+                where p.is_key_document and p.effects_extracted_at is not null
+                    and not exists (
+                        select from procedure_effects own
+                        where own.printed_paper_id = p.id and own.procedure_id = s.procedure_id
+                    )
+                """,
+            ).update()
+    }
+
+    /**
+     * Deletes Effects whose Procedure doesn't cite the document anymore, or whose document isn't a
+     * Key document anymore. A document that loses all its Effects this way counts as not
+     * extracted, so it is extracted again if it comes back.
+     */
+    fun deleteOutdatedEffects() {
+        jdbc
+            .sql(
+                """
+                delete from procedure_effects e
+                using printed_papers p
+                where p.id = e.printed_paper_id and (
+                    not p.is_key_document
+                    or not exists (
+                        select from procedure_steps s
+                        where s.printed_paper_id = p.id and s.procedure_id = e.procedure_id
+                    )
+                )
+                """,
+            ).update()
+        jdbc
+            .sql(
+                """
+                update printed_papers p set effects_extracted_at = null
+                where effects_extracted_at is not null and (
+                    not is_key_document
+                    or not exists (select from procedure_steps s where s.printed_paper_id = p.id)
+                )
+                """,
+            ).update()
+    }
+
+    /** Key documents with a text that a Procedure cites and that weren't extracted yet. */
     fun keyDocumentsToExtract(): List<UUID> = jdbc
         .sql(
             """
-            select p.id
+            select id
             from printed_papers p
-            join procedure_steps s on s.printed_paper_id = p.id
-            left join procedure_effects e
-                on e.printed_paper_id = p.id and e.procedure_id = s.procedure_id
-            where p.is_key_document and p.full_text is not null
-            group by p.id
-            having p.effects_extracted_at is null
-                or (count(e.id) > 0 and count(*) filter (where e.id is null) > 0)
-            order by p.document_number
+            where is_key_document and full_text is not null and effects_extracted_at is null
+                and exists (select from procedure_steps s where s.printed_paper_id = p.id)
+            order by document_number
             """,
         ).query(UUID::class.java)
         .list()
@@ -56,16 +117,26 @@ class EffectRepository(private val jdbc: JdbcClient) {
             )
         }.single()
 
-    /** Removes the document's Effects and marks it as extracted. */
-    fun startExtraction(printedPaperId: UUID) {
+    /**
+     * Marks the document as extracted and removes its old Effects. Does nothing and returns false
+     * if its text isn't [text] anymore.
+     */
+    fun startExtraction(printedPaperId: UUID, text: String): Boolean {
+        val marked = jdbc
+            .sql(
+                """
+                update printed_papers set effects_extracted_at = now()
+                where id = :id and full_text = :text
+                """,
+            ).params(mapOf("id" to printedPaperId, "text" to text))
+            .update()
+        if (marked == 0) return false
+
         jdbc
             .sql("delete from procedure_effects where printed_paper_id = :printedPaperId")
             .param("printedPaperId", printedPaperId)
             .update()
-        jdbc
-            .sql("update printed_papers set effects_extracted_at = now() where id = :id")
-            .param("id", printedPaperId)
-            .update()
+        return true
     }
 
     /** Returns the ID of the one Affected group with these Criteria, and creates it if needed. */

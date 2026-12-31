@@ -276,7 +276,7 @@ A Printed paper linked from a Procedure step: bills, committee recommendations, 
 | `pdf_url`              | Link to the official PDF.                                                                                                                                                                                                                                                  |
 | `is_key_document`      | We analyse its full text: it is Parliament's Bill or Committee recommendation. Other papers are only listed with their link.                                                                                                                                               |
 | `full_text`            | The full text from the source, only for Key documents. For DIP, its text endpoint, which already joins words that the PDF hyphenates at line ends. It is the source for `chunks` and Effect extraction, and the reference for checking that cited passages exist verbatim. |
-| `effects_extracted_at` | When the Effects were extracted from `full_text`. Empty until then, and again when `full_text` changes. A Key document can have no Effects, so missing rows in `procedure_effects` don't tell.                                                                             |
+| `effects_extracted_at` | When the Effects were extracted from `full_text`. Empty until then, and again when `full_text` changes, no Procedure cites the document anymore or it is no longer a Key document. A Key document can have no Effects, so missing rows in `procedure_effects` don't tell.  |
 
 A Printed paper isn't tied to one Procedure: it is linked through steps, and one paper can be cited by steps of several Procedures.
 
@@ -358,7 +358,9 @@ How one Procedure affects one Affected group, extracted by the LLM from one Key 
 | `model`, `prompt_version` | Which model and prompt produced the row. The version is a hash of the prompt's instructions.                                                                                                                                                                                                  |
 | `attributes_version`      | A hash of the attribute list (names, types, dependencies, allowed values) the extraction used, computed from the code. A changed hash tells us the attribute list changed, not the prompt, so only the Effects that use the changed attributes, or are not fully mapped, are extracted again. |
 
-When a Key document is extracted again, its Effects are replaced in one transaction. If the extraction fails, the old ones stay. If several Procedures cite the document, each gets its own row per Effect. A Procedure that starts to cite it later makes the next run extract it again.
+When a Key document is extracted again, its Effects are replaced in one transaction. If the extraction fails, the old ones stay. If the text changed while the LLM read it, nothing is stored and the next run reads the new text. If several Procedures cite the document, each gets its own row per Effect.
+
+A source can change later which Procedure cites which document. So each run first brings the Effects in line, without asking the LLM: a Procedure that now cites an extracted document gets copies of its Effects, and Effects are deleted if their Procedure no longer cites the document or it is no longer a Key document. A document that no Procedure cites anymore, or that is no longer a Key document, counts as not extracted, so it is extracted again if it comes back.
 
 Deleting a Procedure or a Printed paper deletes its Effects. `printed_paper_id` and `affected_group_id` have indexes, because an extraction deletes the document's old Effects and then the groups no Effect points to.
 

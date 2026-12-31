@@ -22,17 +22,20 @@ class EffectExtractionService(
     override fun extractMissingEffects(): EffectExtractionResult {
         var extracted = 0
         var failed = 0
+        syncEffects()
         for (id in repository.keyDocumentsToExtract()) {
-            val document = repository.keyDocument(id)
             try {
+                val document = repository.keyDocument(id)
                 val effects = extract(document)
-                replaceEffects(id, effects)
+                check(replaceEffects(id, document.text, effects)) {
+                    "The text of ${document.documentNumber} changed while it was read"
+                }
                 extracted++
                 log.info("Found {} Effects in {}", effects.size, document.documentNumber)
             } catch (error: RuntimeException) {
                 // One document the LLM can't handle must not keep the others from being extracted.
                 failed++
-                log.warn("Extracting Effects from {} failed", document.documentNumber, error)
+                log.warn("Extracting Effects from Printed paper {} failed", id, error)
             }
         }
         return EffectExtractionResult(extracted, failed)
@@ -61,15 +64,33 @@ class EffectExtractionService(
         return mergeDuplicates(effects)
     }
 
-    private fun replaceEffects(printedPaperId: UUID, effects: List<Effect>) {
-        val origin = ExtractionOrigin(properties.model, promptVersion, attributesVersion)
+    /**
+     * Procedures can start or stop citing a document after it was extracted. This keeps their
+     * Effects in step, without asking the LLM again.
+     */
+    private fun syncEffects() {
         transaction.executeWithoutResult {
-            repository.startExtraction(printedPaperId)
+            repository.lockEffects()
+            // Copies first: a step may have moved from the only Procedure that has the Effects.
+            repository.copyEffectsToNewProcedures()
+            repository.deleteOutdatedEffects()
+            repository.deleteUnusedGroups()
+        }
+    }
+
+    /** Stores nothing and returns false if [text], which the LLM read, isn't current anymore. */
+    private fun replaceEffects(printedPaperId: UUID, text: String, effects: List<Effect>): Boolean {
+        val origin = ExtractionOrigin(properties.model, promptVersion, attributesVersion)
+        return transaction.execute {
+            repository.lockEffects()
+            if (!repository.startExtraction(printedPaperId, text)) return@execute false
+
             for (effect in effects) {
                 val groupId = repository.findOrCreateGroup(effect.criteria)
                 repository.insertEffect(printedPaperId, groupId, effect, origin)
             }
             repository.deleteUnusedGroups()
+            true
         }
     }
 }
