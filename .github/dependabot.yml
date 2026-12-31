@@ -51,7 +51,6 @@ updates:
       docker:
         update-types: [minor, patch]
 
-  # The images in compose.yaml.
   - package-ecosystem: docker-compose
     directory: /
     schedule:
