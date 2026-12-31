@@ -86,7 +86,7 @@ erDiagram
     entries_into_force {
         uuid id PK
         uuid procedure_id FK
-        date applies_from
+        date applies_on
         text explanation
     }
     printed_papers {
@@ -250,7 +250,7 @@ When an enacted law starts to apply. One law can have several dates, for example
 | -------------- | ----------------------------------------------------------------- |
 | `id`           | Our ID.                                                           |
 | `procedure_id` | The enacted Procedure.                                            |
-| `applies_from` | The day these parts start to apply.                               |
+| `applies_on`   | The day these parts start to apply.                               |
 | `explanation`  | Which parts, as the source states it, for example "Art. 1 bis 3". |
 
 Saving a Procedure replaces all its rows here, since a source only lists the current dates, so `procedure_id` has an index. Deleting a Procedure deletes them.

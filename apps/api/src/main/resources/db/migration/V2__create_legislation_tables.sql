@@ -31,7 +31,7 @@ create table procedures (
 create table entries_into_force (
     id uuid primary key default uuidv7(),
     procedure_id uuid not null references procedures on delete cascade,
-    applies_from date not null,
+    applies_on date not null,
     explanation text
 );
 

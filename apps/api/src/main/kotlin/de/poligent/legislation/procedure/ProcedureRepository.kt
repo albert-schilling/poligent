@@ -86,13 +86,13 @@ class ProcedureRepository(private val jdbc: JdbcClient) {
             jdbc
                 .sql(
                     """
-                    insert into entries_into_force (procedure_id, applies_from, explanation)
-                    values (:procedureId, :appliesFrom, :explanation)
+                    insert into entries_into_force (procedure_id, applies_on, explanation)
+                    values (:procedureId, :appliesOn, :explanation)
                     """,
                 ).params(
                     mapOf(
                         "procedureId" to procedureId,
-                        "appliesFrom" to entry.appliesFrom,
+                        "appliesOn" to entry.appliesOn,
                         "explanation" to entry.explanation,
                     ),
                 ).update()
