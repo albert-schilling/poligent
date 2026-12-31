@@ -246,3 +246,10 @@ Since 8c8224d (last canon update).
 - Source: nx.json, package.json, docs/conventions/nx-monorepo.md
 - Topic: nx-monorepo.md (Rules, Findings), replaces "The Nx module boundaries rule in `.oxlintrc.json` enforces it"
 - Wording: `@nx/conformance` enforces the `type:` and `scope:` tags with its rule `enforce-project-boundaries` in `nx.json`. `nx conformance:check` runs in `validate:repo`. It checks every edge of the project graph, also Gradle's and implicit ones, so every project needs both tags, the backend `scope:shared`. Exclude the Gradle root project, which depends on every Gradle project. A tag without a constraint isn't checked, so a new client adds one for its scope. Set `outputPath: false`, or it writes `dist/conformance-result.json`. The oxlint plugin `@nx/oxlint/boundaries-plugin` is experimental, brings in ESLint packages and skips the check when Nx's cached project graph is missing.
+
+## Docker base images by version and digest
+
+- Status: open
+- Source: apps/api/Dockerfile, apps/web/Dockerfile, .github/dependabot.yml, tools/node-version.test.mjs, docs/conventions/general.md, docs/conventions/github.md
+- Topic: general.md (Dependencies), github.md (Dependabot)
+- Wording: Each `FROM` in a Dockerfile names an exact version tag, at least 7 days old, and the digest of the multi-platform index (`node:26.15.0-slim@sha256:…`). A tag can be moved to another image, a digest can't. Dependabot updates both together. It can't tell nginx's stable line from mainline, so it ignores nginx minors and majors, and it ignores JDK majors, because the build toolchain and the CI setup have to change with them. A test compares the Node image's version with `.node-version`, which Dependabot doesn't update.

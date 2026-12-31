@@ -46,7 +46,7 @@ data class DipPromulgation(
 
 /** An Entry into force. */
 data class DipEntryIntoForce(
-    @JsonProperty("datum") val appliesFrom: LocalDate,
+    @JsonProperty("datum") val appliesOn: LocalDate,
     @JsonProperty("erlaeuterung") val explanation: String? = null,
 )
 
