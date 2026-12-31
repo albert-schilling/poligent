@@ -19,7 +19,8 @@ export default defineConfig(({ mode }) => ({
   test: {
     browser: {
       enabled: true,
-      provider: playwright(),
+      // A zone west of UTC, so a test fails when a date without a time shows the day before.
+      provider: playwright({ contextOptions: { timezoneId: "America/New_York" } }),
       headless: true,
       instances: [{ browser: "chromium" }],
     },

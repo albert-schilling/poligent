@@ -260,3 +260,10 @@ Since 8c8224d (last canon update).
 - Source: docs/conventions/web.md
 - Topic: web.md (Findings)
 - Wording: Toolbar globals, such as the language, don't reach stories in their own iframe on a docs page (`docs.story.inline: false`). A story with its own `globals` shows them there too, but then ignores the toolbar.
+
+## Browser tests in a time zone west of UTC
+
+- Status: open
+- Source: apps/web/vite.config.ts
+- Topic: web.md
+- Wording: Browser tests run in a time zone west of UTC, set through Playwright's `timezoneId` (in Vitest: `playwright({ contextOptions: { timezoneId: "America/New_York" } })`). CI runs in UTC, where a test can't see that a date without a time shows the day before.
