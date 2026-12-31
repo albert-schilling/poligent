@@ -6,5 +6,5 @@
     // writes (TS2883), because pnpm keeps the package behind a symlink.
     "types": ["vite/client", "storybook/test"]
   },
-  "include": ["src", ".storybook/**/*", "vite.config.ts"]
+  "include": ["src", "src/**/*.json", ".storybook/**/*", "vite.config.ts"]
 }
