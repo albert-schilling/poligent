@@ -176,3 +176,10 @@ Since 8c8224d (last canon update).
 - Source: docs/conventions/postgres.md
 - Topic: postgres.md (Rules)
 - Wording: Until the first deploy, a schema change edits the migration that creates the table, so each table reads in one place. Then reset the local database.
+
+## State from outside React
+
+- Status: open
+- Source: docs/conventions/react.md
+- Topic: react.md (Rules)
+- Wording: State whose source is outside React, such as `localStorage`, lives in a small store read through one hook with `useSyncExternalStore`, not in Context or Zustand. The snapshot must be the same object until the data changes, so parse stored text only when it differs from the last text read. The `storage` event reports changes from other tabs only; its key is null after `localStorage.clear()`.
