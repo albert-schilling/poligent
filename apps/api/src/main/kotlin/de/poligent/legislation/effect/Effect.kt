@@ -26,7 +26,8 @@ data class Effect(
  * Turns the LLM's answer about one part into Effects. An invalid Criterion is dropped, and its
  * Effect then isn't fully mapped, because the law addresses a narrower group than the Criteria left
  * say. The same goes for a Criterion without one on the attribute it depends on: a company size
- * alone matches employees and employers. An Effect is dropped if it has no valid Criterion or cites sentences that don't exist.
+ * alone matches employees and employers. An Effect is dropped if it has no valid Criterion or cites
+ * sentences that don't exist.
  */
 internal fun groundEffects(answer: ModelEffects, part: DocumentPart): List<Effect> =
     answer.effects.mapNotNull { effect ->
