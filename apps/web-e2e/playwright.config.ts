@@ -3,6 +3,7 @@ import { defineConfig } from "@playwright/test";
 /** nginx from compose.yaml, which serves the app and forwards backend calls. */
 const BASE_URL = "http://localhost:8000";
 
+/** Whether the tests run in CI, where GitHub Actions sets `CI`. */
 const CI = Boolean(process.env.CI);
 
 export default defineConfig({

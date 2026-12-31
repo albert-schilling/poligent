@@ -12,5 +12,5 @@ The web app uses shadcn/ui on Tailwind. Design tokens are CSS variables in one f
 ## Consequences
 
 - The Figma Make prototype is built on shadcn and Tailwind too, so its tokens and base components carry over directly.
-- Each component CSS file starts with `@reference` to the main stylesheet, because Tailwind v4 builds every CSS file on its own.
+- Each component CSS file starts with `@reference` to the main stylesheet, because Tailwind builds every CSS file on its own.
 - Two styles live side by side: utilities inside `components/ui/`, BEM everywhere else. The rules are in [docs/conventions/react.md](../conventions/react.md).

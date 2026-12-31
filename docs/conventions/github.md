@@ -16,7 +16,7 @@ CI workflows and Dependabot.
 
 ## Dependabot
 
-- Weekly updates for `github-actions`, `npm` and `gradle`.
+- Weekly updates for every ecosystem in the repo: actions, packages and Docker images.
 - `cooldown: default-days: 7` enforces the minimum release age. Security updates ignore the cooldown.
 - Minor and patch updates are grouped per ecosystem. Majors get their own PR.
 - `github-actions` covers `/` and `/.github/actions/*`: composite actions need their own folder entry.

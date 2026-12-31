@@ -110,7 +110,7 @@ Built before the retrieval code and run with `nx eval`.
 
 ## Next steps
 
-- [x] Extend `explore_dip_states.py` to also count `sachgebiet` and `deskriptor` values, then run it against Electoral term 21.
+- [x] Extend `tools/explore_dip_states.py` to also count `sachgebiet` and `deskriptor` values, then run it against Electoral term 21.
 - [ ] Use those results to write the Scope rule values and the DIP status → Legislative state mapping. A draft is in [docs/research/dip-ingestion.md](docs/research/dip-ingestion.md).
 - [ ] Set up the Nx monorepo, the Compose stack (Postgres with pgvector, OpenTelemetry Collector, Prometheus, Tempo, Loki, Grafana) and the Spring Boot and React skeletons. Check the current Spring AI and Spring Boot versions first.
 - [x] Research modern headless React component libraries that work well with AI coding agents, then pick one: shadcn/ui with Tailwind.

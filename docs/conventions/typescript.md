@@ -1,6 +1,6 @@
 # TypeScript
 
-The web app and the eval suite are TypeScript. Types sent between server and clients follow [api](api.md).
+The web app and its end-to-end tests are TypeScript. Types sent between server and clients follow [api](api.md).
 
 ## Rules
 
