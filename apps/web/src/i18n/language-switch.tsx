@@ -1,9 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { LANGUAGES, type Language } from "./language.ts";
+import { LANGUAGES, LANGUAGE_NAMES, type Language } from "./language.ts";
 import { storeLanguage } from "./language-storage.ts";
-
-/** The languages' own names. They are the same in every UI language, so they are no translations. */
-const LANGUAGE_NAMES: Record<Language, string> = { de: "Deutsch", en: "English" };
 
 /** Switches the UI between German and English, and stores the choice. */
 export function LanguageSwitch() {

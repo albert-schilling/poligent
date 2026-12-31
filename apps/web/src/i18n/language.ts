@@ -4,6 +4,9 @@ export const LANGUAGES = ["de", "en"] as const;
 /** One language of the UI. */
 export type Language = (typeof LANGUAGES)[number];
 
+/** The languages' own names. They are the same in every UI language, so they are no translations. */
+export const LANGUAGE_NAMES: Record<Language, string> = { de: "Deutsch", en: "English" };
+
 /** The language when nothing else decides. `index.html` starts with it too. */
 export const DEFAULT_LANGUAGE: Language = "de";
 

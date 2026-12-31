@@ -1,7 +1,7 @@
 import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/react-vite";
-import { DEFAULT_LANGUAGE } from "#/i18n/language.ts";
+import { DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_NAMES } from "#/i18n/language.ts";
 import { TestProviders } from "#/testing/providers.tsx";
 import { worker } from "#/testing/msw-worker.ts";
 import { resetLanguage } from "#/testing/reset-language.ts";
@@ -30,10 +30,7 @@ export default definePreview({
       toolbar: {
         icon: "globe",
         dynamicTitle: true,
-        items: [
-          { value: "de", title: "Deutsch" },
-          { value: "en", title: "English" },
-        ],
+        items: LANGUAGES.map((value) => ({ value, title: LANGUAGE_NAMES[value] })),
       },
     },
   },
