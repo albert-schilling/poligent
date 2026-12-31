@@ -7,15 +7,15 @@
       "sourceType": "github"
     },
     "canon": {
-      "commit": "ea1a4f3fae10225e4967c8fffd4c6d84e4d4c2d0",
-      "computedHash": "6340ff6ad031ba0cd76cdc7f680fd4763b043cedf7dfefa820efe816c783ff5f",
+      "commit": "ef07158b11d9b04ecd50246f8b882f552ac83223",
+      "computedHash": "3f6e3330a1020052dad24c352a59c5d40c568cf12146b7e72e6a8df23e1e8b78",
       "skillPath": "skills/canon/SKILL.md",
       "source": "albert-schilling/skills",
       "sourceType": "github"
     },
     "canonize": {
-      "commit": "6e6a9ddbfa2748d261ee95df53f3f78dccaf090f",
-      "computedHash": "2f5945466641209ca2de6deb9f50cd9b874a3911f1784e821232cc00e74aa16d",
+      "commit": "ef07158b11d9b04ecd50246f8b882f552ac83223",
+      "computedHash": "7fcd173fa37cac609d2caa06bb80f9b6dfd6671a6b5dfeacd2462200202cf79e",
       "skillPath": "skills/canonize/SKILL.md",
       "source": "albert-schilling/skills",
       "sourceType": "github"

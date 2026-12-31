@@ -6,8 +6,8 @@ filter values from real data instead of assumptions.
 
 Usage:
     export DIP_API_KEY=...        # public key, see the ApiKeyHeader example in openapi.yaml
-    python explore_dip_states.py --wahlperiode 21 --out dip_states.json
-    python explore_dip_states.py --wahlperiode 21 --vorgangstyp Gesetzgebung
+    python tools/explore_dip_states.py --wahlperiode 21 --out dip_states.json
+    python tools/explore_dip_states.py --wahlperiode 21 --vorgangstyp Gesetzgebung
 
 Notes:
 - Standard library only, no dependencies.

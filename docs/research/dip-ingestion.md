@@ -1,6 +1,6 @@
 # DIP ingestion: sync, Scope rule and Legislative state mapping (draft)
 
-Status: draft, based on `explore_dip_states.py` runs on 2026-12-09 against Gesetzgebung Procedures in Electoral terms 18 to 21 (spec v1.5). Electoral term 21 has 463 Procedures.
+Status: draft, based on `tools/explore_dip_states.py` runs on 2026-12-09 against Gesetzgebung Procedures in Electoral terms 18 to 21 (spec v1.5). Electoral term 21 has 463 Procedures.
 
 ## Incremental sync
 
