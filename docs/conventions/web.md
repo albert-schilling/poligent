@@ -14,6 +14,15 @@ The frontend is a web app.
 - End-to-end tests run against the whole Docker Compose stack, as users get it. Playwright's `webServer` runs `docker compose up --build`, waits until the backend answers through the web server, and stops it with SIGTERM. Locally, it reuses a running stack.
 - A deployed build never falls back to a local address. Local defaults go in `.env.development`, not `.env`, which Vite also loads for production builds. A build that lacks a required value fails, or shows an error state, instead of calling localhost.
 
+## Visual tests
+
+- Each story has a baseline, a PNG in `__screenshots__/` next to it. `pnpm nx test-visual web` takes a screenshot of each story after its `play` function and compares the two. CI runs the same command in its own job.
+- The tests need Docker, so they are not part of `test` or `pnpm validate`. Run them yourself after a change to what a story shows.
+- After an intended change, `pnpm nx update-visual web` writes the changed and missing baselines and deletes those without a story. Look at each changed image before you commit it, and review it in the PR, where GitHub shows the old and the new one side by side.
+- After a failure, the images are in `apps/web/.vitest/attachments/`, in CI in the artifact `visual-diffs`: `…-actual` is the new screenshot, `…-diff` marks the changed pixels.
+- Only `update-visual` makes baselines. The browser runs in the Linux image of the installed Playwright version, always as amd64, because other systems render fonts differently. A Playwright update can change the baselines, so update them in the same PR.
+- CSS animations are stopped for the screenshot. A story that keeps changing through JavaScript fails, and one with late content needs a `play` function that waits for it ([react](react.md#stories)).
+
 ## Findings
 
 - Vite's `resolve.conditions` replaces Vite's own `defaultClientConditions`. When you add a custom condition, list the defaults too.
@@ -24,3 +33,6 @@ The frontend is a web app.
 - Vitest writes into a project's `browser` object, so two projects that share one fail with "project name … was already defined". Set `browser` once in the root `test` config instead: with `extends: true`, each project gets its own copy.
 - On a Storybook docs page, all stories share one page and so one set of MSW handlers. `docs.story.inline: false` gives each story its own iframe. The controls on the docs page then no longer change the story.
 - Storybook sends a first telemetry event before it reads `main.ts`, so `disableTelemetry` there is not enough: the `storybook` commands also pass `--disable-telemetry`. `--no-version-updates` stops the update check of `storybook dev`.
+- A Vitest screenshot ends at the viewport, and the test passes with the rest cut off. `src/testing/match-baseline.ts` makes the viewport as high as the story and fails when that isn't enough.
+- By default, Vitest compares screenshots so loosely that a gray 10% lighter passes, and a share of allowed pixels (`allowedMismatchedPixelRatio`) hides a whole small story. With the same browser everywhere, a low `threshold` and no allowed pixels work.
+- Playwright's `run-server` is meant to exit when its stdin closes, but notices it only while something reads stdin (`process.stdin.resume()`). With that, the container also ends when the process that started it is killed.

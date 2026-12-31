@@ -2,7 +2,11 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
-import { defineConfig } from "vitest/config";
+import { join } from "node:path";
+import { type TestProjectInlineConfiguration, defineConfig } from "vitest/config";
+
+// Set by visual-tests.mjs, which starts this browser in Docker.
+const visualTestsBrowser = process.env.VISUAL_TESTS_BROWSER;
 
 export default defineConfig(({ mode }) => ({
   // The router plugin must come before the React plugin.
@@ -19,7 +23,12 @@ export default defineConfig(({ mode }) => ({
   test: {
     browser: {
       enabled: true,
-      provider: playwright(),
+      provider: playwright({
+        ...(visualTestsBrowser && {
+          // The browser reaches Vitest's server through this connection.
+          connectOptions: { wsEndpoint: visualTestsBrowser, exposeNetwork: "<loopback>" },
+        }),
+      }),
       headless: true,
       instances: [{ browser: "chromium" }],
     },
@@ -31,6 +40,33 @@ export default defineConfig(({ mode }) => ({
         plugins: [storybookTest()],
         test: { name: "storybook" },
       },
+      // Without that browser, the project doesn't exist, so `vitest` and Storybook never run it.
+      ...(visualTestsBrowser ? [visualProject()] : []),
     ],
   },
 }));
+
+/** Compares a screenshot of each story with its baseline. */
+function visualProject(): TestProjectInlineConfiguration {
+  return {
+    extends: true,
+    plugins: [storybookTest()],
+    test: {
+      name: "visual",
+      setupFiles: ["src/testing/match-baseline.ts"],
+      // Storybook's plugin turns this off, and then no image can be written.
+      api: { allowWrite: true },
+      browser: {
+        // They would land between the baselines.
+        screenshotFailures: false,
+        expect: {
+          toMatchScreenshot: {
+            // The default name holds the platform of Vitest, which can differ from the browser's.
+            resolveScreenshotPath: ({ root, testFileDirectory, testFileName, arg, ext }) =>
+              join(root, testFileDirectory, "__screenshots__", testFileName, `${arg}${ext}`),
+          },
+        },
+      },
+    },
+  };
+}

@@ -63,3 +63,29 @@ jobs:
           name: playwright-report
           path: apps/web-e2e/playwright-report/
           retention-days: 7
+
+  visual:
+    runs-on: ubuntu-latest
+    # About 2 min; pulling the Playwright image (1 GB) can make it slower.
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # nx-set-shas reads past workflow runs to find the last green commit on main.
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # nx affected compares against the last green commit on main.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+      # Starts its browser in Docker, only when web is affected.
+      - run: pnpm nx affected -t test-visual
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-diffs
+          path: apps/web/.vitest/attachments/
+          # .vitest is a hidden folder.
+          include-hidden-files: true
+          retention-days: 7
