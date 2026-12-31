@@ -144,7 +144,10 @@ private val REQUEST =
     """
     {
       "question": "Ich bin in Rente und arbeite in Teilzeit weiter. Ändert sich etwas bei meinen Steuern?",
-      "profile": { "employment": ["EMPLOYEE"], "retired": true, "workingTime": "PART_TIME" }
+      "profile": {
+        "base": { "retired": true },
+        "work": { "employment": ["EMPLOYEE"], "workingTime": "PART_TIME" }
+      }
     }
     """
 

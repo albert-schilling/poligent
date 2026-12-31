@@ -41,7 +41,7 @@ Ask a question for a Profile:
 ```sh
 curl -s localhost:8000/api/assessments -H 'Content-Type: application/json' -d '{
   "question": "Ich bin Rentner und arbeite in Teilzeit weiter. Ändert sich etwas bei meinen Steuern?",
-  "profile": { "employment": ["EMPLOYEE"], "retired": true, "workingTime": "PART_TIME" }
+  "profile": { "base": { "retired": true }, "work": { "employment": ["EMPLOYEE"], "workingTime": "PART_TIME" } }
 }'
 ```
 
