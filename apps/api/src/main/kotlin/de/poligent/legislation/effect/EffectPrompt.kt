@@ -100,15 +100,31 @@ private val INSTRUCTIONS =
     - parent: has children. caring_for_relatives: cares for relatives in need of care.
     - company_size: staff count of the employer, for employers of their own company.
     - birth_year and age: whole numbers.
+
+    The Profile attributes, with their operators and values:
     """.trimIndent()
 
-/** Changes with the instructions, not with the attribute list, which has its own version. */
-internal val promptVersion: String = versionOf(INSTRUCTIONS)
+/**
+ * Changes with everything we send besides the documents and the attribute list, which has its own
+ * version: the instructions, the fixed text around the data, the answer's JSON [schema] and how
+ * much of a document the LLM reads at once.
+ */
+internal fun promptVersion(schema: String, maxPartWords: Int): String {
+    val document = KeyDocument(documentNumber = "", text = "", procedureTitles = "")
+    val userPrompt = userPrompt(document, DocumentPart("heading", "sentence"), 1, 1)
+    val attributeLines = AttributeType.entries.map {
+        attributeLine(
+            ProfileAttribute("name", AttributeCategory.BASE, it, "other", listOf("VALUE")),
+        )
+    }
+    return versionOf(
+        (listOf(INSTRUCTIONS, userPrompt, schema, "$maxPartWords") + attributeLines)
+            .joinToString("\n"),
+    )
+}
 
 internal val systemPrompt: String = buildString {
     appendLine(INSTRUCTIONS)
-    appendLine()
-    appendLine("The Profile attributes, with their operators and values:")
     criterionAttributes.forEach { appendLine(attributeLine(it)) }
 }
 

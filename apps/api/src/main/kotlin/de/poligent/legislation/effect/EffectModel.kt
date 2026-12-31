@@ -41,6 +41,9 @@ class EffectModel(
 ) {
     private val converter = BeanOutputConverter(ModelEffects::class.java, json)
 
+    /** From the schema without the attribute names: they belong to the attribute list's version. */
+    internal val promptVersion = promptVersion(converter.jsonSchema, properties.maxPartWords)
+
     private val chatModel = MistralAiChatModel
         .builder()
         .mistralAiApi(

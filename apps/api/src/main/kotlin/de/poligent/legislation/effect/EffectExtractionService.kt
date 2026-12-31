@@ -2,6 +2,7 @@ package de.poligent.legislation.effect
 
 import de.poligent.legislation.EffectApi
 import de.poligent.legislation.EffectExtractionResult
+import io.micrometer.core.instrument.MeterRegistry
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
@@ -16,6 +17,7 @@ class EffectExtractionService(
     private val model: EffectModel,
     private val properties: EffectExtractionProperties,
     private val transaction: TransactionTemplate,
+    private val meters: MeterRegistry,
 ) : EffectApi {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -30,6 +32,7 @@ class EffectExtractionService(
                 check(replaceEffects(id, document.text, effects)) {
                     "The text of ${document.documentNumber} changed while it was read"
                 }
+                countStored(effects)
                 extracted++
                 log.info("Found {} Effects in {}", effects.size, document.documentNumber)
             } catch (error: RuntimeException) {
@@ -39,6 +42,15 @@ class EffectExtractionService(
             }
         }
         return EffectExtractionResult(extracted, failed)
+    }
+
+    /** The share that isn't fully mapped shows whether the attribute list needs more (ADR 0008). */
+    private fun countStored(effects: List<Effect>) {
+        for ((isFullyMapped, group) in effects.groupBy { it.isFullyMapped }) {
+            meters
+                .counter("legislation.effects.stored", "fully_mapped", "$isFullyMapped")
+                .increment(group.size.toDouble())
+        }
     }
 
     /**
@@ -80,7 +92,7 @@ class EffectExtractionService(
 
     /** Stores nothing and returns false if [text], which the LLM read, isn't current anymore. */
     private fun replaceEffects(printedPaperId: UUID, text: String, effects: List<Effect>): Boolean {
-        val origin = ExtractionOrigin(properties.model, promptVersion, attributesVersion)
+        val origin = ExtractionOrigin(properties.model, model.promptVersion, attributesVersion)
         return transaction.execute {
             repository.lockEffects()
             if (!repository.startExtraction(printedPaperId, text)) return@execute false

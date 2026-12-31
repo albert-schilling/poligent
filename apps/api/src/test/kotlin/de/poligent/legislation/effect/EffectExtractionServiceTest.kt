@@ -73,7 +73,7 @@ class EffectExtractionServiceTest(
         assertEquals(
             listOf(
                 "1|21/1|Arbeitnehmer|Der Mindestlohn steigt.|HIGH|true|$WAGE|" +
-                    "mistral-large-4-0|$promptVersion|$attributesVersion",
+                    "mistral-large-4-0|${model.promptVersion}|$attributesVersion",
             ),
             strings(
                 """
@@ -132,6 +132,21 @@ class EffectExtractionServiceTest(
         )
         assertEquals(4000.0, tokens("input") - inputTokens)
         assertEquals(300.0, tokens("output") - outputTokens)
+    }
+
+    @Test
+    fun `counts stored Effects by whether they are fully mapped`() {
+        val mapped = storedEffects("true")
+        val notMapped = storedEffects("false")
+        saveBill("1", WAGE)
+        val narrower =
+            EMPLOYEE_EFFECT.replace(""""fullyMapped": true""", """"fullyMapped": false""")
+        answer(WAGE, mistralAnswer(EMPLOYEE_EFFECT, narrower, narrower))
+
+        effects.extractMissingEffects()
+
+        assertEquals(1.0, storedEffects("true") - mapped)
+        assertEquals(2.0, storedEffects("false") - notMapped)
     }
 
     @Test
@@ -325,7 +340,7 @@ class EffectExtractionServiceTest(
     }
 
     private fun service(repository: EffectRepository) =
-        EffectExtractionService(repository, model, properties, transaction)
+        EffectExtractionService(repository, model, properties, transaction, meters)
 
     /** The Procedure and the document of each stored Effect. */
     private fun effectOrigins() = strings(
@@ -356,6 +371,10 @@ class EffectExtractionServiceTest(
         .tag("gen_ai.request.model", "mistral-large-4-0")
         .counter()
         ?.count() ?: 0.0
+
+    private fun storedEffects(fullyMapped: String) = meters
+        .counter("legislation.effects.stored", "fully_mapped", fullyMapped)
+        .count()
 
     private fun count(table: String): Int =
         jdbc.sql("select count(*) from $table").query { rs, _ -> rs.getInt(1) }.single()

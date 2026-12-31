@@ -21,4 +21,7 @@ The Effect extraction ([ADR 0007](0007-llm-scope-classifier-and-affected-groups.
 - Duplicates stay when the LLM names no section, or names it differently. They don't change which Procedures match, because a Procedure takes the best result of its Effects.
 - Spring AI can only ask Large 4 for `high` or no reasoning effort. We leave it to the model's default.
 - Spring AI drops Mistral's counts of cached and reasoning tokens, so those aren't recorded.
+- An Effect on a group that no attribute fits is left out by the LLM itself, as the prompt asks, so we can't count these. The eval has to find them.
+- If the LLM's words for the addressee aren't verbatim in the sentence it names, the whole sentence is stored as the quote. It is still verbatim, but longer than needed.
+- The counter `legislation.effects.stored` counts each Effect stored from an extraction once, however many Procedures cite the document. Its tag `fully_mapped` shows how many aren't fully mapped ([ADR 0008](0008-normalized-affected-groups.md)).
 - `--backfill` runs the extraction after loading. The evals load without it, so they stay fast and cheap.
