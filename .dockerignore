@@ -8,6 +8,7 @@
 **/build
 **/dist
 **/out-tsc
+**/storybook-static
 **/playwright-report
 **/test-results
 **/bin
