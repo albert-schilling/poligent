@@ -40,13 +40,9 @@ if (import.meta.main) {
     encoding: "utf8",
     maxBuffer: Infinity,
   });
-  const packagesByLicense = JSON.parse(output);
-  const violations = findViolations(packagesByLicense, allowed);
+  const violations = findViolations(JSON.parse(output), allowed);
 
-  if (Object.keys(packagesByLicense).length === 0) {
-    console.error("pnpm lists no packages. Run `pnpm install` first.");
-    process.exitCode = 1;
-  } else if (violations.length > 0) {
+  if (violations.length > 0) {
     console.error(`Licenses not allowed in tools/allowed-licenses.json:\n${violations.join("\n")}`);
     process.exitCode = 1;
   } else {

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { findViolations } from "./check-licenses.mjs";
 
-function check(license, { exceptions = {} } = {}) {
+function check(license, exceptions = {}) {
   const packages = { [license]: [{ name: "@scope/lib", versions: ["1.0.0", "2.0.0"] }] };
   return findViolations(packages, { licenses: { MIT: "", ISC: "" }, exceptions });
 }
@@ -25,5 +25,5 @@ test.each([
 test("an exception covers only the version it names", () => {
   const exceptions = { "@scope/lib@1.0.0": "The license is MIT, but only its README says so." };
 
-  expect(check("Unknown", { exceptions })).toEqual(["@scope/lib@2.0.0: Unknown"]);
+  expect(check("Unknown", exceptions)).toEqual(["@scope/lib@2.0.0: Unknown"]);
 });
