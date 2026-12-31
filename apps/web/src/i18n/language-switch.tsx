@@ -18,6 +18,7 @@ export function LanguageSwitch() {
     <div role="group" aria-label={t("language")}>
       {LANGUAGES.map((language) => {
         const label = language.toUpperCase();
+        const pressed = language === i18n.language;
 
         return (
           <button
@@ -25,9 +26,9 @@ export function LanguageSwitch() {
             type="button"
             lang={language}
             aria-label={`${label} – ${LANGUAGE_NAMES[language]}`}
-            aria-pressed={language === i18n.language}
+            aria-pressed={pressed}
             // WCAG 2.5.8 asks for at least 24 × 24 px.
-            style={{ minWidth: 24, minHeight: 24 }}
+            style={{ minWidth: 24, minHeight: 24, fontWeight: pressed ? "bold" : "normal" }}
             onClick={() => choose(language)}
           >
             {label}
