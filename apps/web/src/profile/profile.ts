@@ -55,9 +55,9 @@ export type ProfileChanges = {
 
 /** Returns the Profile with the changes applied. Throws when a new value is invalid. */
 export function changeProfile(profile: Profile, changes: ProfileChanges): Profile {
-  const { employment, ...others } = { ...profile, ...changes };
-  const values = { ...others, employment: employment?.length ? employment : undefined };
-  const known = Object.entries(values).filter(([, value]) => value !== undefined);
+  const known = Object.entries({ ...profile, ...changes }).filter(
+    ([, value]) => value !== undefined && !(Array.isArray(value) && value.length === 0),
+  );
   const result = profileSchema.safeParse(Object.fromEntries(known));
 
   // The error names no attribute or value, because errors end up in logs.

@@ -20,13 +20,15 @@ export function summarizeProfile(profile: Profile, wording: ProfileWording): str
 
   return [
     ...employment.map((value) => wording.employment[value]),
-    ...(education && education !== "NONE" ? [wording.education[education]] : []),
-    ...(companySize ? [wording.companySize(companySize)] : []),
-    ...(profile.publicSector ? [wording.summary.publicSector] : []),
-    ...(profile.jobSeeking ? [wording.summary.jobSeeking] : []),
-    ...(profile.retired ? [wording.summary.retired] : []),
-    ...(profile.caringForRelatives ? [wording.summary.caringForRelatives] : []),
-  ].join(" · ");
+    education && education !== "NONE" && wording.education[education],
+    companySize && wording.companySize(companySize),
+    profile.publicSector && wording.summary.publicSector,
+    profile.jobSeeking && wording.summary.jobSeeking,
+    profile.retired && wording.summary.retired,
+    profile.caringForRelatives && wording.summary.caringForRelatives,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /** Returns the answer the Profile holds for one attribute. */
