@@ -1,33 +1,10 @@
 import { describe, expect, test } from "vitest";
-import type { Profile, ProfileAttribute } from "./profile.ts";
-import { type ProfileWording, describeAnswer, summarizeProfile } from "./profile-text.ts";
+import { createI18n } from "#/i18n/create-i18n.ts";
+import type { CompanySize, Profile, ProfileAttribute } from "./profile.ts";
+import { describeAnswer, summarizeProfile } from "./profile-text.ts";
 
-const wording: ProfileWording = {
-  employment: {
-    EMPLOYEE: "Employee",
-    INTERN: "Intern",
-    CIVIL_SERVANT: "Civil servant",
-    SELF_EMPLOYED: "Self-employed",
-    EMPLOYER: "Employer",
-  },
-  education: {
-    NONE: "None",
-    PUPIL: "Pupil",
-    APPRENTICE: "Apprentice",
-    DUAL_STUDENT: "Dual student",
-    STUDENT: "Student",
-  },
-  companySize: ({ min, max }) => (min === max ? `${min} staff` : `${min ?? 0}–${max ?? "∞"} staff`),
-  yes: "Yes",
-  no: "No",
-  unknown: "Unknown",
-  summary: {
-    publicSector: "Public sector",
-    jobSeeking: "Job-seeking",
-    retired: "Retired",
-    caringForRelatives: "Caring for relatives",
-  },
-};
+const german = createI18n("de").getFixedT("de", "profile");
+const english = createI18n("en").getFixedT("en", "profile");
 
 const employee: Profile = {
   employment: ["EMPLOYEE"],
@@ -44,7 +21,7 @@ describe("summarizeProfile", () => {
     ["Employee · 300 staff", employee],
     ["", {}],
     [
-      "Self-employed · Caring for relatives",
+      "Self-employed or freelancer · Caring for relatives",
       { employment: ["SELF_EMPLOYED"], caringForRelatives: true },
     ],
     [
@@ -59,8 +36,14 @@ describe("summarizeProfile", () => {
       },
     ],
   ])("returns '%s'", (summary, profile) => {
-    expect(summarizeProfile(profile, wording)).toBe(summary);
+    expect(summarizeProfile(profile, english)).toBe(summary);
   });
+});
+
+test("summarizeProfile and describeAnswer follow the language", () => {
+  expect(summarizeProfile(employee, german)).toBe("Angestellt · 300 Beschäftigte");
+  expect(describeAnswer(employee, "education", german)).toBe("Nichts davon");
+  expect(describeAnswer({}, "retired", german)).toBe("Nicht angegeben");
 });
 
 describe("describeAnswer", () => {
@@ -73,6 +56,19 @@ describe("describeAnswer", () => {
     ["employment", {}, "Unknown"],
     ["jobSeeking", {}, "Unknown"],
   ])("describes %s of %j as '%s'", (attribute, profile, answer) => {
-    expect(describeAnswer(profile, attribute, wording)).toBe(answer);
+    expect(describeAnswer(profile, attribute, english)).toBe(answer);
+  });
+});
+
+describe("a company size", () => {
+  test.each<[CompanySize, string, string]>([
+    [{ min: 1, max: 1 }, "1 beschäftigte Person", "1 staff member"],
+    [{ min: 1200, max: 1200 }, "1.200 Beschäftigte", "1,200 staff"],
+    [{ min: 10, max: 49 }, "10–49 Beschäftigte", "10–49 staff"],
+    [{ min: 250 }, "250 oder mehr Beschäftigte", "250 or more staff"],
+    [{ max: 9 }, "9 oder weniger Beschäftigte", "9 or fewer staff"],
+  ])("%j reads '%s' and '%s'", (companySize, inGerman, inEnglish) => {
+    expect(describeAnswer({ companySize }, "companySize", german)).toBe(inGerman);
+    expect(describeAnswer({ companySize }, "companySize", english)).toBe(inEnglish);
   });
 });
