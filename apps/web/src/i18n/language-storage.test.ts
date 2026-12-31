@@ -1,15 +1,9 @@
 import { afterEach, describe, expect, vi } from "vitest";
+import { blockStorage } from "#/testing/block-storage.ts";
 import { test } from "#/testing/test.ts";
 import { LANGUAGE_STORAGE_KEY, readStoredLanguage, storeLanguage } from "./language-storage.ts";
 
 afterEach(() => vi.restoreAllMocks());
-
-/** Lets every access to the storage throw, as a browser that blocks it does. */
-function blockStorage() {
-  vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
-    throw new DOMException("blocked", "SecurityError");
-  });
-}
 
 describe("readStoredLanguage", () => {
   test("returns the stored choice", () => {
