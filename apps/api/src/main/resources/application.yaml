@@ -51,3 +51,17 @@ legislation:
   embedding:
     # snowflake-arctic-embed2 expects questions to start with this. Chunks get no prefix.
     query-prefix: "query: "
+  # Its own Mistral client: nobody waits for it, so it may take longer than the chat (ADR 0014).
+  effect-extraction:
+    # The chat's EU endpoint.
+    base-url: ${spring.ai.mistralai.chat.base-url}
+    api-key: ${spring.ai.mistralai.api-key}
+    # Mistral Large 4, which always reasons.
+    model: mistral-large-4-0
+    # Reasoning counts too, so this is far more than the answer needs.
+    max-tokens: 32000
+    read-timeout: 10m
+    max-retries: 3
+    retry-delay: 5s
+    # A guess: the best size is still to be measured.
+    max-part-words: 3000

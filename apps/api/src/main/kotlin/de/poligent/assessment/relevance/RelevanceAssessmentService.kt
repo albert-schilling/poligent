@@ -1,6 +1,7 @@
 package de.poligent.assessment.relevance
 
 import de.poligent.legislation.KeyDocumentApi
+import de.poligent.legislation.Profile
 import de.poligent.legislation.SearchHit
 import org.springframework.ai.chat.client.AdvisorParams
 import org.springframework.ai.chat.client.ChatClient

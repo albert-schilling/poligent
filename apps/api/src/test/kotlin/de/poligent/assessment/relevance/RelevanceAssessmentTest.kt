@@ -12,6 +12,7 @@ import de.poligent.TestcontainersConfiguration
 import de.poligent.legislation.KeyDocumentApi
 import de.poligent.legislation.SearchHit
 import de.poligent.legislation.Source
+import de.poligent.legislation.effect.CHAT_PATH
 import io.micrometer.core.instrument.MeterRegistry
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.context.SpringBootTest
@@ -126,8 +127,6 @@ class StubKeyDocuments : KeyDocumentApi {
     override fun saveText(source: Source, sourceId: String, text: String) = Unit
 }
 
-private const val CHAT_PATH = "/v1/chat/completions"
-
 private val PROCEDURE_ID = UUID.fromString("01937a00-0000-7000-8000-000000000001")
 
 private val PASSAGE = SearchHit(
@@ -144,7 +143,10 @@ private val REQUEST =
     """
     {
       "question": "Ich bin in Rente und arbeite in Teilzeit weiter. Ändert sich etwas bei meinen Steuern?",
-      "profile": { "employment": ["EMPLOYEE"], "retired": true, "workingTime": "PART_TIME" }
+      "profile": {
+        "base": { "retired": true },
+        "work": { "employment": ["EMPLOYEE"], "workingTime": "PART_TIME" }
+      }
     }
     """
 

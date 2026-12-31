@@ -12,7 +12,7 @@ Status: draft. The expected answers still need a review by hand.
 
 Each case has:
 
-- `profile`: values for some [Profile attributes](../docs/research/profile-matching.md#profile-attributes-for-v1). A missing attribute means unknown.
+- `profile`: values for some [Profile attributes](../docs/research/profile-matching.md#profile-attributes-for-v1). They are grouped by category, as in the API. A missing attribute means unknown.
 - `question`: what the user asks, in German or English.
 - `procedure`: the Procedure the case is about, by its DIP ID.
 - `expected`: the expected answer:

@@ -48,19 +48,21 @@ flowchart LR
 
 Values that exclude each other share one single-choice attribute (`ENUM`). Values that can combine are a multiple-choice attribute (`ENUM_SET`) or separate yes/no attributes. So the structure itself rules out impossible Profiles, without extra exclusion rules.
 
-| Attribute              | Type       | Values                                                                                                   |
-| ---------------------- | ---------- | -------------------------------------------------------------------------------------------------------- |
-| `employment`           | `ENUM_SET` | `EMPLOYEE`, `INTERN`, `CIVIL_SERVANT`, `SELF_EMPLOYED`, `EMPLOYER`                                       |
-| `education`            | `ENUM`     | `NONE`, `PUPIL`, `APPRENTICE`, `DUAL_STUDENT`, `STUDENT`                                                 |
-| `job_seeking`          | `BOOLEAN`  | arbeitslos or arbeitsuchend; can come with a mini-job                                                    |
-| `retired`              | `BOOLEAN`  | Rentner/in or Pensionär/in; can come with work                                                           |
-| `working_time`         | `ENUM`     | `FULL_TIME`, `PART_TIME`, `MINI_JOB`                                                                     |
-| `fixed_term`           | `BOOLEAN`  | fixed-term contract                                                                                      |
-| `parent`               | `BOOLEAN`  | has children                                                                                             |
-| `caring_for_relatives` | `BOOLEAN`  |                                                                                                          |
-| `shift_work`           | `BOOLEAN`  | shift or night work                                                                                      |
-| `company_size`         | `NUMBER`   | staff count of the employer, or of one's own company for employers; the Profile holds a range, see below |
-| `birth_year`           | `NUMBER`   | Exact. Matching also derives `age` from it, so criteria can say `age LT 18`.                             |
+| Attribute              | Type       | Values                                                                                                   | Category  | Needs        |
+| ---------------------- | ---------- | -------------------------------------------------------------------------------------------------------- | --------- | ------------ |
+| `employment`           | `ENUM_SET` | `EMPLOYEE`, `INTERN`, `CIVIL_SERVANT`, `SELF_EMPLOYED`, `EMPLOYER`                                       | work      |              |
+| `education`            | `ENUM`     | `NONE`, `PUPIL`, `APPRENTICE`, `DUAL_STUDENT`, `STUDENT`                                                 | education |              |
+| `job_seeking`          | `BOOLEAN`  | arbeitslos or arbeitsuchend; can come with a mini-job                                                    | work      |              |
+| `retired`              | `BOOLEAN`  | Rentner/in or Pensionär/in; can come with work                                                           | base      |              |
+| `working_time`         | `ENUM`     | `FULL_TIME`, `PART_TIME`, `MINI_JOB`                                                                     | work      | `employment` |
+| `fixed_term`           | `BOOLEAN`  | fixed-term contract                                                                                      | work      | `employment` |
+| `parent`               | `BOOLEAN`  | has children                                                                                             | family    |              |
+| `caring_for_relatives` | `BOOLEAN`  |                                                                                                          | family    |              |
+| `shift_work`           | `BOOLEAN`  | shift or night work                                                                                      | work      | `employment` |
+| `company_size`         | `NUMBER`   | staff count of the employer, or of one's own company for employers; the Profile holds a range, see below | work      | `employment` |
+| `birth_year`           | `NUMBER`   | Exact. Matching also derives `age` from it, so criteria can say `age LT 18`.                             | base      |              |
+
+The form groups the fields by category, and shows an attribute that needs another one only once that has a value.
 
 Combinations: a working student is `education = STUDENT` with `employment = {EMPLOYEE}`, a pensioner with a mini-job `retired = true` with `employment = {EMPLOYEE}` and `working_time = MINI_JOB`.
 
@@ -95,9 +97,13 @@ Operators: `EQ`, `NEQ`, `CONTAINS`, `NOT_CONTAINS`, `GT`, `GTE`, `LT`, `LTE`. AN
 
 - "A or B": two Effects.
 - "11 to 49 staff": `company_size GT 10` and `company_size LT 50`.
-- "Businesses with up to 10 staff are exempt": flip the comparison, `company_size GT 10`.
+- "Businesses with up to 10 staff are exempt": flip the comparison, `employment CONTAINS EMPLOYER` and `company_size GT 10`.
 - "Not in the public sector": `sector NEQ PUBLIC`, once `sector` exists.
 - "Under 18": `age LT 18`, derived from `birth_year` on the day of matching.
+
+Our code stores Criteria that mean the same the same way, so they give one group: on yes/no attributes, `NEQ true` becomes `EQ false`. All numbers are whole, so `GT 10` becomes `GTE 11` and `LT 18` becomes `LTE 17`, also for `age`. This file keeps the wording of the laws.
+
+An attribute that depends on another one needs a Criterion on that one too: `company_size GTE 50` alone would match employees for an employer's duty. If it is missing, the Effect counts as not fully mapped.
 
 This is still to be checked by running the extraction on the 25 Labor-law procedures of term 21.
 

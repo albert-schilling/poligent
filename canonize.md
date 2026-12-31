@@ -176,3 +176,10 @@ Since 8c8224d (last canon update).
 - Source: docs/conventions/postgres.md
 - Topic: postgres.md (Rules)
 - Wording: Until the first deploy, a schema change edits the migration that creates the table, so each table reads in one place. Then reset the local database.
+
+## A second Spring AI chat model of the same provider
+
+- Status: open
+- Source: apps/api/src/main/kotlin/de/poligent/legislation/effect/EffectModel.kt, docs/conventions/kotlin-spring.md
+- Topic: kotlin-spring.md (Findings)
+- Wording: A second `MistralAiChatModel` bean switches off the one Spring AI sets up from the properties. For a second client with its own model or timeout, build it inside the class that uses it and don't publish it as a bean.

@@ -13,4 +13,5 @@ The Relevance assessment calls Mistral Medium 3.5 (`mistral-medium-2604`) on `ap
 
 - The app needs `MISTRAL_API_KEY`. Compose refuses to start without it. CI and tests set a dummy key, and tests answer Mistral's calls with WireMock.
 - Mistral Medium is not on Mistral's price page, so the cost per answer has to be read from the token counts Spring AI records.
+- Mistral retires Medium 3.5 on 2027-04-30 and names Large 4 as its replacement, so the chat needs a new model before then. The Effect extraction already runs on Large 4 ([ADR 0014](0014-effect-extraction-in-parts-with-mistral-large.md)).
 - A model change is one line in `application.yaml`, checked by the relevance eval.

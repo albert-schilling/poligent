@@ -2,12 +2,12 @@ package de.poligent.eval
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import de.poligent.TestcontainersConfiguration
-import de.poligent.assessment.relevance.Profile
 import de.poligent.assessment.relevance.RelevanceAssessment
 import de.poligent.assessment.relevance.RelevanceAssessmentService
 import de.poligent.assessment.relevance.Verdict.NOT_RELEVANT
 import de.poligent.assessment.relevance.Verdict.RELEVANT
 import de.poligent.ingestion.dip.DipBackfillService
+import de.poligent.legislation.Profile
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.context.SpringBootTest

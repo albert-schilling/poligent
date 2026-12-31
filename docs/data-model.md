@@ -1,6 +1,6 @@
 # Data model
 
-Status: draft. `V2__create_legislation_tables.sql` creates `procedures` (without `merged_into_id`), `procedure_steps`, `printed_papers`, `entries_into_force` and `chunks`. The other tables and columns are planned. Update this file in the same change as any schema change (Flyway migration).
+Status: draft. `V2__create_legislation_tables.sql` creates `procedures` (without `merged_into_id`), `procedure_steps`, `printed_papers`, `entries_into_force` and `chunks`. `V3__create_matching_tables.sql` creates `profile_attributes`, `affected_groups`, `affected_group_criteria` and `procedure_effects`. The other tables and columns are planned. Update this file in the same change as any schema change (Flyway migration).
 
 Each backend module owns its tables ([ADR 0005](adr/0005-modular-monolith-with-spring-modulith.md)). By default, no module reads or joins another module's tables, and there are no foreign keys between them. Exceptions need an ADR. Naming, IDs, value sets and constraints follow [conventions](conventions/postgres.md).
 
@@ -31,6 +31,7 @@ erDiagram
     affected_groups ||--o{ procedure_effects : "affected by"
     affected_groups ||--|{ affected_group_criteria : combines
     profile_attributes ||--o{ affected_group_criteria : "checked by"
+    profile_attributes |o--o{ profile_attributes : depends_on
 
     procedures {
         uuid id PK
@@ -101,6 +102,7 @@ erDiagram
         text pdf_url
         bool is_key_document
         text full_text
+        timestamptz effects_extracted_at
     }
     chunks {
         uuid id PK
@@ -115,7 +117,9 @@ erDiagram
     profile_attributes {
         uuid id PK
         text name UK
+        text category "BASE, WORK, EDUCATION, FAMILY"
         text type "ENUM, ENUM_SET, BOOLEAN, NUMBER"
+        uuid depends_on_id FK
     }
     affected_groups {
         uuid id PK
@@ -124,6 +128,7 @@ erDiagram
     affected_group_criteria {
         uuid affected_group_id PK
         uuid profile_attribute_id PK
+        bool is_age PK
         text operator PK
         text value PK
     }
@@ -259,18 +264,19 @@ Saving a Procedure replaces all its rows here, since a source only lists the cur
 
 A Printed paper linked from a Procedure step: bills, committee recommendations, Federal Council decisions and so on.
 
-| Column                | Meaning                                                                                                                                                                                                                                                                    |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                  | Our ID.                                                                                                                                                                                                                                                                    |
-| `source`, `source_id` | Source and the source's document ID. Unique together.                                                                                                                                                                                                                      |
-| `source_type`         | The source's document type, stored raw, for example "Gesetzentwurf".                                                                                                                                                                                                       |
-| `document_type`       | Our type, mapped from `source_type`: `BILL`, `COMMITTEE_RECOMMENDATION`, `AMENDMENT`, `STATEMENT`, `DECISION` or `OTHER`. The UI shows papers by this type.                                                                                                                |
-| `document_number`     | The official number, for example "21/3207" (Parliament) or "553/25" (Federal Council).                                                                                                                                                                                     |
-| `chamber`             | Chamber that published it.                                                                                                                                                                                                                                                 |
-| `published_on`        | Publication date printed on the paper.                                                                                                                                                                                                                                     |
-| `pdf_url`             | Link to the official PDF.                                                                                                                                                                                                                                                  |
-| `is_key_document`     | We analyse its full text: it is Parliament's Bill or Committee recommendation. Other papers are only listed with their link.                                                                                                                                               |
-| `full_text`           | The full text from the source, only for Key documents. For DIP, its text endpoint, which already joins words that the PDF hyphenates at line ends. It is the source for `chunks` and Effect extraction, and the reference for checking that cited passages exist verbatim. |
+| Column                 | Meaning                                                                                                                                                                                                                                                                    |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                   | Our ID.                                                                                                                                                                                                                                                                    |
+| `source`, `source_id`  | Source and the source's document ID. Unique together.                                                                                                                                                                                                                      |
+| `source_type`          | The source's document type, stored raw, for example "Gesetzentwurf".                                                                                                                                                                                                       |
+| `document_type`        | Our type, mapped from `source_type`: `BILL`, `COMMITTEE_RECOMMENDATION`, `AMENDMENT`, `STATEMENT`, `DECISION` or `OTHER`. The UI shows papers by this type.                                                                                                                |
+| `document_number`      | The official number, for example "21/3207" (Parliament) or "553/25" (Federal Council).                                                                                                                                                                                     |
+| `chamber`              | Chamber that published it.                                                                                                                                                                                                                                                 |
+| `published_on`         | Publication date printed on the paper.                                                                                                                                                                                                                                     |
+| `pdf_url`              | Link to the official PDF.                                                                                                                                                                                                                                                  |
+| `is_key_document`      | We analyse its full text: it is Parliament's Bill or Committee recommendation. Other papers are only listed with their link.                                                                                                                                               |
+| `full_text`            | The full text from the source, only for Key documents. For DIP, its text endpoint, which already joins words that the PDF hyphenates at line ends. It is the source for `chunks` and Effect extraction, and the reference for checking that cited passages exist verbatim. |
+| `effects_extracted_at` | When the Effects were extracted from `full_text`. Empty until then, and again when `full_text` changes, no Procedure cites the document anymore or it is no longer a Key document. A Key document can have no Effects, so missing rows in `procedure_effects` don't tell.  |
 
 A Printed paper isn't tied to one Procedure: it is linked through steps, and one paper can be cited by steps of several Procedures.
 
@@ -305,15 +311,17 @@ Whom a Procedure affects, and how ([ADR 0008](adr/0008-normalized-affected-group
 
 #### `profile_attributes`
 
-The kinds of facts a Profile can hold. Filled by a Flyway migration. At startup, the backend checks the table against the Kotlin attribute list and refuses to start if they differ. Allowed values of `ENUM` and `ENUM_SET` attributes are checked in Kotlin.
+The kinds of facts a Profile can hold. Filled by a Flyway migration. In Kotlin, the list is `Profile` flattened: each property of its nested classes is one attribute. At startup, the backend checks the table against that list and refuses to start if they differ. Allowed values of `ENUM` and `ENUM_SET` attributes are checked in Kotlin.
 
-| Column | Meaning                                                                                                                |
-| ------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `id`   | Our ID.                                                                                                                |
-| `name` | For example `employment` or `company_size`. Unique.                                                                    |
-| `type` | `ENUM` (pick one), `ENUM_SET` (pick several), `BOOLEAN` (yes or no) or `NUMBER` (a number, or a range in the Profile). |
+| Column          | Meaning                                                                                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | Our ID.                                                                                                                                                        |
+| `name`          | For example `employment` or `company_size`. Unique.                                                                                                            |
+| `type`          | `ENUM` (pick one), `ENUM_SET` (pick several), `BOOLEAN` (yes or no) or `NUMBER` (a number, or a range in the Profile).                                         |
+| `category`      | The nested class of `Profile` that holds it: `BASE`, `WORK`, `EDUCATION` or `FAMILY`. The form groups its fields by it.                                        |
+| `depends_on_id` | The attribute that needs a value before this one makes sense, for example `employment` for `company_size`. The form hides the field until then. Usually empty. |
 
-`age` is not an attribute of its own: the Profile stores `birth_year`, and matching derives the age on the day it runs. Criteria can use either, for example `age LT 18` or `birth_year LT 1964`.
+`age` is not an attribute of its own: the Profile stores `birth_year`, and matching derives the age on the day it runs. Criteria can use either, for example `age LTE 17` or `birth_year LTE 1963`. A Criterion on the age points to `birth_year` and has `is_age` set.
 
 The backend serves the attribute list (types, allowed values, labels) through the API. The frontend builds the Profile form from it, and the backend rejects Profiles that don't fit it.
 
@@ -321,35 +329,40 @@ The backend serves the attribute list (types, allowed values, labels) through th
 
 An Affected group is a unique set of Criteria, joined by AND. Each row of the link table is one Criterion of the group. Groups never change: different criteria make a different group.
 
-| Column                         | Meaning                                                                                                                                                                                                                                                                           |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `affected_groups.id`           | Our ID.                                                                                                                                                                                                                                                                           |
-| `affected_groups.criteria_key` | The group's criteria as one canonical text: each `profile_attribute_id operator value`, sorted and joined. Unique, so each set exists once. A database can't enforce uniqueness of a set of rows in a link table, so this key does it. Written once, together with the link rows. |
-| `profile_attribute_id`         | The attribute the Criterion checks.                                                                                                                                                                                                                                               |
-| `operator`                     | `EQ`, `NEQ` (for `ENUM`, `BOOLEAN`, `NUMBER`), `CONTAINS`, `NOT_CONTAINS` (for `ENUM_SET`), `GT`, `GTE`, `LT`, `LTE` (for `NUMBER`).                                                                                                                                              |
-| `value`                        | The value to compare with, in canonical text form, for example `EMPLOYER`, `true` or `50`.                                                                                                                                                                                        |
+| Column                         | Meaning                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `affected_groups.id`           | Our ID.                                                                                                                                                                                                                                                                                                                       |
+| `affected_groups.criteria_key` | The group's criteria as one canonical text: each `profile_attribute_id operator value`, with `age` after the ID if `is_age` is set, sorted and joined. Unique, so each set exists once. A database can't enforce uniqueness of a set of rows in a link table, so this key does it. Written once, together with the link rows. |
+| `profile_attribute_id`         | The attribute the Criterion checks. An attribute in use can't be deleted.                                                                                                                                                                                                                                                     |
+| `is_age`                       | The Criterion compares the age derived from `birth_year` instead of the year itself.                                                                                                                                                                                                                                          |
+| `operator`                     | `EQ`, `NEQ` (for `ENUM`, `BOOLEAN`, `NUMBER`), `CONTAINS`, `NOT_CONTAINS` (for `ENUM_SET`), `GT`, `GTE`, `LT`, `LTE` (for `NUMBER`).                                                                                                                                                                                          |
+| `value`                        | The value to compare with, in canonical text form, for example `EMPLOYER`, `true` or `50`.                                                                                                                                                                                                                                    |
 
-A group can have two Criteria on the same attribute, for example `company_size GT 10` and `company_size LT 50`. Groups that no Effect points to anymore are deleted. Renaming an allowed value means one `UPDATE` on `value` plus recomputing the affected keys, in the same migration.
+A group can have two Criteria on the same attribute, for example `company_size GTE 11` and `company_size LTE 49`. Criteria that mean the same are stored the same way, so they give one group: `NEQ true` becomes `EQ false`, and as all numbers are whole, `GT 10` becomes `GTE 11` and `LT 50` becomes `LTE 49`. Groups that no Effect points to anymore are deleted. Renaming an allowed value means one `UPDATE` on `value` plus recomputing the affected keys, in the same migration.
 
 #### `procedure_effects`
 
 How one Procedure affects one Affected group, extracted by the LLM from one Key document ([ADR 0007](adr/0007-llm-scope-classifier-and-affected-groups.md)). A Procedure can have several Effects, also several on the same group.
 
-| Column                    | Meaning                                                                                                                                                                                                                                                                      |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                      | Our ID.                                                                                                                                                                                                                                                                      |
-| `procedure_id`            | The Procedure.                                                                                                                                                                                                                                                               |
-| `printed_paper_id`        | The Key document it was extracted from.                                                                                                                                                                                                                                      |
-| `affected_group_id`       | Whom it affects.                                                                                                                                                                                                                                                             |
-| `addressee_quote`         | Whom the law addresses, quoted verbatim from the Key document, for example "Arbeitnehmerinnen und Arbeitnehmer". Checked like `cited_passage`.                                                                                                                               |
-| `effect`                  | How the Procedure affects them, in one or two sentences.                                                                                                                                                                                                                     |
-| `impact_level`            | Impact level: `HIGH`, `MEDIUM` or `LOW`.                                                                                                                                                                                                                                     |
-| `is_fully_mapped`         | False if the law addresses a narrower group than our attributes can express, for example minimum-wage earners when the Profile has no wage. Then a Profile matches at most `POSSIBLY`.                                                                                       |
-| `cited_passage`           | The verbatim passage from the Key document that shows the Effect. Required.                                                                                                                                                                                                  |
-| `model`, `prompt_version` | Which model and prompt produced the row.                                                                                                                                                                                                                                     |
-| `attributes_version`      | A hash of the attribute list (names, types, allowed values) the extraction used, computed at startup. A changed hash tells us the attribute list changed, not the prompt, so only the Effects that use the changed attributes, or are not fully mapped, are extracted again. |
+| Column                    | Meaning                                                                                                                                                                                                                                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                      | Our ID.                                                                                                                                                                                                                                                                                       |
+| `procedure_id`            | The Procedure.                                                                                                                                                                                                                                                                                |
+| `printed_paper_id`        | The Key document it was extracted from.                                                                                                                                                                                                                                                       |
+| `affected_group_id`       | Whom it affects.                                                                                                                                                                                                                                                                              |
+| `addressee_quote`         | Whom the law addresses, quoted verbatim from the Key document, for example "Arbeitnehmerinnen und Arbeitnehmer". The whole sentence if the LLM's words aren't verbatim in it.                                                                                                                 |
+| `effect`                  | How the Procedure affects them, in one or two sentences. In German.                                                                                                                                                                                                                           |
+| `impact_level`            | Impact level: `HIGH`, `MEDIUM` or `LOW`.                                                                                                                                                                                                                                                      |
+| `is_fully_mapped`         | False if the law addresses a narrower group than our attributes can express, for example minimum-wage earners when the Profile has no wage, or if a Criterion lacks one on the attribute it depends on. Then a Profile matches at most `POSSIBLY`.                                            |
+| `cited_passage`           | The passage from the Key document that shows the Effect: up to three consecutive sentences. The LLM names them by number and our code copies them, so they are verbatim except for joined line breaks and line-end hyphens. Required.                                                         |
+| `model`, `prompt_version` | Which model and prompt produced the row. The version is a hash of the prompt without the attribute list, the answer's JSON schema and the part size.                                                                                                                                          |
+| `attributes_version`      | A hash of the attribute list (names, types, dependencies, allowed values) the extraction used, computed from the code. A changed hash tells us the attribute list changed, not the prompt, so only the Effects that use the changed attributes, or are not fully mapped, are extracted again. |
 
-When a Key document is extracted again, its Effects are replaced in one transaction. If the new result fails a check, the old one stays.
+When a Key document is extracted again, its Effects are replaced in one transaction. If the extraction fails, the old ones stay. If the text changed while the LLM read it, nothing is stored and the next run reads the new text. If several Procedures cite the document, each gets its own row per Effect.
+
+A source can change later which Procedure cites which document. So each run first brings the Effects in line, without asking the LLM: a Procedure that now cites an extracted document gets copies of its Effects, and Effects are deleted if their Procedure no longer cites the document or it is no longer a Key document. A document that no Procedure cites anymore, or that is no longer a Key document, counts as not extracted, so it is extracted again if it comes back.
+
+Deleting a Procedure or a Printed paper deletes its Effects. `printed_paper_id` and `affected_group_id` have indexes, because an extraction deletes the document's old Effects and then the groups no Effect points to.
 
 ## `ingestion` module
 

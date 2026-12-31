@@ -25,11 +25,17 @@ class KeyDocumentRepository(private val jdbc: JdbcClient) {
         .query { rs, _ -> rs.getString("source_id") }
         .list()
 
-    /** Returns the Printed paper's ID, or null if we don't know it. */
+    /**
+     * Returns the Printed paper's ID, or null if we don't know it. The Effects of a changed text
+     * have to be extracted again.
+     */
     fun saveText(source: Source, sourceId: String, text: String): UUID? = jdbc
         .sql(
             """
-            update printed_papers set full_text = :text
+            update printed_papers set
+                full_text = :text,
+                effects_extracted_at =
+                    case when full_text = :text then effects_extracted_at end
             where source = :source and source_id = :sourceId
             returning id
             """,

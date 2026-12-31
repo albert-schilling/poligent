@@ -129,7 +129,7 @@ The few facts about a person's situation that we use to judge relevance: values 
 _Avoid_: User, account, persona
 
 **Profile attribute**:
-One kind of fact a Profile can hold, with a type: pick one, pick several, yes or no, or a number. We define the list, for example Employment, Education, company size, job-seeking, retired or caring for relatives. The LLM may only describe Affected groups with these.
+One kind of fact a Profile can hold, with a type: pick one, pick several, yes or no, or a number. We define the list, for example Employment, Education, company size, job-seeking, retired or caring for relatives. Each belongs to a category (base, work, education or family), and some only make sense once another has a value: company size needs an Employment. The LLM may only describe Affected groups with these, and with the age, which follows from the birth year.
 _Avoid_: Trait, condition, Circumstance, field
 
 **Employment**:
@@ -155,6 +155,10 @@ _Avoid_: Target group, audience
 **Effect**:
 How one Procedure affects one Affected group, extracted once per Key document, not per person: what changes for them, its Impact level, the passage that shows it and a quote of whom the law addresses. It exists whenever the law text changes a right, duty, entitlement or protection of the group, directly or through someone else's duty. Economic consequences the text doesn't state are not Effects. It is not fully mapped if the law addresses a narrower group than our Profile attributes can express.
 _Avoid_: Impact (ambiguous with Impact level), consequence
+
+**Effect extraction**:
+The LLM step that reads each Key document once, part by part, and lists its Effects.
+_Avoid_: Analysis
 
 **Match**:
 The result of comparing a Profile with an Affected group, in code and without an LLM: yes, possibly or no. "Possibly" if the Profile lacks a value the group needs, if its range spans a threshold, or if the Effect isn't fully mapped.
