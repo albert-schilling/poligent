@@ -239,3 +239,10 @@ Since 8c8224d (last canon update).
 - Source: apps/web/tsconfig.json, docs/conventions/typescript.md
 - Topic: typescript.md (Findings)
 - Wording: With pnpm and `declaration: true`, stories fail with TS2883 (the inferred type can't be named) unless the project loads a type of the `storybook` package. Add `storybook/test` to `types` in the tsconfig, and include `.storybook/**/*`: a bare `.storybook` matches nothing.
+
+## Docker base images by version and digest
+
+- Status: open
+- Source: apps/api/Dockerfile, apps/web/Dockerfile, .github/dependabot.yml, tools/node-version.test.mjs, docs/conventions/general.md, docs/conventions/github.md
+- Topic: general.md (Dependencies), github.md (Dependabot)
+- Wording: Each `FROM` in a Dockerfile names an exact version tag, at least 7 days old, and the digest of the multi-platform index (`node:26.15.0-slim@sha256:…`). A tag can be moved to another image, a digest can't. Dependabot updates both together. It can't tell nginx's stable line from mainline, so it ignores nginx minors and majors, and it ignores JDK majors, because the build toolchain and the CI setup have to change with them. A test compares the Node image's version with `.node-version`, which Dependabot doesn't update.
