@@ -55,6 +55,8 @@ create table printed_papers (
     is_key_document boolean not null,
     -- The full text of a Key document, from the source.
     full_text text,
+    -- When the Effects were extracted from full_text. A document can have none, so their rows can't tell.
+    effects_extracted_at timestamptz,
 
     unique (source, source_id)
 );
