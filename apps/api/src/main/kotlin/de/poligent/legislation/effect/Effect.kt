@@ -44,22 +44,36 @@ internal fun groundEffects(answer: ModelEffects, part: DocumentPart): List<Effec
             effect = effect.effect.trim(),
             impactLevel = effect.impactLevel,
             citedPassage = passage,
-            provision = effect.provision?.takeIf { it.isNotBlank() },
+            provision = effect.provision?.takeIf { it.any(Char::isLetterOrDigit) },
         )
     }
 
 /**
- * Merges Effects that several parts of a document describe: those on the same group, equally
- * mapped, that change the same section of a law or read the same. Keeps the one with the highest
- * Impact level, and of those the first.
+ * Merges Effects that several [parts] of a document describe: those on the same group, equally
+ * mapped, that change the same section of a law or read the same. Effects of one part are never
+ * merged, because the LLM lists each change once per part. So the strongest of a part is a
+ * duplicate of the strongest of another part, the second strongest of the second strongest, and
+ * so on. Keeps the one with the highest Impact level, and of those the first.
  */
-internal fun mergeDuplicates(effects: List<Effect>): List<Effect> = effects
-    .groupBy { Triple(it.criteria, it.isFullyMapped, comparable(it.provision ?: it.effect)) }
+internal fun mergeDuplicates(parts: List<List<Effect>>): List<Effect> = parts
+    .flatMap { part ->
+        part.groupBy(::changeKey).flatMap { (key, effects) ->
+            effects.sortedBy { it.impactLevel }.mapIndexed { rank, effect -> key to rank to effect }
+        }
+    }.groupBy({ it.first }, { it.second })
     .values
     .map { duplicates -> duplicates.minBy { it.impactLevel } }
 
-/** Only letters and digits, so "§14 TzBfG" and "§ 14 TzBfG" are the same. */
-private fun comparable(text: String) = text.lowercase().filter { it.isLetterOrDigit() }
+/** What Effects of different parts must share to be the same change. */
+private fun changeKey(effect: Effect) =
+    Triple(effect.criteria, effect.isFullyMapped, comparable(effect.provision ?: effect.effect))
+
+/**
+ * Only the words and numbers, so "§14 TzBfG" and "§ 14 TzBfG" are the same, but "§§ 1, 4 TzBfG" is
+ * another.
+ */
+private fun comparable(text: String) =
+    text.lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim()
 
 /** The Criterion with its value in canonical form, or null if the attributes don't allow it. */
 private fun validCriterion(criterion: ModelCriterion): Criterion? {

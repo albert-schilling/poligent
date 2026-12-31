@@ -44,7 +44,7 @@ class EffectExtractionService(
      */
     private fun extract(document: KeyDocument): List<Effect> {
         val parts = documentParts(document.text, properties.maxPartWords)
-        val effects = parts.flatMapIndexed { index, part ->
+        val effects = parts.mapIndexed { index, part ->
             val answer = model.effects(document, part, index + 1, parts.size)
             val grounded = groundEffects(answer, part)
             val dropped = answer.effects.size - grounded.size

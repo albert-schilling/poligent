@@ -5,7 +5,7 @@ import de.poligent.legislation.effect.ImpactLevel.LOW
 import de.poligent.legislation.effect.Operator.CONTAINS
 import de.poligent.legislation.effect.Operator.EQ
 import de.poligent.legislation.effect.Operator.GT
-import de.poligent.legislation.effect.Operator.LT
+import de.poligent.legislation.effect.Operator.LTE
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
@@ -85,7 +85,7 @@ class EffectTest {
                 criteria = listOf(
                     ModelCriterion("education", EQ, "pupil"),
                     ModelCriterion("parent", EQ, "True"),
-                    ModelCriterion("age", LT, " 018"),
+                    ModelCriterion("age", LTE, " 017"),
                 ),
             ),
         ).single()
@@ -94,7 +94,7 @@ class EffectTest {
             setOf(
                 Criterion("education", EQ, "PUPIL"),
                 Criterion("parent", EQ, "true"),
-                Criterion("age", LT, "18"),
+                Criterion("age", LTE, "17"),
             ),
             effect.criteria,
         )
@@ -102,13 +102,11 @@ class EffectTest {
     }
 
     @Test
-    fun `merges Effects on the same group and section, and keeps the strongest`() {
-        val merged = mergeDuplicates(
-            ground(
-                effect(text = "Der Lohn steigt.", provision = "§ 1 MiLoG", impactLevel = LOW),
-                effect(text = "Es gibt mehr Lohn.", provision = "§1 MiLoG", impactLevel = HIGH),
-                effect(text = "Der Lohn steigt auf 15 Euro.", provision = "§ 1 MiLoG"),
-            ),
+    fun `merges Effects of several parts on the same group and section, and keeps the strongest`() {
+        val merged = merge(
+            effect(text = "Der Lohn steigt.", provision = "§ 1 MiLoG", impactLevel = LOW),
+            effect(text = "Es gibt mehr Lohn.", provision = "§1 MiLoG", impactLevel = HIGH),
+            effect(text = "Der Lohn steigt auf 15 Euro.", provision = "§ 1 MiLoG"),
         )
 
         assertEquals(listOf("Es gibt mehr Lohn."), merged.map { it.effect })
@@ -116,12 +114,10 @@ class EffectTest {
 
     @Test
     fun `merges Effects without a section only if they read the same`() {
-        val merged = mergeDuplicates(
-            ground(
-                effect(text = "Der Lohn steigt."),
-                effect(text = "Der Lohn steigt"),
-                effect(text = "Der Urlaub wird länger."),
-            ),
+        val merged = merge(
+            effect(text = "Der Lohn steigt."),
+            effect(text = "Der Lohn steigt"),
+            effect(text = "Der Urlaub wird länger."),
         )
 
         assertEquals(
@@ -134,17 +130,58 @@ class EffectTest {
     fun `keeps Effects apart that differ in group, section or mapping`() {
         val employer = listOf(ModelCriterion("employment", CONTAINS, "EMPLOYER"))
 
-        val merged = mergeDuplicates(
-            ground(
-                effect(provision = "§ 1 MiLoG"),
-                effect(provision = "§ 2 MiLoG"),
-                effect(provision = "§ 1 MiLoG", criteria = employer),
-                effect(provision = "§ 1 MiLoG", fullyMapped = false),
-            ),
+        val merged = merge(
+            effect(provision = "§ 1 MiLoG"),
+            effect(provision = "§ 2 MiLoG"),
+            effect(provision = "§ 1 MiLoG", criteria = employer),
+            effect(provision = "§ 1 MiLoG", fullyMapped = false),
         )
 
         assertEquals(4, merged.size)
     }
+
+    @Test
+    fun `keeps the numbers of a section apart`() {
+        val merged = merge(
+            effect(provision = "§§ 1, 4 TzBfG"),
+            effect(provision = "§ 14 TzBfG"),
+            effect(provision = "§ 14a GG"),
+            effect(provision = "§ 14 AGG"),
+        )
+
+        assertEquals(4, merged.size)
+    }
+
+    @Test
+    fun `treats a section without a letter or digit as none`() {
+        val merged = merge(
+            effect(text = "Der Lohn steigt.", provision = "-"),
+            effect(text = "Der Urlaub wird länger.", provision = "§"),
+        )
+
+        assertEquals(listOf(null, null), merged.map { it.provision })
+    }
+
+    @Test
+    fun `never merges Effects of one part`() {
+        val summary = ground(effect(text = "Es ändert sich viel.", provision = "§ 1 MiLoG"))
+        val lawText = ground(
+            effect(text = "Der Bericht entfällt.", provision = "§ 1 MiLoG", impactLevel = LOW),
+            effect(text = "Der Lohn steigt.", provision = "§ 1 MiLoG", impactLevel = HIGH),
+        )
+
+        assertEquals(
+            listOf("Der Lohn steigt.", "Der Bericht entfällt."),
+            mergeDuplicates(listOf(lawText)).map { it.effect },
+        )
+        assertEquals(
+            listOf("Es ändert sich viel.", "Der Bericht entfällt."),
+            mergeDuplicates(listOf(summary, lawText)).map { it.effect },
+        )
+    }
+
+    /** Merges Effects that each come from a part of their own. */
+    private fun merge(vararg effects: ModelEffect) = mergeDuplicates(effects.map { ground(it) })
 
     private fun ground(vararg effects: ModelEffect) =
         groundEffects(ModelEffects(effects.toList()), part)

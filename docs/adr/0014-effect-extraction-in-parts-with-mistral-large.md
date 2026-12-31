@@ -5,7 +5,7 @@ The Effect extraction ([ADR 0007](0007-llm-scope-classifier-and-affected-groups.
 - **Model.** Large 4 always reasons, which was too slow for the chat, but nobody waits for the extraction. It costs less per token than Medium 3.5, which Mistral retires on 2027-04-30.
 - **Parts.** Some Key documents have over 100,000 tokens. On long documents, models mostly leave out whole entries, so we would miss Affected groups. A part ends at a heading, or between sentences if a section is too long. It holds up to 3,000 words, a guess the eval (#84) has to check.
 - **Quotes.** The LLM names sentences by number and our code copies them, as in the chat. So every quote is verbatim, but it can still fail to support the Effect. The eval checks that too.
-- **Duplicates.** A Bill says the same thing in its summary, its law text and its explanation. Our code merges Effects on the same Affected group, equally mapped, that change the same section of a law, and keeps the one with the highest Impact level. Without a section, only Effects that read the same are merged.
+- **Duplicates.** A Bill says the same thing in its summary, its law text and its explanation. Our code merges Effects of different parts on the same Affected group, equally mapped, that change the same section of a law, and keeps the one with the highest Impact level. Without a section, only Effects that read the same are merged. Effects of one part are never merged: the LLM lists each change once per part, so they are different changes. If two parts list several changes to one section, they are paired by Impact level.
 - **All or nothing.** If one part fails or its answer is cut off, nothing of the document is stored, and the next run tries it again.
 
 ## Considered Options
