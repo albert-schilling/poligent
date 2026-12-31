@@ -1,8 +1,8 @@
 # Web image. Build from the repo root:
 #   docker build -f apps/web/Dockerfile .
 
-# Stage 1: build the static files with Vite.
-FROM node:26-slim AS build
+# Stage 1: build the static files with Vite, on the Node version in .node-version.
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
 WORKDIR /src
 
 # Workspace manifests first, so the install layer stays cached.
@@ -18,7 +18,7 @@ COPY apps/web/ apps/web/
 RUN pnpm --filter @poligent/web exec vite build
 
 # Stage 2: serve them with nginx, which also forwards backend calls.
-FROM nginx:stable-alpine
+FROM nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/apps/web/dist /usr/share/nginx/html
 EXPOSE 80

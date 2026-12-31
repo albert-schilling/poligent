@@ -20,6 +20,8 @@ CI workflows and Dependabot.
 - `cooldown: default-days: 7` enforces the minimum release age. Security updates ignore the cooldown.
 - Minor and patch updates are grouped per ecosystem. Majors get their own PR.
 - `github-actions` covers `/` and `/.github/actions/*`: composite actions need their own folder entry.
+- Dependabot updates a base image's tag and digest together. It ignores new minors and majors of nginx, because it can't tell stable from mainline, and new JDK majors. Move those by hand.
+- A Dependabot PR that updates the Node image fails until `.node-version` has the same version. Change it in that PR.
 - Ignore what another tool updates: Nx minors and majors (`nx migrate`, see [nx-monorepo](nx-monorepo.md)).
 
 ## Findings

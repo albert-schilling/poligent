@@ -176,3 +176,10 @@ Since 8c8224d (last canon update).
 - Source: docs/conventions/postgres.md
 - Topic: postgres.md (Rules)
 - Wording: Until the first deploy, a schema change edits the migration that creates the table, so each table reads in one place. Then reset the local database.
+
+## Docker base images by version and digest
+
+- Status: open
+- Source: apps/api/Dockerfile, apps/web/Dockerfile, .github/dependabot.yml, tools/node-version.test.mjs, docs/conventions/general.md, docs/conventions/github.md
+- Topic: general.md (Dependencies), github.md (Dependabot)
+- Wording: Each `FROM` in a Dockerfile names an exact version tag, at least 7 days old, and the digest of the multi-platform index (`node:26.15.0-slim@sha256:…`). A tag can be moved to another image, a digest can't. Dependabot updates both together. It can't tell nginx's stable line from mainline, so it ignores nginx minors and majors. A test compares the Node image's version with `.node-version`, which Dependabot doesn't update.

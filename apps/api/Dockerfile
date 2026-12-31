@@ -2,7 +2,7 @@
 #   docker build -f apps/api/Dockerfile .
 
 # Stage 1: build the runnable jar with the full JDK.
-FROM eclipse-temurin:25-jdk-noble AS build
+FROM eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:4b8048a40721206a8880e8cd3a6a699fb3d94be4afb5c8ff587bbd8b303149a1 AS build
 WORKDIR /src
 
 # Gradle wrapper and settings first, so this layer stays cached.
@@ -13,7 +13,7 @@ COPY apps/api/ apps/api/
 RUN ./gradlew :api:bootJar --no-daemon
 
 # Stage 2: run it on the smaller JRE, without build tools or sources.
-FROM eclipse-temurin:25-jre-noble
+FROM eclipse-temurin:25.0.5.1_2-jre-noble@sha256:e1f573688f5faf6da5726c0edc3a52bfd8b160f512532ba3aa5a37a79d5c9ffb
 WORKDIR /app
 COPY --from=build /src/apps/api/build/libs/*.jar app.jar
 
