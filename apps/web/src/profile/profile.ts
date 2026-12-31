@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+/** Checks one way a person works. */
 const employmentSchema = z.enum([
   "EMPLOYEE",
   "INTERN",
@@ -8,15 +9,17 @@ const employmentSchema = z.enum([
   "EMPLOYER",
 ]);
 
+/** Checks a stage of education. */
 const educationSchema = z.enum(["NONE", "PUPIL", "APPRENTICE", "DUAL_STUDENT", "STUDENT"]);
 
-const staffCountSchema = z.int().nonnegative();
+/** Checks one bound of a company size. */
+const staffCountSchema = z.int().positive();
 
 /** Checks a company size: at least one bound, and `min` not above `max`. */
 export const companySizeSchema = z
   .object({ min: staffCountSchema.exactOptional(), max: staffCountSchema.exactOptional() })
   .refine(({ min, max }) => min !== undefined || max !== undefined)
-  .refine(({ min = 0, max = Infinity }) => min <= max);
+  .refine(({ min = 1, max = Infinity }) => min <= max);
 
 /** Checks a Profile. Every attribute may be missing, which means unknown. */
 export const profileSchema = z.object({

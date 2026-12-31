@@ -48,7 +48,7 @@ describe("summarizeProfile", () => {
       { employment: ["SELF_EMPLOYED"], caringForRelatives: true },
     ],
     [
-      "Employee · Intern · Student · 10–49 staff · Public sector · Job-seeking · Retired",
+      "Employee, Intern · Student · 10–49 staff · Public sector · Job-seeking · Retired",
       {
         employment: ["EMPLOYEE", "INTERN"],
         education: "STUDENT",

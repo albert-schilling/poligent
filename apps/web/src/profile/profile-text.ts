@@ -1,5 +1,6 @@
 import type { CompanySize, Education, Employment, Profile, ProfileAttribute } from "./profile.ts";
 
+/** The Profile attributes that are answered with yes or no. */
 type YesNoAttribute = Exclude<ProfileAttribute, "employment" | "education" | "companySize">;
 
 /** The wording for a Profile in one language. */
@@ -16,10 +17,10 @@ export type ProfileWording = {
 
 /** Returns the Profile in one line, such as "Employee · 300 staff". It leaves out "no", "none" and unknown. */
 export function summarizeProfile(profile: Profile, wording: ProfileWording): string {
-  const { employment = [], education, companySize } = profile;
+  const { employment, education, companySize } = profile;
 
   return [
-    ...employment.map((value) => wording.employment[value]),
+    employment && describeEmployment(employment, wording),
     education && education !== "NONE" && wording.education[education],
     companySize && wording.companySize(companySize),
     profile.publicSector && wording.summary.publicSector,
@@ -41,7 +42,7 @@ export function describeAnswer(
 
   switch (attribute) {
     case "employment":
-      return profile[attribute].map((value) => wording.employment[value]).join(", ");
+      return describeEmployment(profile[attribute], wording);
     case "education":
       return wording.education[profile[attribute]];
     case "companySize":
@@ -49,4 +50,9 @@ export function describeAnswer(
     default:
       return profile[attribute] ? wording.yes : wording.no;
   }
+}
+
+/** Lists the ways a person works, such as "Employee, Intern". */
+function describeEmployment(employment: Employment[], wording: ProfileWording): string {
+  return employment.map((value) => wording.employment[value]).join(", ");
 }

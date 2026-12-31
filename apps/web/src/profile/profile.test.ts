@@ -32,19 +32,24 @@ describe("profileSchema", () => {
 });
 
 describe("companySizeSchema", () => {
-  test.each([{ min: 0, max: 0 }, { min: 10, max: 49 }, { min: 1000 }, { max: 9 }])(
+  test.each([{ min: 1, max: 1 }, { min: 10, max: 49 }, { min: 1000 }, { max: 9 }])(
     "accepts %j",
     (size) => {
       expect(companySizeSchema.safeParse(size).success).toBe(true);
     },
   );
 
-  test.each([{}, { min: 50, max: 10 }, { min: -1 }, { min: 1.5 }, { min: Number.NaN }])(
-    "rejects %j",
-    (size) => {
-      expect(companySizeSchema.safeParse(size).success).toBe(false);
-    },
-  );
+  test.each([
+    {},
+    { min: 50, max: 10 },
+    { min: 0 },
+    { max: 0 },
+    { min: -1 },
+    { min: 1.5 },
+    { min: Number.NaN },
+  ])("rejects %j", (size) => {
+    expect(companySizeSchema.safeParse(size).success).toBe(false);
+  });
 });
 
 describe("changeProfile", () => {

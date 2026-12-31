@@ -4,14 +4,19 @@ import { type Profile, type ProfileChanges, changeProfile, profileSchema } from 
 /** The `localStorage` key that holds the Profile. */
 export const PROFILE_STORAGE_KEY = "poligent.profile";
 
-/** Raise it when stored Profiles no longer fit the schema. Older ones are then dropped. */
+/** Raise it when stored Profiles no longer fit the schema. Older ones are then removed at startup. */
 const SCHEMA_VERSION = 1;
 
+/** Checks what `localStorage` holds: a Profile with the current schema version. */
 const storedProfileSchema = z.object({
   version: z.literal(SCHEMA_VERSION),
   profile: profileSchema,
 });
 
+/** Checks for data that a newer version of the app stored. */
+const newerVersionSchema = z.object({ version: z.number().gt(SCHEMA_VERSION) });
+
+/** The functions to call after every change. */
 const listeners = new Set<() => void>();
 
 /** Holds the Profile only while the browser refuses to store it. */
@@ -19,6 +24,9 @@ let unsavedText: string | null = null;
 
 /** The last text read and its Profile, so the same text always gives the same object. */
 let lastRead: { text: string | null; profile: Profile | null } = { text: null, profile: null };
+
+removeUnusableData();
+window.addEventListener("storage", handleStorage);
 
 /** Returns the current Profile, or null when there is none. */
 export function getProfile(): Profile | null {
@@ -48,24 +56,16 @@ export function updateProfile(changes: ProfileChanges): void {
 /** Deletes the Profile. */
 export function deleteProfile(): void {
   unsavedText = null;
-
-  try {
-    localStorage.removeItem(PROFILE_STORAGE_KEY);
-  } catch {
-    // Storage is blocked, so it holds no Profile.
-  }
-
+  clearStorage();
   notifyListeners();
 }
 
 /** Calls the listener after every change, also one from another tab. Returns how to stop that. */
 export function subscribeToProfile(listener: () => void): () => void {
-  if (listeners.size === 0) window.addEventListener("storage", handleStorage);
   listeners.add(listener);
 
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0) window.removeEventListener("storage", handleStorage);
   };
 }
 
@@ -77,25 +77,53 @@ function handleStorage(event: StorageEvent): void {
   notifyListeners();
 }
 
+/** Tells every listener that the Profile may have changed. */
 function notifyListeners(): void {
   for (const listener of listeners) listener();
 }
 
+/** Returns the stored text, or null when there is none or storage is blocked. */
 function readStorage(): string | null {
   try {
     return localStorage.getItem(PROFILE_STORAGE_KEY);
   } catch {
-    // Storage is blocked.
     return null;
   }
+}
+
+/** Removes the stored text. */
+function clearStorage(): void {
+  try {
+    localStorage.removeItem(PROFILE_STORAGE_KEY);
+  } catch {
+    // Storage is blocked. A Profile stored before that stays there, out of our reach.
+  }
+}
+
+/**
+ * Removes stored data that is corrupt, invalid or of an older version, since nobody could see or delete it.
+ * Data of a newer version stays, so a tab that still runs an old version of the app doesn't delete it.
+ */
+function removeUnusableData(): void {
+  const text = readStorage();
+
+  if (text === null || parseStoredProfile(text)) return;
+  if (newerVersionSchema.safeParse(parseJson(text)).success) return;
+
+  clearStorage();
 }
 
 /** Returns null for text that is no valid Profile of the current version. */
 function parseStoredProfile(text: string | null): Profile | null {
   if (text === null) return null;
 
+  return storedProfileSchema.safeParse(parseJson(text)).data?.profile ?? null;
+}
+
+/** Returns null for text that is no JSON. */
+function parseJson(text: string): unknown {
   try {
-    return storedProfileSchema.safeParse(JSON.parse(text)).data?.profile ?? null;
+    return JSON.parse(text);
   } catch {
     // Not logged, because the parser's error quotes the text.
     return null;

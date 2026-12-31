@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { openOtherTab } from "#/lib/open-other-tab.ts";
 import {
   PROFILE_STORAGE_KEY,
   deleteProfile,
@@ -10,7 +11,14 @@ import {
 beforeEach(deleteProfile);
 afterEach(() => {
   vi.restoreAllMocks();
+  deleteProfile();
 });
+
+function refuseToStore() {
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("full", "QuotaExceededError");
+  });
+}
 
 describe("the Profile store", () => {
   test("has no Profile at first", () => {
@@ -54,7 +62,7 @@ describe("the Profile store", () => {
     ["an older version", '{"version":0,"profile":{"retired":true}}'],
     ["a newer version", '{"version":2,"profile":{"retired":true}}'],
     ["an invalid value", '{"version":1,"profile":{"retired":true,"education":"TEACHER"}}'],
-  ])("drops stored data with %s, without logging it", (_, text) => {
+  ])("returns no Profile for stored data with %s, without logging it", (_, text) => {
     const logs = (["log", "warn", "error"] as const).map((level) => vi.spyOn(console, level));
     localStorage.setItem(PROFILE_STORAGE_KEY, text);
 
@@ -69,9 +77,7 @@ describe("the Profile store", () => {
   });
 
   test("keeps the Profile in memory when the browser refuses to store it", () => {
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new DOMException("full", "QuotaExceededError");
-    });
+    refuseToStore();
 
     updateProfile({ retired: true });
     updateProfile({ jobSeeking: false });
@@ -79,6 +85,16 @@ describe("the Profile store", () => {
 
     deleteProfile();
     expect(getProfile()).toBeNull();
+  });
+
+  test("forgets an unsaved Profile when another tab deletes it, also without a listener", async () => {
+    updateProfile({ retired: true });
+    refuseToStore();
+    updateProfile({ jobSeeking: true });
+
+    openOtherTab().removeItem(PROFILE_STORAGE_KEY);
+
+    await expect.poll(getProfile).toBeNull();
   });
 
   test("works when reading the storage is blocked", () => {
@@ -104,5 +120,38 @@ describe("the Profile store", () => {
     unsubscribe();
     updateProfile({ retired: true });
     expect(listener).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("the start of the Profile store", () => {
+  /** Loads the store again, as a new page does. */
+  async function startStore() {
+    // `vi.resetModules()` has no effect in the browser, but a new query makes a new module.
+    await import(/* @vite-ignore */ `./profile-store.ts?start=${crypto.randomUUID()}`);
+  }
+
+  test.each([
+    ["broken JSON", '{"version":1,"profile":{"retired"'],
+    ["another type", "null"],
+    ["no version", '{"profile":{"retired":true}}'],
+    ["an older version", '{"version":0,"profile":{"retired":true}}'],
+    ["an invalid value", '{"version":1,"profile":{"retired":true,"education":"TEACHER"}}'],
+  ])("removes stored data with %s", async (_, text) => {
+    localStorage.setItem(PROFILE_STORAGE_KEY, text);
+
+    await startStore();
+
+    expect(localStorage.getItem(PROFILE_STORAGE_KEY)).toBeNull();
+  });
+
+  test.each([
+    ["a valid Profile", '{"version":1,"profile":{"retired":true}}'],
+    ["data of a newer version", '{"version":2,"profile":{"pension":"PARTIAL"}}'],
+  ])("keeps %s", async (_, text) => {
+    localStorage.setItem(PROFILE_STORAGE_KEY, text);
+
+    await startStore();
+
+    expect(localStorage.getItem(PROFILE_STORAGE_KEY)).toBe(text);
   });
 });

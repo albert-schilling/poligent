@@ -1,12 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { render } from "vitest-browser-react";
+import { openOtherTab } from "#/lib/open-other-tab.ts";
 import { PROFILE_STORAGE_KEY, deleteProfile, updateProfile } from "./profile-store.ts";
 import { useProfile } from "./use-profile.ts";
 
 beforeEach(deleteProfile);
-afterEach(() => {
-  for (const frame of document.querySelectorAll("iframe")) frame.remove();
-});
+afterEach(deleteProfile);
 
 function ProfileView({ name }: { name: string }) {
   const { profile } = useProfile();
@@ -23,15 +22,6 @@ function ProfileButtons() {
       <button onClick={remove}>Delete</button>
     </>
   );
-}
-
-/** Returns the storage of another document, whose changes reach this one as from another tab. */
-function openOtherTab(): Storage {
-  const frame = document.body.appendChild(document.createElement("iframe"));
-
-  if (!frame.contentWindow) throw new Error("The iframe has no window");
-
-  return frame.contentWindow.localStorage;
 }
 
 describe("useProfile", () => {
