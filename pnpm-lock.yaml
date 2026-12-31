@@ -185,6 +185,9 @@ importers:
 
   .:
     devDependencies:
+      '@nx/conformance':
+        specifier: 24.1.1
+        version: 24.1.1(@nx/js@24.1.1(@babel/traverse@7.29.17(supports-color@7.2.0))(nx@24.1.1(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3))(esbuild@0.28.2)(nx@24.1.1(typescript@6.0.3))
       '@nx/gradle':
         specifier: 24.1.1
         version: 24.1.1(nx@24.1.1(typescript@6.0.3))
@@ -1167,6 +1170,15 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6 || 2.0.0-rc.1
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6 || 2.0.0-rc.1
+
+  '@nx/conformance@24.1.1':
+    resolution: {integrity: sha512-ZxG65fmSaGMGEyWkYkLUdwI82Q9cq+lZ6exVFQHpfr/aSseN+J2Qll9NtWzb/q0rP1LLM24BKndFAoQh8dHpKg==}
+    peerDependencies:
+      '@nx/js': 24.1.1
+      esbuild: '>=0.19.2 <1.0.0'
+    peerDependenciesMeta:
+      esbuild:
+        optional: true
 
   '@nx/devkit@24.1.1':
     resolution: {integrity: sha512-tjCi/nz6ehYAq826lzwUYCLwJh7pCJXWtUr/RpVMsnmtauqDLoO7tTyXA13UXnyjwA4I6B8TjGs0g4hhAGHHhQ==}
@@ -4614,6 +4626,20 @@ snapshots:
       '@emnapi/runtime': 1.11.0
       '@tybys/wasm-util': 0.11.3
     optional: true
+
+  '@nx/conformance@24.1.1(@nx/js@24.1.1(@babel/traverse@7.29.17(supports-color@7.2.0))(nx@24.1.1(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3))(esbuild@0.28.2)(nx@24.1.1(typescript@6.0.3))':
+    dependencies:
+      '@nx/devkit': 24.1.1(nx@24.1.1(typescript@6.0.3))
+      '@nx/js': 24.1.1(@babel/traverse@7.29.17(supports-color@7.2.0))(nx@24.1.1(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3)
+      ajv: 8.20.0
+      picocolors: 1.1.1
+      semver: 7.8.6
+      tslib: 2.9.1
+      yargs: 17.7.2
+    optionalDependencies:
+      esbuild: 0.28.2
+    transitivePeerDependencies:
+      - nx
 
   '@nx/devkit@24.1.1(nx@24.1.1(typescript@6.0.3))':
     dependencies:

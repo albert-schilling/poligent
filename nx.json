@@ -8,5 +8,33 @@
     "@nx/vite/plugin",
     "@nx/vitest",
     "@nx/playwright/plugin"
-  ]
+  ],
+  "conformance": {
+    "outputPath": false,
+    "rules": [
+      {
+        "rule": "@nx/conformance/enforce-project-boundaries",
+        "projects": [
+          "*",
+          {
+            "matcher": "!poligent",
+            "explanation": "The Gradle root project, which holds no code and depends on every Gradle project."
+          }
+        ],
+        "options": {
+          "depConstraints": [
+            { "sourceTag": "type:app", "onlyDependOnProjectsWithTags": ["type:lib"] },
+            { "sourceTag": "type:lib", "onlyDependOnProjectsWithTags": ["type:lib"] },
+            { "sourceTag": "type:tool", "onlyDependOnProjectsWithTags": ["type:lib"] },
+            { "sourceTag": "type:e2e", "onlyDependOnProjectsWithTags": ["type:app", "type:lib"] },
+            {
+              "sourceTag": "scope:web",
+              "onlyDependOnProjectsWithTags": ["scope:web", "scope:shared"]
+            },
+            { "sourceTag": "scope:shared", "onlyDependOnProjectsWithTags": ["scope:shared"] }
+          ]
+        }
+      }
+    ]
+  }
 }

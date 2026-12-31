@@ -239,3 +239,10 @@ Since 8c8224d (last canon update).
 - Source: apps/web/tsconfig.json, docs/conventions/typescript.md
 - Topic: typescript.md (Findings)
 - Wording: With pnpm and `declaration: true`, stories fail with TS2883 (the inferred type can't be named) unless the project loads a type of the `storybook` package. Add `storybook/test` to `types` in the tsconfig, and include `.storybook/**/*`: a bare `.storybook` matches nothing.
+
+## Nx conformance enforces the module boundaries
+
+- Status: open
+- Source: nx.json, package.json, docs/conventions/nx-monorepo.md
+- Topic: nx-monorepo.md (Rules, Findings), replaces "The Nx module boundaries rule in `.oxlintrc.json` enforces it"
+- Wording: `@nx/conformance` enforces the `type:` and `scope:` tags with its rule `enforce-project-boundaries` in `nx.json`. `nx conformance:check` runs in `validate:repo`. It checks every edge of the project graph, also Gradle's and implicit ones, so every project needs both tags, the backend `scope:shared`. Exclude the Gradle root project, which depends on every Gradle project. A tag without a constraint isn't checked, so a new client adds one for its scope. Set `outputPath: false`, or it writes `dist/conformance-result.json`. The oxlint plugin `@nx/oxlint/boundaries-plugin` is experimental, brings in ESLint packages and skips the check when Nx's cached project graph is missing.
