@@ -1,9 +1,9 @@
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.spring") version "2.4.21"
-    id("org.springframework.boot") version "4.2.0"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.spring") version "2.5.0"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.jlleitschuh.gradle.ktlint") version "15.0.0"
+    id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
 }
 
 group = "de.poligent"
@@ -21,7 +21,7 @@ repositories {
 dependencyManagement {
     imports {
         mavenBom("org.springframework.modulith:spring-modulith-bom:2.2.0")
-        mavenBom("org.springframework.ai:spring-ai-bom:2.1.0")
+        mavenBom("org.springframework.ai:spring-ai-bom:2.1.1")
     }
 }
 
@@ -46,7 +46,7 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("tools.jackson.dataformat:jackson-dataformat-yaml")
-    testImplementation("org.wiremock.integrations:wiremock-spring-boot:4.4.3")
+    testImplementation("org.wiremock.integrations:wiremock-spring-boot:4.4.5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
