@@ -1,10 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, LANGUAGE_NAMES, type Language } from "./language.ts";
 import { storeLanguage } from "./language-storage.ts";
+import { useLanguage } from "./use-language.ts";
 
 /** Switches the UI between German and English, and stores the choice. */
 export function LanguageSwitch() {
   const { t, i18n } = useTranslation("ui");
+  const current = useLanguage();
 
   function choose(language: Language) {
     storeLanguage(language);
@@ -15,7 +17,7 @@ export function LanguageSwitch() {
     <div role="group" aria-label={t("language")}>
       {LANGUAGES.map((language) => {
         const label = language.toUpperCase();
-        const pressed = language === i18n.language;
+        const pressed = language === current;
 
         return (
           <button

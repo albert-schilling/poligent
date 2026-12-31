@@ -34,7 +34,7 @@ The web app uses React ([ADR 0001](../adr/0001-kotlin-spring-ai-and-react.md)).
 - Plurals and contexts are separated with `__` (`staff_count__one`), so a `_` in a key has no meaning to i18next.
 - Keys are typed, but variables and a plural's `count` are not, because the texts are JSON. A unit test compares the keys and variables of both languages. Test each text with variables or plurals in both.
 - Tests and stories use the real texts. `TestProviders` gives each mount its own i18next instance, in German by default.
-- Format dates with `formatDate`, and numbers inside texts with `{{count, number}}`.
+- Format dates without a time with `formatDate` and the language from `useLanguage`, and numbers inside texts with `{{count, number}}`.
 
 ## Accessibility
 

@@ -19,7 +19,7 @@ export function resolveLanguage(
 }
 
 /** Returns the UI language of a tag such as "de-AT", which is "de". */
-function findLanguage(tag: string): Language | undefined {
+export function findLanguage(tag: string): Language | undefined {
   const [code] = tag.toLowerCase().split("-");
 
   return LANGUAGES.find((language) => language === code);
