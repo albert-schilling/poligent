@@ -23,6 +23,6 @@ The repo is an Nx monorepo for the backend and the web app ([ADR 0002](../adr/00
 - Nx counts a file towards no project unless it lies under a project's folder, so a change only to such a file triggers no affected target. Make the folder a project without targets and add it to `implicitDependencies` where a check depends on it.
 - `nx affected` in CI needs the full git history (`fetch-depth: 0`) and `nrwl/nx-set-shas` to find the last green commit on main. That action needs `actions: read`.
 - `nx` and `lefthook` need no install script: Nx's only updates the Nx Cloud client, lefthook's only runs `lefthook install`, which the `prepare` script already does.
-- `@nx/conformance` checks every edge of the project graph, also Gradle's and those from `implicitDependencies`, so all projects need tags. A project whose tag has no constraint passes unchecked, unless none of its tags has one.
+- `@nx/conformance` checks every edge of the project graph, also Gradle's and those from `implicitDependencies`, so all projects need tags. A tag without a constraint is not checked, but a project with none that has one may depend on nothing.
 - `@nx/conformance` writes its result to `dist/conformance-result.json` by default. `outputPath: false` turns that off, since nothing reads the file.
 - The oxlint plugin `@nx/oxlint/boundaries-plugin` is experimental, brings in ESLint packages and skips the check when Nx's cached project graph is missing.
