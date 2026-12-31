@@ -79,11 +79,15 @@ async function startBrowser() {
 function handleUnusedBaselines(vitest) {
   const used = new Set(
     vitest.state.getTestModules().flatMap(({ moduleId, children }) =>
-      [...children.allTests()].map((test) => {
-        // Vitest turns the `--` of a story ID into `-`.
-        const file = `${test.meta().storyId.replaceAll("--", "-")}.png`;
-        return join(dirname(moduleId), "__screenshots__", basename(moduleId), file);
-      }),
+      [...children.allTests()].map((test) =>
+        // match-baseline.ts sets the name.
+        join(
+          dirname(moduleId),
+          "__screenshots__",
+          basename(moduleId),
+          `${test.meta().baseline}.png`,
+        ),
+      ),
     ),
   );
   const unused = globSync(join(import.meta.dirname, "src/**/__screenshots__/**/*.png")).filter(
