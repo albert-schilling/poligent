@@ -57,8 +57,6 @@ function visualProject(): TestProjectInlineConfiguration {
       // Storybook's plugin turns this off, and then no image can be written.
       api: { allowWrite: true },
       browser: {
-        // They would land between the baselines.
-        screenshotFailures: false,
         expect: {
           toMatchScreenshot: {
             // The default name holds the platform of Vitest, which can differ from the browser's.

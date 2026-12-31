@@ -3,7 +3,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { globSync, readFileSync, rmSync } from "node:fs";
+import { globSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
@@ -31,9 +31,9 @@ try {
 /** Starts Playwright's server in a container that never outlives this process. */
 async function startBrowser() {
   // Client and server need the same version, so the container runs the installed Playwright.
-  const playwright = createRequire(import.meta.url).resolve("playwright/package.json");
-  const core = createRequire(playwright).resolve("playwright-core/package.json");
-  const { version } = JSON.parse(readFileSync(core, "utf8"));
+  const require = createRequire(import.meta.resolve("playwright/package.json"));
+  const core = require.resolve("playwright-core/package.json");
+  const { version } = require(core);
 
   const id = randomUUID();
   const name = `poligent-visual-tests-${id}`;
