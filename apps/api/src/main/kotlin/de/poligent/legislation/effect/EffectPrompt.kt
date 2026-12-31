@@ -68,7 +68,10 @@ private val INSTRUCTIONS =
     - addressee: the words for them, copied exactly from that sentence.
     - criteria: the group as conditions on the Profile attributes below. All must hold.
       - For "A or B", return one Effect for each.
-      - Turn exemptions around: "businesses with up to 10 staff are exempt" is company_size GT 10.
+      - Some attributes below need another one. Always add a condition on that one too: company_size
+        alone doesn't say whether an employer or its employees are meant.
+      - Turn exemptions around: "employers with up to 10 staff are exempt" is employment CONTAINS
+        EMPLOYER and company_size GT 10.
       - Use age for a limit on the age ("under 18" is age LT 18) and birth_year for one on the year
         of birth.
       - At least one is needed. If the attributes can't express the group exactly, use the closest
@@ -106,13 +109,16 @@ internal val systemPrompt: String = buildString {
     appendLine(INSTRUCTIONS)
     appendLine()
     appendLine("The Profile attributes, with their operators and values:")
-    for (attribute in criterionAttributes) {
-        val values = when (attribute.type) {
-            AttributeType.BOOLEAN -> "true, false"
-            AttributeType.NUMBER -> "a whole number"
-            else -> attribute.values.joinToString()
-        }
-        val operators = attribute.type.operators.joinToString()
-        appendLine("- ${attribute.name}: $operators; $values")
+    criterionAttributes.forEach { appendLine(attributeLine(it)) }
+}
+
+private fun attributeLine(attribute: ProfileAttribute): String {
+    val values = when (attribute.type) {
+        AttributeType.BOOLEAN -> "true, false"
+        AttributeType.NUMBER -> "a whole number"
+        else -> attribute.values.joinToString()
     }
+    val operators = attribute.type.operators.joinToString()
+    val needs = attribute.dependsOn?.let { "; needs a condition on $it" }.orEmpty()
+    return "- ${attribute.name}: $operators; $values$needs"
 }

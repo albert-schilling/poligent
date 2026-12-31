@@ -5,7 +5,10 @@ import de.poligent.legislation.effect.ImpactLevel.LOW
 import de.poligent.legislation.effect.Operator.CONTAINS
 import de.poligent.legislation.effect.Operator.EQ
 import de.poligent.legislation.effect.Operator.GT
+import de.poligent.legislation.effect.Operator.GTE
+import de.poligent.legislation.effect.Operator.LT
 import de.poligent.legislation.effect.Operator.LTE
+import de.poligent.legislation.effect.Operator.NEQ
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
@@ -99,6 +102,47 @@ class EffectTest {
             effect.criteria,
         )
         assertEquals(true, effect.isFullyMapped)
+    }
+
+    @Test
+    fun `writes equivalent Criteria the same way`() {
+        val equivalent = mapOf(
+            ModelCriterion("retired", NEQ, "true") to Criterion("retired", EQ, "false"),
+            ModelCriterion("birth_year", LT, "1964") to Criterion("birth_year", LTE, "1963"),
+            ModelCriterion("age", LT, "18") to Criterion("age", LTE, "17"),
+            ModelCriterion("age", GT, "17") to Criterion("age", GTE, "18"),
+            ModelCriterion("age", NEQ, "18") to Criterion("age", NEQ, "18"),
+            ModelCriterion("education", NEQ, "PUPIL") to Criterion("education", NEQ, "PUPIL"),
+        )
+
+        for ((given, expected) in equivalent) {
+            val effect = ground(effect(criteria = listOf(given))).single()
+            assertEquals(setOf(expected), effect.criteria)
+            assertEquals(true, effect.isFullyMapped)
+        }
+    }
+
+    @Test
+    fun `drops a limit no number can meet`() {
+        val impossible = listOf(
+            ModelCriterion("age", LT, "0"),
+            ModelCriterion("age", GT, Int.MAX_VALUE.toString()),
+        )
+
+        assertEquals(emptyList(), ground(effect(criteria = impossible)))
+    }
+
+    @Test
+    fun `marks a Criterion without the one it depends on as not fully mapped`() {
+        val size = ModelCriterion("company_size", GTE, "50")
+        val employer = ModelCriterion("employment", CONTAINS, "EMPLOYER")
+
+        val effects = ground(
+            effect(criteria = listOf(size)),
+            effect(criteria = listOf(size, employer)),
+        )
+
+        assertEquals(listOf(false, true), effects.map { it.isFullyMapped })
     }
 
     @Test

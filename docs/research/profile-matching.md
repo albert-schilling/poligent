@@ -97,9 +97,13 @@ Operators: `EQ`, `NEQ`, `CONTAINS`, `NOT_CONTAINS`, `GT`, `GTE`, `LT`, `LTE`. AN
 
 - "A or B": two Effects.
 - "11 to 49 staff": `company_size GT 10` and `company_size LT 50`.
-- "Businesses with up to 10 staff are exempt": flip the comparison, `company_size GT 10`.
+- "Businesses with up to 10 staff are exempt": flip the comparison, `employment CONTAINS EMPLOYER` and `company_size GT 10`.
 - "Not in the public sector": `sector NEQ PUBLIC`, once `sector` exists.
 - "Under 18": `age LT 18`, derived from `birth_year` on the day of matching.
+
+Our code stores Criteria that mean the same the same way, so they give one group: on yes/no attributes, `NEQ true` becomes `EQ false`. All numbers are whole, so `GT 10` becomes `GTE 11` and `LT 18` becomes `LTE 17`, also for `age`. This file keeps the wording of the laws.
+
+An attribute that depends on another one needs a Criterion on that one too: `company_size GTE 50` alone would match employees for an employer's duty. If it is missing, the Effect counts as not fully mapped.
 
 This is still to be checked by running the extraction on the 25 Labor-law procedures of term 21.
 

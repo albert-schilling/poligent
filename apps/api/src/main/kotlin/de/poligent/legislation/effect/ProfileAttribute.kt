@@ -69,12 +69,12 @@ internal val criterionAttributes: List<ProfileAttribute> =
     profileAttributes + profileAttributes.single { it.name == BIRTH_YEAR }.copy(name = AGE)
 
 /**
- * Changes when a name, a type or an allowed value does. Each Effect keeps it, so a change of the
+ * Changes when a name, a type, a dependency or an allowed value does. Each Effect keeps it, so a change of the
  * attributes can be told from one of the prompt.
  */
 internal val attributesVersion: String = versionOf(
     criterionAttributes.sortedBy { it.name }.joinToString("\n") {
-        "${it.name} ${it.type} ${it.values.sorted()}"
+        "${it.name} ${it.type} ${it.dependsOn} ${it.values.sorted()}"
     },
 )
 

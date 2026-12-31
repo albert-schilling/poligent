@@ -34,6 +34,15 @@ class ProfileAttributeTest {
     }
 
     @Test
+    fun `tells the LLM which attributes need a condition on another one`() {
+        val needing = systemPrompt.lines()
+            .filter { it.endsWith("; needs a condition on employment") }
+            .map { it.removePrefix("- ").substringBefore(":") }
+
+        assertEquals(listOf("working_time", "fixed_term", "shift_work", "company_size"), needing)
+    }
+
+    @Test
     fun `accepts a table that lists the same attributes`() {
         checkAttributes(profileAttributes, stored.reversed())
     }

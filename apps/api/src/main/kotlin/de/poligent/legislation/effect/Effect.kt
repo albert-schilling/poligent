@@ -25,7 +25,8 @@ data class Effect(
 /**
  * Turns the LLM's answer about one part into Effects. An invalid Criterion is dropped, and its
  * Effect then isn't fully mapped, because the law addresses a narrower group than the Criteria left
- * say. An Effect is dropped if it has no valid Criterion or cites sentences that don't exist.
+ * say. The same goes for a Criterion without one on the attribute it depends on: a company size
+ * alone matches employees and employers. An Effect is dropped if it has no valid Criterion or cites sentences that don't exist.
  */
 internal fun groundEffects(answer: ModelEffects, part: DocumentPart): List<Effect> =
     answer.effects.mapNotNull { effect ->
@@ -39,7 +40,9 @@ internal fun groundEffects(answer: ModelEffects, part: DocumentPart): List<Effec
 
         Effect(
             criteria = validCriteria,
-            isFullyMapped = effect.fullyMapped && null !in criteria,
+            isFullyMapped = effect.fullyMapped &&
+                null !in criteria &&
+                hasDependencies(validCriteria),
             addresseeQuote = addressee,
             effect = effect.effect.trim(),
             impactLevel = effect.impactLevel,
@@ -75,21 +78,53 @@ private fun changeKey(effect: Effect) =
 private fun comparable(text: String) =
     text.lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim()
 
-/** The Criterion with its value in canonical form, or null if the attributes don't allow it. */
+/** Whether every attribute that depends on another one comes with a Criterion on that one. */
+private fun hasDependencies(criteria: Set<Criterion>): Boolean {
+    val names = criteria.map { it.attribute }
+    return criterionAttributes
+        .filter { it.name in names }
+        .all { it.dependsOn == null || it.dependsOn in names }
+}
+
+/** The Criterion in canonical form, or null if the attributes don't allow it. */
 private fun validCriterion(criterion: ModelCriterion): Criterion? {
     val attribute = criterionAttributes.find { it.name == criterion.attribute } ?: return null
-    if (criterion.operator !in attribute.type.operators) return null
+    val operator = criterion.operator
+    if (operator !in attribute.type.operators) return null
 
     val value = criterion.value.trim()
-    val canonical = when (attribute.type) {
+    return when (attribute.type) {
         AttributeType.ENUM, AttributeType.ENUM_SET ->
-            value.uppercase().takeIf { it in attribute.values }
+            value.uppercase()
+                .takeIf { it in attribute.values }
+                ?.let { Criterion(attribute.name, operator, it) }
 
-        AttributeType.BOOLEAN -> value.lowercase().toBooleanStrictOrNull()?.toString()
+        AttributeType.BOOLEAN ->
+            value.lowercase().toBooleanStrictOrNull()
+                ?.let { if (operator == Operator.NEQ) !it else it }
+                ?.let { Criterion(attribute.name, Operator.EQ, it.toString()) }
 
-        AttributeType.NUMBER -> value.toIntOrNull()?.takeIf { it >= 0 }?.toString()
+        AttributeType.NUMBER -> numberCriterion(attribute.name, operator, value)
     }
-    return canonical?.let { Criterion(attribute.name, criterion.operator, it) }
+}
+
+/**
+ * All numbers are whole, so "over 10" is written as "at least 11": one form per meaning gives one
+ * Affected group. Null for a limit no number can meet, such as "under 0".
+ */
+private fun numberCriterion(attribute: String, operator: Operator, value: String): Criterion? {
+    val number = value.toIntOrNull()?.takeIf { it >= 0 } ?: return null
+    return when (operator) {
+        Operator.GT ->
+            number.takeIf { it < Int.MAX_VALUE }
+                ?.let { Criterion(attribute, Operator.GTE, "${it + 1}") }
+
+        Operator.LT ->
+            number.takeIf { it > 0 }
+                ?.let { Criterion(attribute, Operator.LTE, "${it - 1}") }
+
+        else -> Criterion(attribute, operator, "$number")
+    }
 }
 
 /**
