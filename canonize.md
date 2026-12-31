@@ -267,3 +267,10 @@ Since 8c8224d (last canon update).
 - Source: apps/web/vite.config.ts
 - Topic: web.md
 - Wording: Browser tests run in a time zone west of UTC, set through Playwright's `timezoneId` (in Vitest: `playwright({ contextOptions: { timezoneId: "America/New_York" } })`). CI runs in UTC, where a test can't see that a date without a time shows the day before.
+
+## Docker base images by version and digest
+
+- Status: open
+- Source: apps/api/Dockerfile, apps/web/Dockerfile, .github/dependabot.yml, tools/node-version.test.mjs, docs/conventions/general.md, docs/conventions/github.md
+- Topic: general.md (Dependencies), github.md (Dependabot)
+- Wording: Each `FROM` in a Dockerfile names an exact version tag, at least 7 days old, and the digest of the multi-platform index (`node:26.15.0-slim@sha256:…`). A tag can be moved to another image, a digest can't. Dependabot updates both together. It can't tell nginx's stable line from mainline, so it ignores nginx minors and majors, and it ignores JDK majors, because the build toolchain and the CI setup have to change with them. A test compares the Node image's version with `.node-version`, which Dependabot doesn't update.

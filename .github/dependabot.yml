@@ -50,6 +50,13 @@ updates:
     groups:
       docker:
         update-types: [minor, patch]
+    ignore:
+      # Dependabot can't tell nginx's stable line (even minor) from mainline (odd minor).
+      - dependency-name: nginx
+        update-types: [version-update:semver-minor, version-update:semver-major]
+      # The JDK major also has to change in the Gradle toolchain and the CI setup.
+      - dependency-name: eclipse-temurin
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: docker-compose
     directory: /

@@ -21,6 +21,8 @@ Applies to every repo.
 ## Dependencies
 
 - Dependencies, actions and tools are installed only at versions at least 7 days old, to dodge hijacked releases, which are usually caught within days. Each tool's topic says how it enforces this.
+- Each `FROM` in a Dockerfile names an exact version tag and the digest of the multi-platform index (`node:26.15.0-slim@sha256:…`). A tag can be moved to another image, a digest can't.
+- The Node image has the version in `.node-version`. A test in `tools/` compares them.
 
 ## Issues
 
