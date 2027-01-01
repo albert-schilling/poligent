@@ -11,6 +11,7 @@ CI workflows and Dependabot.
 - Jobs share one composite setup action in `.github/actions/setup`.
 - The `checks` job runs the repo's validate command (see [general](general.md)).
 - End-to-end tests run in their own job, installing browsers only when a web project is affected. On failure, the report is uploaded as an artifact.
+- Visual tests run in their own job, which only compares and has no write access ([web](web.md#visual-tests)). On failure, the images are uploaded as an artifact. Baselines are made locally.
 - Deploys never overlap (a `concurrency` group without cancelling), and a deploy whose commit is no longer the head of main skips itself, so an environment never goes back to older code.
 - Values that differ per environment live in the GitHub environment's variables, not in the workflow.
 

@@ -6,6 +6,12 @@
       "command": "oxlint apps/web",
       "cache": true
     },
+    "test-visual": {
+      "command": "node apps/web/visual-tests.mjs"
+    },
+    "update-visual": {
+      "command": "node apps/web/visual-tests.mjs --update"
+    },
     "storybook": {
       "command": "storybook dev --port 6006 --disable-telemetry --no-version-updates",
       "options": { "cwd": "{projectRoot}" },

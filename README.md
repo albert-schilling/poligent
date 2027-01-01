@@ -55,6 +55,13 @@ Work on the web app's components in Storybook, on localhost:6006:
 pnpm nx storybook web
 ```
 
+Compare the stories with their committed screenshots, in a browser that runs in Docker ([how it works](docs/conventions/web.md#visual-tests)):
+
+```sh
+pnpm nx test-visual web     # fails when a story looks different
+pnpm nx update-visual web   # accepts the new look; check the images before you commit them
+```
+
 ## Docs
 
 - [PROJECT_BRIEF.md](PROJECT_BRIEF.md) covers scope, architecture and next steps.
