@@ -4,6 +4,7 @@ import type { Criterion, CriterionResult, Match } from "#/procedures/procedure.t
 /** A Criterion on the company size. */
 type CompanySizeCriterion = Extract<Criterion, { attribute: "companySize" }>;
 
+/** Whether one company size meets a Criterion, by its operator. */
 const COMPARISONS: Record<
   CompanySizeCriterion["operator"],
   (size: number, value: number) => boolean
