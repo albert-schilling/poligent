@@ -1,6 +1,6 @@
 # Architecture
 
-Status: draft. Only the skeleton exists: the backend in `apps/api` with three modules (`ingestion` backfills the labor-law Procedures of an Electoral term from DIP with the Scope rule, plus the text of their Key documents, and hands both to `legislation`. `legislation` stores the Procedures through its `LegislationApi` and maps DIP statuses to Legislative states. Through its `KeyDocumentApi`, it chunks the texts, embeds them with a local model in Ollama and searches them by meaning and by keywords. `assessment` answers `POST /api/assessments`: it finds passages through that search and asks Mistral for a Relevance assessment with cited passages.), Postgres, and the web app in `apps/web`, which shows whether the backend is up and can store the Profile in the browser's `localStorage`, though no screen uses it yet. `compose.yaml` starts all three, plus Ollama; nginx serves the web app and forwards backend calls. The rest is planned. Update this file in the same change as anything that adds, removes or rewires a module, an external system or a data flow. The ADRs in [docs/adr/](adr/) say why; this file shows how the system looks now.
+Status: draft. Only the skeleton exists: the backend in `apps/api` with three modules (`ingestion` backfills the labor-law Procedures of an Electoral term from DIP with the Scope rule, plus the text of their Key documents, and hands both to `legislation`. `legislation` stores the Procedures through its `LegislationApi` and maps DIP statuses to Legislative states. Through its `KeyDocumentApi`, it chunks the texts, embeds them with a local model in Ollama and searches them by meaning and by keywords. `assessment` answers `POST /api/assessments`: it finds passages through that search and asks Mistral for a Relevance assessment with cited passages.), Postgres, and the web app in `apps/web`, which shows whether the backend is up and can store the Profile in the browser's `localStorage`, though no screen uses it yet. It has query hooks for the Procedure list, a Procedure's detail and the chat, whose endpoints don't exist yet. `compose.yaml` starts all three, plus Ollama; nginx serves the web app and forwards backend calls. The rest is planned. Update this file in the same change as anything that adds, removes or rewires a module, an external system or a data flow. The ADRs in [docs/adr/](adr/) say why; this file shows how the system looks now.
 
 ## Overview
 
@@ -49,6 +49,18 @@ flowchart LR
     be -- OTLP --> otel
     fe -- "OTLP HTTP" --> otel
     otel --> store --> grafana
+```
+
+In development, a simulation in the browser answers the requests whose endpoints the backend doesn't have yet: the Procedure list, a Procedure's detail and the chat. It matches the Profile against invented sample data. Production builds don't contain it ([conventions](conventions/web.md#simulated-api)).
+
+```mermaid
+flowchart LR
+    hooks[Query hooks]
+    simulation["Simulation (MSW)<br/>matching, sample Procedures"]
+    backend[Backend]
+
+    hooks -- "POST /api/procedures/…, /api/chat<br/>in the dev server, tests and stories" --> simulation
+    hooks -- "other requests in the dev server,<br/>every request in production" --> backend
 ```
 
 ## Modules

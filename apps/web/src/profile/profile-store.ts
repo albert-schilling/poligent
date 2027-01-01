@@ -20,19 +20,26 @@ const listeners = new Set<() => void>();
 /** Holds the Profile only while the browser refuses to store it. */
 let unsavedText: string | null = null;
 
+/** What the stored text holds, and how many times it has changed since the page loaded. */
+type StoredProfile = { text: string | null; profile: Profile | null; revision: number };
+
 /** The last text read and its Profile, so the same text always gives the same object. */
-let lastRead: { text: string | null; profile: Profile | null } = { text: null, profile: null };
+let lastRead: StoredProfile = { text: null, profile: null, revision: 0 };
 
 updateStoredData();
 window.addEventListener("storage", handleStorage);
 
 /** Returns the current Profile, or null when there is none. */
 export function getProfile(): Profile | null {
-  const text = unsavedText ?? readStorage();
+  return readProfile().profile;
+}
 
-  if (text !== lastRead.text) lastRead = { text, profile: parseStoredProfile(text) };
-
-  return lastRead.profile;
+/**
+ * Returns a number that goes up with each change of the Profile. Query keys hold it instead of the
+ * Profile. It starts again with each page load, as the query cache does, so never store it.
+ */
+export function getProfileRevision(): number {
+  return readProfile().revision;
 }
 
 /** Changes some Profile attributes and stores the Profile at once. Creates it when there is none. */
@@ -68,6 +75,17 @@ function handleStorage(event: StorageEvent): void {
 /** Tells every listener that the Profile may have changed. */
 function notifyListeners(): void {
   for (const listener of listeners) listener();
+}
+
+/** Parses the stored text again only when it changed. */
+function readProfile(): StoredProfile {
+  const text = unsavedText ?? readStorage();
+
+  if (text !== lastRead.text) {
+    lastRead = { text, profile: parseStoredProfile(text), revision: lastRead.revision + 1 };
+  }
+
+  return lastRead;
 }
 
 /** Returns the stored text, or null when there is none or storage is blocked. */

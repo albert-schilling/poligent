@@ -8,6 +8,13 @@ import { readStoredLanguage } from "#/i18n/language-storage.ts";
 import { resolveLanguage } from "#/i18n/language.ts";
 import { router } from "./router.ts";
 
+// Until the backend has the endpoints. A production build drops this block with MSW and the sample data.
+if (import.meta.env.DEV) {
+  // oxlint-disable-next-line no-restricted-imports -- the only place in the app that loads it
+  const { startSimulation } = await import("#/simulation/start-simulation.ts");
+  await startSimulation();
+}
+
 /** The app's one query cache. */
 const queryClient = new QueryClient();
 

@@ -2,14 +2,13 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
+import { msw } from "msw/vite";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   // The router plugin must come before the React plugin.
-  plugins: [tanstackRouter({ target: "react", autoCodeSplitting: true }), react()],
-
-  // Tests get MSW's service worker; production builds don't ship it.
-  publicDir: mode === "test" ? "test-public" : "public",
+  // MSW's plugin serves its service worker to the dev server and tests. Builds don't ship it.
+  plugins: [tanstackRouter({ target: "react", autoCodeSplitting: true }), react(), msw()],
 
   server: {
     // Same paths as nginx in production, so the app only calls relative URLs.
@@ -34,4 +33,4 @@ export default defineConfig(({ mode }) => ({
       },
     ],
   },
-}));
+});

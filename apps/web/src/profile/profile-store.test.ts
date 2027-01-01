@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { blockStorage } from "#/testing/block-storage.ts";
 import { openOtherTab } from "#/testing/open-other-tab.ts";
+import { recordConsole } from "#/testing/record-console.ts";
 import { startProfileStore } from "#/testing/start-profile-store.ts";
 import {
   PROFILE_STORAGE_KEY,
   deleteProfile,
   getProfile,
+  getProfileRevision,
   subscribeToProfile,
   updateProfile,
 } from "./profile-store.ts";
@@ -49,6 +51,26 @@ describe("the Profile store", () => {
     expect(getProfile()).toBe(getProfile());
   });
 
+  test("has the same revision until the Profile changes, and never an earlier one", () => {
+    const revisions = [getProfileRevision()];
+    const changes = [
+      () => updateProfile({ retired: true }),
+      () => updateProfile({ retired: false }),
+      () => updateProfile({ retired: true }),
+      // Without waiting for the event, which comes later.
+      () => openOtherTab().setItem(PROFILE_STORAGE_KEY, '{"version":1,"profile":{}}'),
+      deleteProfile,
+    ];
+
+    for (const change of changes) {
+      change();
+      revisions.push(getProfileRevision());
+      expect(getProfileRevision()).toBe(revisions.at(-1));
+    }
+
+    expect(new Set(revisions).size).toBe(revisions.length);
+  });
+
   test("deletes the Profile from storage", () => {
     updateProfile({ retired: true });
     deleteProfile();
@@ -65,11 +87,11 @@ describe("the Profile store", () => {
     ["a newer version", '{"version":2,"profile":{"retired":true}}'],
     ["an invalid value", '{"version":1,"profile":{"retired":true,"education":"TEACHER"}}'],
   ])("returns no Profile for stored data with %s, without logging it", (_, text) => {
-    const logs = (["log", "warn", "error"] as const).map((level) => vi.spyOn(console, level));
+    const logs = recordConsole();
     localStorage.setItem(PROFILE_STORAGE_KEY, text);
 
     expect(getProfile()).toBeNull();
-    for (const log of logs) expect(log).not.toHaveBeenCalled();
+    expect(logs).toEqual([]);
   });
 
   test("leaves out unknown attributes from stored data", () => {

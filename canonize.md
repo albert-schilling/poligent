@@ -323,3 +323,52 @@ Since 8c8224d (last canon update).
 - Source: apps/api/Dockerfile, apps/web/Dockerfile, .github/dependabot.yml, tools/node-version.test.mjs, docs/conventions/general.md, docs/conventions/github.md
 - Topic: general.md (Dependencies), github.md (Dependabot)
 - Wording: Each `FROM` in a Dockerfile names an exact version tag, at least 7 days old, and the digest of the multi-platform index (`node:26.15.0-slim@sha256:…`). A tag can be moved to another image, a digest can't. Dependabot updates both together. It can't tell nginx's stable line from mainline, so it ignores nginx minors and majors, and it ignores JDK majors, because the build toolchain and the CI setup have to change with them. A test compares the Node image's version with `.node-version`, which Dependabot doesn't update.
+
+## Hand-written API types until the endpoint exists
+
+- Status: open
+- Source: docs/conventions/api.md
+- Topic: api.md (Rules)
+- Wording: While the backend lacks an endpoint, the client may write its types by hand, in one module per feature, shared by the app and the simulated API so that a mismatch fails the type check. The generated types replace the module once the endpoint exists.
+
+## Simulated API in the dev server, tests and stories
+
+- Status: open
+- Source: apps/web/src/simulation/, apps/web/src/testing/msw-worker.ts, docs/conventions/web.md
+- Topic: web.md (Rules)
+- Wording: One set of MSW handlers answers endpoints the backend lacks, in the dev server, tests and stories. The app loads it with a dynamic import behind `import.meta.env.DEV`, so production builds drop it, and a lint rule bans other imports. Tests and stories switch to loading, error, empty and offline (`onlineManager.setOnline(false)`) with one function, reset after each.
+
+## MSW logs request bodies
+
+- Status: open
+- Source: apps/web/src/simulation/start-simulation.ts, docs/conventions/web.md
+- Topic: web.md (Findings)
+- Wording: MSW logs each request with its body unless `quiet: true`. The warning about a request without a handler holds the body too, even with `quiet`; `onUnhandledFrame: "bypass"` (MSW 3) turns it off.
+
+## MSW's service worker through its Vite plugin
+
+- Status: open
+- Source: apps/web/vite.config.ts, apps/web/.storybook/main.ts, docs/conventions/web.md
+- Topic: web.md (Findings), replaces the item about `test-public/`
+- Wording: The plugin from `msw/vite` serves `mockServiceWorker.js` to the dev server, Vitest and Storybook, so no copy is checked in. In its default mode, builds don't ship it. With `mode: "worker-only"` they do, unlike the docs say, which only the Storybook build needs.
+
+## MSW can't stop while a handler never answers
+
+- Status: open
+- Source: apps/web/src/testing/msw-worker.ts, docs/conventions/web.md
+- Topic: web.md (Findings)
+- Wording: `worker.stop()` waits for running handlers, so a test with `delay("infinite")` hangs without a timeout when the fixture stops the worker. Let the handler wait for a promise that the reset resolves.
+
+## No personal data in query keys
+
+- Status: open
+- Source: docs/conventions/react.md, apps/web/src/procedures/use-procedures.ts
+- Topic: react.md (Rules)
+- Wording: Query keys never hold personal data, because they show up in devtools and error messages. Use a counter that goes up with each change of the data, and read the data inside the `queryFn`. A hash can be guessed, and `crypto.randomUUID()` exists only on HTTPS and localhost. A counter starts again with each page load, so it needs a cache that lives in memory only.
+
+## Streamed answers with an explicit end
+
+- Status: open
+- Source: docs/conventions/api.md, docs/conventions/react.md, apps/web/src/chat/
+- Topic: api.md (Rules), react.md (Rules)
+- Wording: A streamed answer ends with an explicit event; without it, the answer was cut off and is an error. Its parts go into the query's own cache entry in a shape that shows they are incomplete, since TanStack Query keeps them as a success when the component unmounts midway.
