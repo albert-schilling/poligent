@@ -5,7 +5,7 @@ The repo is an Nx monorepo for the backend and the web app ([ADR 0002](../adr/00
 ## Rules
 
 - Apps live in `apps/`, libs in `libs/`, repo scripts in `tools/`. Apps import from libs only. Libs never import from apps.
-- Every project gets a `type:` tag (`app`, `lib`, `tool` or `e2e`) and a `scope:` tag (`shared` or one per client, here `web`). Clients may use `shared`, never each other. The backend is `shared`, since every client calls it.
+- Every project but the Gradle root gets a `type:` tag (`app`, `lib`, `tool` or `e2e`) and a `scope:` tag (`shared` or one per client, here `web`). Clients may use `shared`, never each other. The backend is `shared`, since every client calls it.
 - `@nx/conformance` enforces both with its rule `enforce-project-boundaries`, set up in `nx.json`. `nx conformance:check` runs in `validate:repo`, not in lint or the pre-commit hook. A project with a missing or unknown tag fails once it has a dependency or something depends on it.
 - A new client goes into both scope patterns (`/^scope:(web|shared)$/`), the one for `app`, `lib` and `tool` and the one for `e2e`, and gets its own `scope:` constraint. Without the pattern, its type goes unchecked and nothing reports it.
 - The Gradle root project `poligent` is tagged `type:root` in the root `project.json` and has its own constraint: it may depend on `shared` projects only. Files directly in `tools/` belong to it, so they can't import from `web`.

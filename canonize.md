@@ -252,7 +252,7 @@ Since 8c8224d (last canon update).
 - Status: open
 - Source: nx.json, docs/conventions/nx-monorepo.md
 - Topic: nx-monorepo.md (Rules)
-- Wording: Every project gets a `type:` and a `scope:` tag, not only the TypeScript ones: `@nx/conformance` checks every edge of the project graph, also Gradle's and those from `implicitDependencies`. A backend that every client calls is `scope:shared`.
+- Wording: Every project but the Gradle root gets a `type:` and a `scope:` tag, not only the TypeScript ones: `@nx/conformance` checks every edge of the project graph, also Gradle's and those from `implicitDependencies`. A backend that every client calls is `scope:shared`.
 
 ## Boundary constraints ask for a type and a scope
 
