@@ -240,6 +240,34 @@ Since 8c8224d (last canon update).
 - Topic: typescript.md (Findings)
 - Wording: With pnpm and `declaration: true`, stories fail with TS2883 (the inferred type can't be named) unless the project loads a type of the `storybook` package. Add `storybook/test` to `types` in the tsconfig, and include `.storybook/**/*`: a bare `.storybook` matches nothing.
 
+## Translation files per domain, keys by content
+
+- Status: open
+- Source: docs/conventions/react.md
+- Topic: react.md (Translations)
+- Wording: Translations are JSON, one file per domain or entity and language, and each file is an i18next namespace. Texts that only concern the UI, such as confirm and cancel, go in `ui.json`. Keys are snake_case and name the content, not where the UI uses it (`non_matching`, not `list.empty.title`). The key for the value of an enum is the value in lower case, through a small helper that returns `Lowercase<T>`, so a value without a text fails the type check. Terms are written as in the middle of a sentence and capitalized where they stand alone, with a small i18next post-processor (`t("retired", { postProcess: CAPITALIZE })`); whole sentences and button texts are written as shown. JSON gives typed keys but no check of variables or of a plural's `count`, so a unit test compares the keys and variables of all languages. The post-processor takes the language from `options.lng`: `translator.language` is the one of the instance, also in `getFixedT("en")`. i18next only logs a warning for an unknown post-processor, so its name is a constant.
+
+## i18next with snake_case keys
+
+- Status: open
+- Source: apps/web/src/i18n/create-i18n.ts, docs/conventions/react.md
+- Topic: react.md (Translations)
+- Wording: i18next separates plurals and contexts with `_`, so with snake_case keys the type check accepts `reason` when only `reason_other` exists, and the UI shows the raw key. Set `pluralSeparator` and `contextSeparator` to `__`, in the options and in `CustomTypeOptions`. Set `defaultNS` in both to a namespace that exists: otherwise `useTranslation()` without a namespace accepts any key.
+
+## Storybook toolbar globals on docs pages
+
+- Status: open
+- Source: docs/conventions/web.md
+- Topic: web.md (Findings)
+- Wording: Toolbar globals, such as the language, don't reach stories in their own iframe on a docs page (`docs.story.inline: false`). A story with its own `globals` shows them there too, but then ignores the toolbar.
+
+## Browser tests in a time zone west of UTC
+
+- Status: open
+- Source: apps/web/vite.config.ts
+- Topic: web.md
+- Wording: Browser tests run in a time zone west of UTC, set through Playwright's `timezoneId` (in Vitest: `playwright({ contextOptions: { timezoneId: "America/New_York" } })`). CI runs in UTC, where a test can't see that a date without a time shows the day before.
+
 ## Nx conformance enforces the module boundaries
 
 - Status: open

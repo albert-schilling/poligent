@@ -1,0 +1,28 @@
+{
+  "employment": {
+    "employee": "employee",
+    "intern": "intern",
+    "civil_servant": "civil servant",
+    "self_employed": "self-employed or freelancer",
+    "employer": "employer"
+  },
+  "education": {
+    "none": "none",
+    "pupil": "pupil",
+    "apprentice": "apprentice",
+    "dual_student": "dual student",
+    "student": "student"
+  },
+  "staff_count__one": "{{count, number}} staff member",
+  "staff_count__other": "{{count, number}} staff",
+  "staff_count_range": "{{min, number}}–{{max, number}} staff",
+  "staff_count_or_more": "{{min, number}} or more staff",
+  "staff_count_or_fewer": "{{max, number}} or fewer staff",
+  "public_sector": "public sector",
+  "job_seeking": "job-seeking",
+  "retired": "retired",
+  "caring_for_relatives": "caring for relatives",
+  "yes": "yes",
+  "no": "no",
+  "unknown": "unknown"
+}

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { blockStorage } from "#/testing/block-storage.ts";
 import { openOtherTab } from "#/testing/open-other-tab.ts";
 import { startProfileStore } from "#/testing/start-profile-store.ts";
 import {
@@ -99,9 +100,7 @@ describe("the Profile store", () => {
   });
 
   test("works when reading the storage is blocked", () => {
-    vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
-      throw new DOMException("blocked", "SecurityError");
-    });
+    blockStorage();
 
     expect(getProfile()).toBeNull();
     updateProfile({ retired: true });
