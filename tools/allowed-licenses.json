@@ -1,0 +1,28 @@
+{
+  "licenses": {
+    "0BSD": "Permissive.",
+    "Apache-2.0": "Permissive.",
+    "BlueOak-1.0.0": "Permissive.",
+    "BSD-2-Clause": "Permissive.",
+    "BSD-3-Clause": "Permissive.",
+    "CC-BY-3.0": "Asks for attribution when shared. Covers SPDX's license data, which only this check uses.",
+    "CC-BY-4.0": "Asks for attribution when shared. Covers the browser data (caniuse-lite) of a build tool.",
+    "CC0-1.0": "Public domain.",
+    "EPL-2.0": "Copyleft only for changes to the library itself. The backend uses such libraries unchanged.",
+    "ISC": "Permissive.",
+    "MIT": "Permissive.",
+    "MIT-0": "Permissive.",
+    "MPL-2.0": "Copyleft only for changes to the library's own files. Only build and test tools have it.",
+    "Python-2.0": "Permissive.",
+    "Unlicense": "Public domain."
+  },
+  "urls": {
+    "http://antlr.org/license.html": "BSD-3-Clause",
+    "http://www.antlr.org/license.html": "BSD-3-Clause",
+    "https://github.com/flyway/flyway/blob/main/README.txt": "Apache-2.0",
+    "https://jdbc.postgresql.org/about/license.html": "BSD-2-Clause",
+    "https://opensource.org/license/mit": "MIT",
+    "https://www.antlr.org/license.html": "BSD-3-Clause"
+  },
+  "exceptions": {}
+}

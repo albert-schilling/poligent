@@ -1,9 +1,12 @@
+import app.cash.licensee.UnusedAction
+
 plugins {
     kotlin("jvm") version "2.4.21"
     kotlin("plugin.spring") version "2.4.21"
     id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
     id("org.jlleitschuh.gradle.ktlint") version "15.0.0"
+    id("app.cash.licensee") version "1.14.1"
 }
 
 group = "de.poligent"
@@ -59,7 +62,21 @@ kotlin {
 
 ktlint {
     // The plugin's default ktlint (1.5) can't parse files when Kotlin 2.4 is on the classpath.
+    // Dependabot doesn't update this version. Change it in buildSrc/build.gradle.kts too.
     version = "2.0.0"
+}
+
+// Checks the runtime dependencies. tools/check-licenses.mjs reads the same file for npm.
+licensee {
+    val json = rootProject.layout.projectDirectory.file("tools/allowed-licenses.json")
+    val allowed = parseAllowedLicenses(providers.fileContents(json).asText.get())
+    allowed.ids.forEach { allow(it) }
+    allowed.urls.forEach { (url, id) -> allowUrl(url) { because("it is $id") } }
+    allowed.exceptions.forEach {
+        allowDependency(it.group, it.artifact, it.version) { because(it.reason) }
+    }
+    // The file also has licenses that only npm packages use.
+    unusedAction(UnusedAction.IGNORE)
 }
 
 tasks.test {

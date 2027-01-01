@@ -323,3 +323,17 @@ Since 8c8224d (last canon update).
 - Source: apps/api/Dockerfile, apps/web/Dockerfile, .github/dependabot.yml, tools/node-version.test.mjs, docs/conventions/general.md, docs/conventions/github.md
 - Topic: general.md (Dependencies), github.md (Dependabot)
 - Wording: Each `FROM` in a Dockerfile names an exact version tag, at least 7 days old, and the digest of the multi-platform index (`node:26.15.0-slim@sha256:…`). A tag can be moved to another image, a digest can't. Dependabot updates both together. It can't tell nginx's stable line from mainline, so it ignores nginx minors and majors, and it ignores JDK majors, because the build toolchain and the CI setup have to change with them. A test compares the Node image's version with `.node-version`, which Dependabot doesn't update.
+
+## Dependency licenses from one allowlist
+
+- Status: open
+- Source: tools/allowed-licenses.json, tools/check-licenses.mjs, buildSrc/src/main/kotlin/AllowedLicenses.kt, apps/api/build.gradle.kts, docs/conventions/general.md, docs/conventions/nx-monorepo.md, docs/conventions/pnpm.md, docs/conventions/kotlin-spring.md
+- Topic: general.md (Dependencies), nx-monorepo.md, pnpm.md and kotlin-spring.md (Findings)
+- Wording: One JSON file lists the allowed SPDX IDs with a reason for each that isn't plainly permissive, license URLs with their SPDX ID, and exceptions by exact version. A small script checks `pnpm licenses list --recursive --json` against it with `spdx-satisfies`, and the Licensee Gradle plugin reads the same file. `pnpm licenses list` exits with 0 and says `Unknown` for every package when the store is empty, so fail on `Unknown`. Run Licensee through `./gradlew`, not Nx, whose cache misses its inputs, and without `--quiet`, which hides the package names. In Licensee an artifact passes as soon as one of its licenses is allowed, because a POM can't say whether several licenses mean "and" or "or". A Dockerfile that builds the backend must copy the JSON file, because the build file reads it.
+
+## Tested build logic in buildSrc
+
+- Status: open
+- Source: buildSrc/, apps/api/build.gradle.kts, apps/api/Dockerfile, package.json, docs/conventions/kotlin-spring.md, docs/conventions/nx-monorepo.md
+- Topic: kotlin-spring.md (Rules, Findings), nx-monorepo.md (Findings)
+- Wording: Build logic worth a test is a plain Kotlin function in `buildSrc/src/main/kotlin`, with its test in `buildSrc/src/test/kotlin`. The build file only reads the input with `providers.fileContents`, so the configuration cache notices a change, and passes the result to the plugin. Gradle compiles `buildSrc` before every build but doesn't run its tests, so the validate command runs `./gradlew :buildSrc:check`. A Dockerfile that runs Gradle must copy `buildSrc`. A script file applied with `apply(from = ...)` doesn't see the types of the plugins in the `plugins` block, so it can't configure them in the Kotlin DSL. Nx counts `buildSrc` to the root project, so a change there triggers no target of the Gradle apps. Its tests and lint run in the repo-wide checks.

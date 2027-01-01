@@ -12,3 +12,4 @@ pnpm manages the JavaScript packages, as `pnpm validate` in [nx-monorepo](nx-mon
 ## Findings
 
 - Node 25 and newer ship without corepack, so `corepack enable` fails. A Dockerfile installs pnpm with `npm install -g` at the version in `packageManager`.
+- `pnpm licenses list` exits with 0 and calls every license `Unknown` when the store is empty, so a check must fail on `Unknown`. It lists only the current platform's optional packages, so CI doesn't see those for macOS.
