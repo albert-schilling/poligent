@@ -12,8 +12,8 @@
 **/playwright-report
 **/test-results
 **/bin
-.gradle
-.kotlin
+**/.gradle
+**/.kotlin
 .nx
 
 # Repo metadata
