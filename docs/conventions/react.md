@@ -5,6 +5,8 @@ The web app uses React ([ADR 0001](../adr/0001-kotlin-spring-ai-and-react.md)).
 ## Rules
 
 - Server state lives in the TanStack Query cache. Pushed updates (SSE, websockets) write into existing cache entries with `setQueryData`.
+- Query keys never hold personal data, such as the Profile or a question to the chat, because keys show up in devtools and error messages. Use a random ID that changes with the data, such as `useProfileRevision`, and read the data inside the `queryFn`. A hash can be guessed.
+- A streamed answer writes its parts into its own cache entry, in a shape that shows it is incomplete (`result: null`). The cache keeps the parts as a success when the user leaves midway.
 - Local state: `useState` or `useReducer`. Shared state: React Context, or a Zustand store when re-renders must be controlled finely.
 - State whose source is outside React, such as `localStorage`: a small store read through one hook with `useSyncExternalStore`, as `useProfile` does, or a Zustand store. The snapshot is the same object until the data changes.
 - Data stored in the browser carries a schema version. A schema change that breaks stored data comes with a migration step, so users never enter it again (`profile-migrations.ts`).
@@ -25,7 +27,7 @@ The web app uses React ([ADR 0001](../adr/0001-kotlin-spring-ai-and-react.md)).
 - One story per state a user can see, such as loaded, loading, empty and error, named after the state. The TSDoc comments on the component and its stories become the text of its docs page.
 - Every story runs as a test with accessibility checks, and a violation fails it. Fix the component instead of turning the check off.
 - A story whose content arrives later has a `play` function that waits for it. Otherwise the check may see only the loading state.
-- A story gets a different response with `worker.use(...)` in its `beforeEach`. The preview resets the handlers after each story.
+- A story gets another state of the API with `simulate("ERROR")` in its `beforeEach` ([web](web.md#simulated-api)), or a single response with `worker.use(...)`. The preview resets the handlers after each story.
 
 ## Translations
 
