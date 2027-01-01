@@ -1,8 +1,10 @@
 import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/react-vite";
+import { DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_NAMES } from "#/i18n/language.ts";
 import { TestProviders } from "#/testing/providers.tsx";
 import { worker } from "#/testing/msw-worker.ts";
+import { resetLanguage } from "#/testing/reset-language.ts";
 
 export default definePreview({
   addons: [addonDocs(), addonA11y()],
@@ -22,9 +24,21 @@ export default definePreview({
       story: { inline: false, height: "6rem" },
     },
   },
+  globalTypes: {
+    language: {
+      description: "Language",
+      toolbar: {
+        icon: "globe",
+        dynamicTitle: true,
+        items: LANGUAGES.map((value) => ({ value, title: LANGUAGE_NAMES[value] })),
+      },
+    },
+  },
+  initialGlobals: { language: DEFAULT_LANGUAGE },
   decorators: [
-    (Story) => (
-      <TestProviders>
+    (Story, { globals }) => (
+      // The key mounts the story again with the new language.
+      <TestProviders key={globals.language} language={globals.language}>
         <Story />
       </TestProviders>
     ),
@@ -32,5 +46,8 @@ export default definePreview({
   beforeAll: async () => {
     await worker.start({ quiet: true });
   },
-  beforeEach: () => () => worker.resetHandlers(),
+  beforeEach: () => () => {
+    worker.resetHandlers();
+    resetLanguage();
+  },
 });

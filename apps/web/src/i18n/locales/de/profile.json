@@ -1,0 +1,28 @@
+{
+  "employment": {
+    "employee": "angestellt",
+    "intern": "Praktikum",
+    "civil_servant": "verbeamtet",
+    "self_employed": "selbstständig",
+    "employer": "Arbeitgeber"
+  },
+  "education": {
+    "none": "nichts davon",
+    "pupil": "Schule",
+    "apprentice": "Ausbildung",
+    "dual_student": "duales Studium",
+    "student": "Studium"
+  },
+  "staff_count__one": "{{count, number}} beschäftigte Person",
+  "staff_count__other": "{{count, number}} Beschäftigte",
+  "staff_count_range": "{{min, number}}–{{max, number}} Beschäftigte",
+  "staff_count_or_more": "{{min, number}} oder mehr Beschäftigte",
+  "staff_count_or_fewer": "{{max, number}} oder weniger Beschäftigte",
+  "public_sector": "öffentlicher Dienst",
+  "job_seeking": "Arbeitssuche",
+  "retired": "Ruhestand",
+  "caring_for_relatives": "Pflege von Angehörigen",
+  "yes": "ja",
+  "no": "nein",
+  "unknown": "nicht angegeben"
+}
