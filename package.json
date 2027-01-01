@@ -4,10 +4,11 @@
   "scripts": {
     "prepare": "lefthook install",
     "validate": "pnpm validate:repo && nx affected -t lint typecheck test build",
-    "validate:repo": "oxfmt --check && nx sync:check && oxlint tools && vitest run --dir tools && pnpm validate:licenses",
+    "validate:repo": "oxfmt --check && nx sync:check && nx conformance:check && oxlint tools && vitest run --dir tools && pnpm validate:licenses",
     "validate:licenses": "node tools/check-licenses.mjs && ./gradlew :api:licensee"
   },
   "devDependencies": {
+    "@nx/conformance": "24.1.1",
     "@nx/gradle": "24.1.1",
     "@nx/js": "24.1.1",
     "@nx/playwright": "24.1.1",
