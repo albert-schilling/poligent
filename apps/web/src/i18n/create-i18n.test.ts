@@ -4,7 +4,7 @@ import { createI18n } from "./create-i18n.ts";
 
 describe("createI18n", () => {
   test("has the texts at once", () => {
-    expect(createI18n("en").t("ui:language")).toBe("Language");
+    expect(createI18n("en").t("ui:language")).toBe("language");
   });
 
   test("keeps <html lang> in step with the language", async () => {

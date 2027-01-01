@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { capitalize } from "./capitalize.ts";
 import { LANGUAGES, LANGUAGE_NAMES, type Language } from "./language.ts";
 import { storeLanguage } from "./language-storage.ts";
 import { useLanguage } from "./use-language.ts";
@@ -14,7 +15,7 @@ export function LanguageSwitch() {
   }
 
   return (
-    <div role="group" aria-label={t("language")}>
+    <div role="group" aria-label={capitalize(t("language"), current)}>
       {LANGUAGES.map((language) => {
         const label = language.toUpperCase();
         const pressed = language === current;

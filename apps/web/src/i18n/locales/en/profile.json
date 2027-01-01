@@ -1,28 +1,28 @@
 {
   "employment": {
-    "EMPLOYEE": "Employee",
-    "INTERN": "Intern",
-    "CIVIL_SERVANT": "Civil servant",
-    "SELF_EMPLOYED": "Self-employed or freelancer",
-    "EMPLOYER": "Employer"
+    "EMPLOYEE": "employee",
+    "INTERN": "intern",
+    "CIVIL_SERVANT": "civil servant",
+    "SELF_EMPLOYED": "self-employed or freelancer",
+    "EMPLOYER": "employer"
   },
   "education": {
-    "NONE": "None",
-    "PUPIL": "Pupil",
-    "APPRENTICE": "Apprentice",
-    "DUAL_STUDENT": "Dual student",
-    "STUDENT": "Student"
+    "NONE": "none",
+    "PUPIL": "pupil",
+    "APPRENTICE": "apprentice",
+    "DUAL_STUDENT": "dual student",
+    "STUDENT": "student"
   },
   "staff_count__one": "{{count, number}} staff member",
   "staff_count__other": "{{count, number}} staff",
   "staff_count_range": "{{min, number}}–{{max, number}} staff",
   "staff_count_or_more": "{{min, number}} or more staff",
   "staff_count_or_fewer": "{{max, number}} or fewer staff",
-  "public_sector": "Public sector",
-  "job_seeking": "Job-seeking",
-  "retired": "Retired",
-  "caring_for_relatives": "Caring for relatives",
-  "yes": "Yes",
-  "no": "No",
-  "unknown": "Unknown"
+  "public_sector": "public sector",
+  "job_seeking": "job-seeking",
+  "retired": "retired",
+  "caring_for_relatives": "caring for relatives",
+  "yes": "yes",
+  "no": "no",
+  "unknown": "unknown"
 }

@@ -1,16 +1,16 @@
 {
   "employment": {
-    "EMPLOYEE": "Angestellt",
+    "EMPLOYEE": "angestellt",
     "INTERN": "Praktikum",
-    "CIVIL_SERVANT": "Verbeamtet",
-    "SELF_EMPLOYED": "Selbstständig",
+    "CIVIL_SERVANT": "verbeamtet",
+    "SELF_EMPLOYED": "selbstständig",
     "EMPLOYER": "Arbeitgeber"
   },
   "education": {
-    "NONE": "Nichts davon",
+    "NONE": "nichts davon",
     "PUPIL": "Schule",
     "APPRENTICE": "Ausbildung",
-    "DUAL_STUDENT": "Duales Studium",
+    "DUAL_STUDENT": "duales Studium",
     "STUDENT": "Studium"
   },
   "staff_count__one": "{{count, number}} beschäftigte Person",
@@ -18,11 +18,11 @@
   "staff_count_range": "{{min, number}}–{{max, number}} Beschäftigte",
   "staff_count_or_more": "{{min, number}} oder mehr Beschäftigte",
   "staff_count_or_fewer": "{{max, number}} oder weniger Beschäftigte",
-  "public_sector": "Öffentlicher Dienst",
+  "public_sector": "öffentlicher Dienst",
   "job_seeking": "Arbeitssuche",
   "retired": "Ruhestand",
   "caring_for_relatives": "Pflege von Angehörigen",
-  "yes": "Ja",
-  "no": "Nein",
-  "unknown": "Nicht angegeben"
+  "yes": "ja",
+  "no": "nein",
+  "unknown": "nicht angegeben"
 }

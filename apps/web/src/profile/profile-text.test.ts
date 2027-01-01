@@ -25,7 +25,7 @@ describe("summarizeProfile", () => {
       { employment: ["SELF_EMPLOYED"], caringForRelatives: true },
     ],
     [
-      "Employee, Intern · Student · 10–49 staff · Public sector · Job-seeking · Retired",
+      "Employee, intern · Student · 10–49 staff · Public sector · Job-seeking · Retired",
       {
         employment: ["EMPLOYEE", "INTERN"],
         education: "STUDENT",
@@ -36,19 +36,22 @@ describe("summarizeProfile", () => {
       },
     ],
   ])("returns '%s'", (summary, profile) => {
-    expect(summarizeProfile(profile, english)).toBe(summary);
+    expect(summarizeProfile(profile, english, "en")).toBe(summary);
   });
 });
 
 test("summarizeProfile and describeAnswer follow the language", () => {
-  expect(summarizeProfile(employee, german)).toBe("Angestellt · 300 Beschäftigte");
-  expect(describeAnswer(employee, "education", german)).toBe("Nichts davon");
-  expect(describeAnswer({}, "retired", german)).toBe("Nicht angegeben");
+  expect(summarizeProfile(employee, german, "de")).toBe("Angestellt · 300 Beschäftigte");
+  expect(describeAnswer(employee, "education", german, "de")).toBe("Nichts davon");
+  expect(describeAnswer({}, "retired", german, "de")).toBe("Nicht angegeben");
+  expect(describeAnswer({ employment: ["EMPLOYEE", "INTERN"] }, "employment", german, "de")).toBe(
+    "Angestellt, Praktikum",
+  );
 });
 
 describe("describeAnswer", () => {
   test.each<[ProfileAttribute, Profile, string]>([
-    ["employment", { employment: ["EMPLOYEE", "INTERN"] }, "Employee, Intern"],
+    ["employment", { employment: ["EMPLOYEE", "INTERN"] }, "Employee, intern"],
     ["education", employee, "None"],
     ["companySize", employee, "300 staff"],
     ["publicSector", { publicSector: true }, "Yes"],
@@ -56,7 +59,7 @@ describe("describeAnswer", () => {
     ["employment", {}, "Unknown"],
     ["jobSeeking", {}, "Unknown"],
   ])("describes %s of %j as '%s'", (attribute, profile, answer) => {
-    expect(describeAnswer(profile, attribute, english)).toBe(answer);
+    expect(describeAnswer(profile, attribute, english, "en")).toBe(answer);
   });
 });
 
@@ -68,7 +71,7 @@ describe("a company size", () => {
     [{ min: 250 }, "250 oder mehr Beschäftigte", "250 or more staff"],
     [{ max: 9 }, "9 oder weniger Beschäftigte", "9 or fewer staff"],
   ])("%j reads '%s' and '%s'", (companySize, inGerman, inEnglish) => {
-    expect(describeAnswer({ companySize }, "companySize", german)).toBe(inGerman);
-    expect(describeAnswer({ companySize }, "companySize", english)).toBe(inEnglish);
+    expect(describeAnswer({ companySize }, "companySize", german, "de")).toBe(inGerman);
+    expect(describeAnswer({ companySize }, "companySize", english, "en")).toBe(inEnglish);
   });
 });
