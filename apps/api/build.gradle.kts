@@ -62,6 +62,7 @@ kotlin {
 
 ktlint {
     // The plugin's default ktlint (1.5) can't parse files when Kotlin 2.4 is on the classpath.
+    // Dependabot doesn't update this version. Change it in buildSrc/build.gradle.kts too.
     version = "2.0.0"
 }
 
