@@ -37,3 +37,4 @@ The frontend is a web app.
 - A Vitest screenshot ends at the viewport, and the test passes with the rest cut off. `src/testing/match-baseline.ts` makes the viewport as high as the story and fails when that isn't enough.
 - By default, Vitest compares screenshots so loosely that a gray 10% lighter passes, and a share of allowed pixels (`allowedMismatchedPixelRatio`) hides a whole small story. With the same browser everywhere, `threshold: 0` and no allowed pixels work.
 - Playwright's `run-server` is meant to exit when its stdin closes, but notices it only while something reads stdin (`process.stdin.resume()`). With that, the container also ends when the process that started it is killed.
+- Storybook's toolbar globals don't reach stories in their own iframe on a docs page (`docs.story.inline: false`). A story with its own `globals` shows them there too, but then ignores the toolbar.

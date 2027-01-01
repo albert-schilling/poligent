@@ -6,5 +6,6 @@
     // writes (TS2883), because pnpm keeps the package behind a symlink.
     "types": ["vite/client", "storybook/test"]
   },
-  "include": ["src", ".storybook/**/*", "vite.config.ts"]
+  // "src" alone leaves out the JSON files, and tsc then rejects their imports (TS6307).
+  "include": ["src", "src/**/*.json", ".storybook/**/*", "vite.config.ts"]
 }

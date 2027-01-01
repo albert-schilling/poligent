@@ -24,6 +24,8 @@ export default defineConfig(({ mode }) => ({
     browser: {
       enabled: true,
       provider: playwright({
+        // A zone west of UTC, so a test fails when a date without a time shows the day before.
+        contextOptions: { timezoneId: "America/New_York" },
         ...(visualTestsBrowser && {
           // The browser reaches Vitest's server through this connection.
           connectOptions: { wsEndpoint: visualTestsBrowser, exposeNetwork: "<loopback>" },
