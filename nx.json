@@ -10,20 +10,20 @@
     "@nx/playwright/plugin"
   ],
   "conformance": {
+    // Nothing reads the result file, which would go to dist/ by default.
     "outputPath": false,
     "rules": [
       {
         "rule": "@nx/conformance/enforce-project-boundaries",
-        "projects": [
-          {
-            "matcher": "!poligent",
-            "explanation": "The Gradle root project, which holds no code and depends on every Gradle project."
-          }
-        ],
         "options": {
-          // Every constraint asks for a known type and a known scope, so a project with a
-          // missing or unknown tag matches none and may not depend on anything.
+          // Every constraint but the root's asks for a known type and a known scope, so a project
+          // with a missing or unknown tag matches none and may not depend on anything.
           "depConstraints": [
+            {
+              // The Gradle root project depends on every Gradle project, and tools/ belongs to it.
+              "sourceTag": "type:root",
+              "onlyDependOnProjectsWithTags": ["scope:shared"]
+            },
             {
               "allSourceTags": ["/^type:(app|lib|tool)$/", "/^scope:(web|shared)$/"],
               "onlyDependOnProjectsWithTags": ["type:lib"]
