@@ -1,17 +1,17 @@
 {
   "employment": {
-    "EMPLOYEE": "employee",
-    "INTERN": "intern",
-    "CIVIL_SERVANT": "civil servant",
-    "SELF_EMPLOYED": "self-employed or freelancer",
-    "EMPLOYER": "employer"
+    "employee": "employee",
+    "intern": "intern",
+    "civil_servant": "civil servant",
+    "self_employed": "self-employed or freelancer",
+    "employer": "employer"
   },
   "education": {
-    "NONE": "none",
-    "PUPIL": "pupil",
-    "APPRENTICE": "apprentice",
-    "DUAL_STUDENT": "dual student",
-    "STUDENT": "student"
+    "none": "none",
+    "pupil": "pupil",
+    "apprentice": "apprentice",
+    "dual_student": "dual student",
+    "student": "student"
   },
   "staff_count__one": "{{count, number}} staff member",
   "staff_count__other": "{{count, number}} staff",

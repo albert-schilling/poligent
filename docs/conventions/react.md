@@ -30,7 +30,7 @@ The web app uses React ([ADR 0001](../adr/0001-kotlin-spring-ai-and-react.md)).
 ## Translations
 
 - react-i18next with one JSON file per domain or entity and language: `src/i18n/locales/<language>/<namespace>.json`. Each file is a namespace. Texts that only concern the UI, such as confirm and cancel, go in `ui.json`.
-- Keys are snake_case and name the content, not where the UI uses it: `non_matching`, not `list.empty.title`. The key for a value of an enum is the value itself (`employment.EMPLOYEE`).
+- Keys are snake_case and name the content, not where the UI uses it: `non_matching`, not `list.empty.title`. The key for the value of an enum is the value in lower case, through `enumKey` (`SELF_EMPLOYED` has the key `self_employed`).
 - Terms are written as in the middle of a sentence (`employee`, `öffentlicher Dienst`) and capitalized with `capitalize` where they stand alone. Whole sentences and button texts are written as shown.
 - Plurals and contexts are separated with `__` (`staff_count__one`), so a `_` in a key has no meaning to i18next.
 - Keys are typed, but variables and a plural's `count` are not, because the texts are JSON. A unit test compares the keys and variables of both languages. Test each text with variables or plurals in both.

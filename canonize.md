@@ -245,7 +245,7 @@ Since 8c8224d (last canon update).
 - Status: open
 - Source: docs/conventions/react.md
 - Topic: react.md (Translations)
-- Wording: Translations are JSON, one file per domain or entity and language, and each file is an i18next namespace. Texts that only concern the UI, such as confirm and cancel, go in `ui.json`. Keys are snake_case and name the content, not where the UI uses it (`non_matching`, not `list.empty.title`). Terms are written as in the middle of a sentence and capitalized with a small helper where they stand alone; whole sentences and button texts are written as shown. JSON gives typed keys but no check of variables or of a plural's `count`, so a unit test compares the keys and variables of all languages.
+- Wording: Translations are JSON, one file per domain or entity and language, and each file is an i18next namespace. Texts that only concern the UI, such as confirm and cancel, go in `ui.json`. Keys are snake_case and name the content, not where the UI uses it (`non_matching`, not `list.empty.title`). The key for the value of an enum is the value in lower case, through a small helper that returns `Lowercase<T>`, so a value without a text fails the type check. Terms are written as in the middle of a sentence and capitalized with a small helper where they stand alone; whole sentences and button texts are written as shown. JSON gives typed keys but no check of variables or of a plural's `count`, so a unit test compares the keys and variables of all languages.
 
 ## i18next with snake_case keys
 

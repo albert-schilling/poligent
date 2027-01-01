@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
 import { capitalize } from "#/i18n/capitalize.ts";
+import { enumKey } from "#/i18n/enum-key.ts";
 import type { Language } from "#/i18n/language.ts";
 import type { CompanySize, Employment, Profile, ProfileAttribute } from "./profile.ts";
 
@@ -12,7 +13,7 @@ export function summarizeProfile(profile: Profile, t: ProfileTexts, language: La
 
   return [
     employment && describeEmployment(employment, t),
-    education && education !== "NONE" && t(`education.${education}`),
+    education && education !== "NONE" && t(`education.${enumKey(education)}`),
     companySize && describeCompanySize(companySize, t),
     profile.publicSector && t("public_sector"),
     profile.jobSeeking && t("job_seeking"),
@@ -42,7 +43,7 @@ function findAnswer(profile: Profile, attribute: ProfileAttribute, t: ProfileTex
     case "employment":
       return describeEmployment(profile[attribute], t);
     case "education":
-      return t(`education.${profile[attribute]}`);
+      return t(`education.${enumKey(profile[attribute])}`);
     case "companySize":
       return describeCompanySize(profile[attribute], t);
     default:
@@ -52,7 +53,7 @@ function findAnswer(profile: Profile, attribute: ProfileAttribute, t: ProfileTex
 
 /** Lists the ways a person works, such as "employee, intern". */
 function describeEmployment(employment: Employment[], t: ProfileTexts): string {
-  return employment.map((value) => t(`employment.${value}`)).join(", ");
+  return employment.map((value) => t(`employment.${enumKey(value)}`)).join(", ");
 }
 
 /** Describes the staff count, such as "300 staff" or "10–49 staff". At least one bound is known. */

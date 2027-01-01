@@ -1,17 +1,17 @@
 {
   "employment": {
-    "EMPLOYEE": "angestellt",
-    "INTERN": "Praktikum",
-    "CIVIL_SERVANT": "verbeamtet",
-    "SELF_EMPLOYED": "selbstständig",
-    "EMPLOYER": "Arbeitgeber"
+    "employee": "angestellt",
+    "intern": "Praktikum",
+    "civil_servant": "verbeamtet",
+    "self_employed": "selbstständig",
+    "employer": "Arbeitgeber"
   },
   "education": {
-    "NONE": "nichts davon",
-    "PUPIL": "Schule",
-    "APPRENTICE": "Ausbildung",
-    "DUAL_STUDENT": "duales Studium",
-    "STUDENT": "Studium"
+    "none": "nichts davon",
+    "pupil": "Schule",
+    "apprentice": "Ausbildung",
+    "dual_student": "duales Studium",
+    "student": "Studium"
   },
   "staff_count__one": "{{count, number}} beschäftigte Person",
   "staff_count__other": "{{count, number}} Beschäftigte",
