@@ -36,15 +36,15 @@ describe("summarizeProfile", () => {
       },
     ],
   ])("returns '%s'", (summary, profile) => {
-    expect(summarizeProfile(profile, english, "en")).toBe(summary);
+    expect(summarizeProfile(profile, english)).toBe(summary);
   });
 });
 
 test("summarizeProfile and describeAnswer follow the language", () => {
-  expect(summarizeProfile(employee, german, "de")).toBe("Angestellt · 300 Beschäftigte");
-  expect(describeAnswer(employee, "education", german, "de")).toBe("Nichts davon");
-  expect(describeAnswer({}, "retired", german, "de")).toBe("Nicht angegeben");
-  expect(describeAnswer({ employment: ["EMPLOYEE", "INTERN"] }, "employment", german, "de")).toBe(
+  expect(summarizeProfile(employee, german)).toBe("Angestellt · 300 Beschäftigte");
+  expect(describeAnswer(employee, "education", german)).toBe("Nichts davon");
+  expect(describeAnswer({}, "retired", german)).toBe("Nicht angegeben");
+  expect(describeAnswer({ employment: ["EMPLOYEE", "INTERN"] }, "employment", german)).toBe(
     "Angestellt, Praktikum",
   );
 });
@@ -59,7 +59,7 @@ describe("describeAnswer", () => {
     ["employment", {}, "Unknown"],
     ["jobSeeking", {}, "Unknown"],
   ])("describes %s of %j as '%s'", (attribute, profile, answer) => {
-    expect(describeAnswer(profile, attribute, english, "en")).toBe(answer);
+    expect(describeAnswer(profile, attribute, english)).toBe(answer);
   });
 });
 
@@ -71,7 +71,7 @@ describe("a company size", () => {
     [{ min: 250 }, "250 oder mehr Beschäftigte", "250 or more staff"],
     [{ max: 9 }, "9 oder weniger Beschäftigte", "9 or fewer staff"],
   ])("%j reads '%s' and '%s'", (companySize, inGerman, inEnglish) => {
-    expect(describeAnswer({ companySize }, "companySize", german, "de")).toBe(inGerman);
-    expect(describeAnswer({ companySize }, "companySize", english, "en")).toBe(inEnglish);
+    expect(describeAnswer({ companySize }, "companySize", german)).toBe(inGerman);
+    expect(describeAnswer({ companySize }, "companySize", english)).toBe(inEnglish);
   });
 });
