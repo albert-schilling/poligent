@@ -6,6 +6,7 @@ import {
   PROFILE_STORAGE_KEY,
   deleteProfile,
   getProfile,
+  getProfileRevision,
   subscribeToProfile,
   updateProfile,
 } from "./profile-store.ts";
@@ -47,6 +48,16 @@ describe("the Profile store", () => {
     updateProfile({ retired: true });
 
     expect(getProfile()).toBe(getProfile());
+  });
+
+  test("has a new revision for each Profile, which doesn't contain it", () => {
+    updateProfile({ employment: ["INTERN"] });
+    const revision = getProfileRevision();
+    expect(getProfileRevision()).toBe(revision);
+    expect(revision).not.toContain("INTERN");
+
+    updateProfile({ retired: true });
+    expect(getProfileRevision()).not.toBe(revision);
   });
 
   test("deletes the Profile from storage", () => {

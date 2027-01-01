@@ -3,7 +3,7 @@ import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/react-vite";
 import { DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_NAMES } from "#/i18n/language.ts";
 import { TestProviders } from "#/testing/providers.tsx";
-import { worker } from "#/testing/msw-worker.ts";
+import { resetSimulation, worker } from "#/testing/msw-worker.ts";
 import { resetLanguage } from "#/testing/reset-language.ts";
 
 export default definePreview({
@@ -47,7 +47,7 @@ export default definePreview({
     await worker.start({ quiet: true });
   },
   beforeEach: () => () => {
-    worker.resetHandlers();
+    resetSimulation();
     resetLanguage();
   },
 });
