@@ -6,6 +6,7 @@ import { answerQuestion } from "./answer-question.ts";
 import { listProcedures, matchProcedure } from "./procedure-matches.ts";
 import { SAMPLE_PROCEDURES } from "./sample-procedures.ts";
 
+/** An employee who meets no special Criterion but the company size. */
 const EMPLOYEE: Profile = {
   employment: ["EMPLOYEE"],
   education: "NONE",
@@ -102,7 +103,7 @@ describe("answerQuestion", () => {
       outcome: "ASSESSED",
       verdict: "RELEVANT",
       citations: [{ documentNumber: "Muster 21/1", procedureIds: ["working-time"] }],
-      procedures: [{ id: "working-time" }],
+      procedures: [{ id: "working-time", legislativeState: "IN_DELIBERATION" }],
     });
   });
 
@@ -124,6 +125,34 @@ describe("answerQuestion", () => {
       });
     },
   );
+
+  test.each<[string, Profile, string[]]>([
+    [
+      "MERGED",
+      { ...EMPLOYEE, companySize: { min: 10, max: 49 } },
+      ["working-time", "minimum-wage"],
+    ],
+    ["FAILED", { employment: ["INTERN"], education: "APPRENTICE" }, ["apprentice-pay"]],
+  ])("leaves %s Procedures out of a broad question, but not ENACTED ones", (_, profile, ids) => {
+    const { result } = ask("Welche Vorhaben könnten mich betreffen?", { profile });
+
+    expect(result).toMatchObject({ procedures: ids.map((id) => ({ id })) });
+  });
+
+  test.each([
+    ["Was wird aus der Leiharbeit?", null, "agency-work", "MERGED"],
+    ["Gilt das für mich?", "internship-pay", "internship-pay", "FAILED"],
+  ])("answers %j (Procedure: %s) with %s, which is %s", (question, procedureId, id, state) => {
+    expect(ask(question, { procedureId }).result).toMatchObject({
+      procedures: [{ id, legislativeState: state }],
+    });
+  });
+
+  test("doesn't take a part of a word for a topic", () => {
+    expect(ask("Wird mein Gehalt transparenter?").result).toMatchObject({
+      procedures: [{ id: "pay-transparency" }],
+    });
+  });
 
   test("finds nothing for another subject", () => {
     expect(ask("How do I bake bread?", { language: "en" })).toEqual({

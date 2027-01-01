@@ -3,6 +3,9 @@ import type { Criterion, CriterionResult, Match } from "#/procedures/procedure.t
 import type { CompanySize, Profile } from "#/profile/profile.ts";
 import { checkCriterion, matchEffect } from "./matching.ts";
 
+/** A Criterion on the company size. */
+type CompanySizeCriterion = Extract<Criterion, { attribute: "companySize" }>;
+
 describe("checkCriterion", () => {
   test.each<[Criterion, Profile, CriterionResult]>([
     [
@@ -43,7 +46,7 @@ describe("checkCriterion", () => {
     expect(checkCriterion(criterion, profile)).toBe(result);
   });
 
-  test.each<[CompanySize, string, number, CriterionResult]>([
+  test.each<[CompanySize, CompanySizeCriterion["operator"], number, CriterionResult]>([
     [{ min: 16, max: 49 }, "GT", 15, "YES"],
     [{ min: 15, max: 49 }, "GT", 15, "UNKNOWN"],
     [{ min: 10, max: 15 }, "GT", 15, "NO"],
@@ -71,7 +74,7 @@ describe("checkCriterion", () => {
     // Every company has at least one person.
     [{ max: 249 }, "GTE", 1, "YES"],
   ])("compares the company size %o with %s %i: %s", (companySize, operator, value, result) => {
-    const criterion = { attribute: "companySize", operator, value } as Criterion;
+    const criterion: Criterion = { attribute: "companySize", operator, value };
 
     expect(checkCriterion(criterion, { companySize })).toBe(result);
   });

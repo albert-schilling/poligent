@@ -1,3 +1,4 @@
+import { parseJson } from "#/lib/parse-json.ts";
 import { postJson } from "#/lib/post-json.ts";
 import { readEvents } from "#/lib/read-events.ts";
 import type { ChatEvents, ChatRequest, ChatResult } from "./chat-answer.ts";
@@ -23,9 +24,9 @@ export async function fetchChatAnswer(
     // A piece that was already read must not overwrite the answer of a newer request.
     signal.throwIfAborted();
 
-    if (name === "end") return { text, result: JSON.parse(data) as ChatEvents["end"] };
+    if (name === "end") return { text, result: parseJson(data) as ChatEvents["end"] };
     if (name === "text") {
-      text += (JSON.parse(data) as ChatEvents["text"]).text;
+      text += (parseJson(data) as ChatEvents["text"]).text;
       onText(text);
     }
   }

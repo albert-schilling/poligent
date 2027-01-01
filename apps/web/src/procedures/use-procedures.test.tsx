@@ -1,43 +1,39 @@
-import { afterEach, beforeEach, describe, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect } from "vitest";
 import { deleteProfile, updateProfile } from "#/profile/profile-store.ts";
 import { simulate } from "#/testing/msw-worker.ts";
+import { recordConsole } from "#/testing/record-console.ts";
 import { recordRequests } from "#/testing/record-requests.ts";
 import { renderQuery } from "#/testing/render-query.tsx";
 import { test } from "#/testing/test.ts";
 import { useProcedure, useProcedures } from "./use-procedures.ts";
 
 beforeEach(deleteProfile);
-afterEach(() => {
-  vi.restoreAllMocks();
-  deleteProfile();
-});
+afterEach(deleteProfile);
 
 describe("useProcedures", () => {
   test("returns the Procedures matched against the Profile", async () => {
-    updateProfile({ employment: ["INTERN"] });
+    updateProfile({ education: "APPRENTICE" });
     const { result } = await renderQuery(useProcedures);
 
     await expect.poll(() => result.current.data).toHaveLength(8);
-    expect(result.current.data?.[0]).toMatchObject({ id: "internship-pay", match: "YES" });
+    expect(result.current.data?.[0]).toMatchObject({ id: "apprentice-pay", match: "YES" });
   });
 
   test("loads again when the Profile changes", async () => {
     const { result, act } = await renderQuery(useProcedures);
     await expect.poll(() => result.current.data?.[0]?.match).toBe("POSSIBLY");
 
-    await act(() => updateProfile({ employment: ["INTERN"] }));
+    await act(() => updateProfile({ education: "APPRENTICE" }));
 
     await expect.poll(() => result.current.data?.[0]?.match).toBe("YES");
   });
 
   test("sends the Profile only in the body, and keeps it out of the key and the console", async () => {
-    const logs = (["log", "info", "warn", "error", "groupCollapsed"] as const).map((level) =>
-      vi.spyOn(console, level),
-    );
+    const logs = recordConsole();
     const requests = recordRequests();
     updateProfile({ employment: ["CIVIL_SERVANT"], companySize: { min: 4711 } });
 
-    const { result, client } = await renderQuery(() => [
+    const { result, listKeys } = await renderQuery(() => [
       useProcedures(),
       useProcedure("working-time"),
     ]);
@@ -48,15 +44,10 @@ describe("useProcedures", () => {
       { url: `${location.origin}/api/procedures/matches`, body: { profile } },
       { url: `${location.origin}/api/procedures/working-time/matches`, body: { profile } },
     ]);
-    const keys = JSON.stringify(
-      client
-        .getQueryCache()
-        .getAll()
-        .map(({ queryKey }) => queryKey),
-    );
+    const keys = JSON.stringify(listKeys());
     expect(keys).toContain("working-time");
     expect(keys).not.toMatch(/CIVIL_SERVANT|4711|employment|companySize/);
-    for (const log of logs) expect(log).not.toHaveBeenCalled();
+    expect(logs).toEqual([]);
   });
 
   test("is empty without Procedures", async () => {

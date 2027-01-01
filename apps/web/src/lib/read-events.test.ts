@@ -25,6 +25,11 @@ test.each([
   ],
   ["a space after the colon", "event: end\ndata: {}\n\n", { name: "end", data: "{}" }],
   ["Windows line ends", "event: end\r\ndata: {}\r\n\r\n", { name: "end", data: "{}" }],
+  [
+    "Unicode line separators in the text",
+    "data: a\u2028data: b\u2029c\n\n",
+    { name: "message", data: "a\u2028data: b\u2029c" },
+  ],
   ["several data lines", "data: a\ndata: b: c\n\n", { name: "message", data: "a\nb: c" }],
 ])("reads an event with %s, whatever way it is cut", async (_, text, event) => {
   expect(await readAll(toBytes(text))).toEqual([event]);

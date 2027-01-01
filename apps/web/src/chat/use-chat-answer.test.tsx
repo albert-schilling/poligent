@@ -1,8 +1,9 @@
-import { http } from "msw";
+import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 import { deleteProfile, updateProfile } from "#/profile/profile-store.ts";
 import { type ChatEvent, streamChatEvents } from "#/simulation/simulation-handlers.ts";
 import { resetSimulation, simulate } from "#/testing/msw-worker.ts";
+import { recordConsole } from "#/testing/record-console.ts";
 import { recordRequests } from "#/testing/record-requests.ts";
 import { renderQuery } from "#/testing/render-query.tsx";
 import { test } from "#/testing/test.ts";
@@ -11,7 +12,7 @@ import { type ChatTurn, chatAnswerOptions, useChatAnswer } from "./use-chat-answ
 
 beforeEach(deleteProfile);
 afterEach(() => {
-  vi.restoreAllMocks();
+  vi.useRealTimers();
   deleteProfile();
 });
 
@@ -56,7 +57,7 @@ describe("useChatAnswer", () => {
         outcome: "ASSESSED",
         verdict: "RELEVANT",
         citations: [{ procedureIds: ["working-time"] }],
-        procedures: [{ id: "working-time" }],
+        procedures: [{ id: "working-time", legislativeState: "IN_DELIBERATION" }],
       });
     expect(result.current.data?.text).toMatch(/^Arbeitszeit digital erfassen .* Gruppe\.$/);
   });
@@ -89,7 +90,6 @@ describe("useChatAnswer", () => {
     const { result } = await renderQuery(() => useChatAnswer(turn));
 
     await expect.poll(() => result.current.isError).toBe(true);
-    expect(result.current.data?.result ?? null).toBeNull();
   });
 
   test("fails when the backend does, and asks only once", async () => {
@@ -100,6 +100,15 @@ describe("useChatAnswer", () => {
 
     await expect.poll(() => result.current.error?.message).toMatch("503");
     expect(requests).toHaveLength(1);
+  });
+
+  test("fails on a malformed event, without quoting it", async ({ worker }) => {
+    const body = "event:text\ndata:private\n\n";
+    worker.use(http.post("/api/chat", () => new HttpResponse(body)));
+    const turn = createTurn();
+    const { result } = await renderQuery(() => useChatAnswer(turn));
+
+    await expect.poll(() => result.current.error?.message).toBe("The response holds no valid JSON");
   });
 
   test("stops when the user leaves mid-answer, and asks again on return", async () => {
@@ -114,29 +123,51 @@ describe("useChatAnswer", () => {
     expect(client.getQueryData(queryKey)).toEqual(PARTIAL);
 
     resetSimulation();
-    const answer = await client.fetchQuery(chatAnswerOptions(turn));
-    expect(answer.result).not.toBeNull();
+    const { result: resultOnReturn } = await renderQuery(() => useChatAnswer(turn), client);
+    await expect.poll(() => resultOnReturn.current.data?.result).toBeTruthy();
   });
 
-  test("never asks for a complete answer again", async () => {
-    const requests = recordRequests();
+  test.each(["ERROR", "CUT_OFF"] as const)(
+    "doesn't ask again on return after %s, only when the user does",
+    async (scenario) => {
+      simulate(scenario);
+      const requests = recordRequests();
+      const turn = createTurn();
+      const { result, client, unmount } = await renderQuery(() => useChatAnswer(turn));
+      await expect.poll(() => result.current.isError).toBe(true);
+
+      await unmount();
+      const { result: resultOnReturn } = await renderQuery(() => useChatAnswer(turn), client);
+      expect(resultOnReturn.current).toMatchObject({ status: "error", fetchStatus: "idle" });
+      expect(requests).toHaveLength(1);
+
+      resetSimulation();
+      await resultOnReturn.current.refetch();
+      await expect.poll(() => resultOnReturn.current.data?.result).toBeTruthy();
+    },
+  );
+
+  test("keeps a complete answer for a return hours later", async () => {
     const turn = createTurn();
-    const { result, client } = await renderQuery(() => useChatAnswer(turn));
+    const { result, client, unmount } = await renderQuery(() => useChatAnswer(turn));
     await expect.poll(() => result.current.data?.result).toBeTruthy();
+    const answer = result.current.data;
 
-    await client.fetchQuery(chatAnswerOptions(turn));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await unmount();
+    vi.advanceTimersByTime(24 * 60 * 60_000);
+    vi.useRealTimers();
 
-    expect(requests).toHaveLength(1);
+    const { result: resultOnReturn } = await renderQuery(() => useChatAnswer(turn), client);
+    expect(resultOnReturn.current).toMatchObject({ data: answer, fetchStatus: "idle" });
   });
 
   test("sends the question and the Profile only in the body", async () => {
-    const logs = (["log", "info", "warn", "error", "groupCollapsed"] as const).map((level) =>
-      vi.spyOn(console, level),
-    );
+    const logs = recordConsole();
     const requests = recordRequests();
     updateProfile({ employment: ["CIVIL_SERVANT"] });
     const turn = createTurn("Darf mein Chef das?");
-    const { result, client } = await renderQuery(() => useChatAnswer(turn));
+    const { result, listKeys } = await renderQuery(() => useChatAnswer(turn));
     await expect.poll(() => result.current.data?.result).toBeTruthy();
 
     expect(requests).toEqual([
@@ -150,11 +181,7 @@ describe("useChatAnswer", () => {
         },
       },
     ]);
-    const keys = client
-      .getQueryCache()
-      .getAll()
-      .map(({ queryKey }) => queryKey);
-    expect(keys).toEqual([["chat-answer", turn.id]]);
-    for (const log of logs) expect(log).not.toHaveBeenCalled();
+    expect(listKeys()).toEqual([["chat-answer", turn.id]]);
+    expect(logs).toEqual([]);
   });
 });

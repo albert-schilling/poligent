@@ -29,8 +29,8 @@ export type ChatResult =
       /** At most `POSSIBLY_RELEVANT` without a citation. */
       verdict: Verdict;
       citations: ChatCitation[];
-      /** The Procedures the answer refers to. */
-      procedures: Pick<ProcedureSummary, "id" | "title">[];
+      /** The Procedures the answer refers to. The Legislative state says whether the outcome is open. */
+      procedures: Pick<ProcedureSummary, "id" | "title" | "legislativeState">[];
     }
   | { outcome: "NOTHING_FOUND" };
 

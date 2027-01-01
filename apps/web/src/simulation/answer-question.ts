@@ -1,5 +1,10 @@
 import type { ChatRequest, ChatResult, Verdict } from "#/chat/chat-answer.ts";
-import type { LocalizedText, Match, ProcedureDetail } from "#/procedures/procedure.ts";
+import type {
+  LegislativeState,
+  LocalizedText,
+  Match,
+  ProcedureDetail,
+} from "#/procedures/procedure.ts";
 import { listProcedures } from "./procedure-matches.ts";
 import type { SampleProcedure } from "./sample-procedures.ts";
 
@@ -11,7 +16,7 @@ const TOPICS: Record<string, RegExp> = {
   "working-time": /arbeitszeit|working time|stunden|hours/i,
   "minimum-wage": /mindestlohn|minimum wage/i,
   "pay-transparency": /transparen|gehalt|salary/i,
-  "parental-leave": /eltern|parent/i,
+  "parental-leave": /\beltern|\bparent/i,
   "apprentice-pay": /ausbildung|auszubildend|apprentice/i,
   "agency-work": /leiharbeit|agency/i,
   "internship-pay": /prakti|intern(ship)?\b/i,
@@ -21,12 +26,17 @@ const TOPICS: Record<string, RegExp> = {
 /** A question about the person's situation instead of one topic. */
 const BROAD_QUESTION = /vorhaben.*betreffen|bills.*affect|(meine?|my) (situation|profile?|profil)/i;
 
+/** The Legislative states of Procedures that ended without a law of their own. Broad answers leave them out. */
+const ENDED_STATES: ReadonlySet<LegislativeState> = new Set(["MERGED", "FAILED"]);
+
+/** The Verdict for each Match, since the simulation has no LLM to give one. */
 const VERDICTS: Record<Match, Verdict> = {
   YES: "RELEVANT",
   POSSIBLY: "POSSIBLY_RELEVANT",
   NO: "NOT_RELEVANT",
 };
 
+/** The reasoning for each Match. */
 const REASONS: Record<Match, LocalizedText> = {
   YES: {
     de: "Ihre Angaben passen zu dieser Gruppe.",
@@ -42,6 +52,7 @@ const REASONS: Record<Match, LocalizedText> = {
   },
 };
 
+/** The text of an answer when no Procedure is about the question. */
 const NOTHING_FOUND: LocalizedText = {
   de: "Keines der Beispielvorhaben passt zu dieser Frage.",
   en: "None of the sample bills matches this question.",
@@ -68,7 +79,11 @@ export function answerQuestion(
         ...findMainEffect(procedure).citation,
         procedureIds: [procedure.id],
       })),
-      procedures: procedures.map(({ id, title }) => ({ id, title })),
+      procedures: procedures.map(({ id, title, legislativeState }) => ({
+        id,
+        title,
+        legislativeState,
+      })),
     },
   };
 }
@@ -83,7 +98,9 @@ function findProcedures(
   const onTopic = procedures.filter(({ id }) => TOPICS[id]?.test(question));
   if (onTopic.length > 0 || !BROAD_QUESTION.test(question)) return onTopic;
 
-  return procedures.filter(({ match }) => match !== "NO").slice(0, MAX_PROCEDURES);
+  return procedures
+    .filter(({ match, legislativeState }) => match !== "NO" && !ENDED_STATES.has(legislativeState))
+    .slice(0, MAX_PROCEDURES);
 }
 
 /** Returns what a Procedure changes, and whether it concerns the person. */

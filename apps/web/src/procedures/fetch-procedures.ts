@@ -1,3 +1,4 @@
+import { parseJson } from "#/lib/parse-json.ts";
 import { postJson } from "#/lib/post-json.ts";
 import { getProfile } from "#/profile/profile-store.ts";
 import type { ProcedureDetail, ProcedureRequest, ProcedureSummary } from "./procedure.ts";
@@ -8,7 +9,7 @@ export async function fetchProcedures(signal: AbortSignal): Promise<ProcedureSum
 
   if (!response.ok) throw new Error(`Loading the Procedures failed: ${response.status}`);
 
-  return (await response.json()) as ProcedureSummary[];
+  return parseJson(await response.text()) as ProcedureSummary[];
 }
 
 /** Fetches one Procedure, matched against the stored Profile. Returns null when it doesn't exist. */
@@ -22,7 +23,7 @@ export async function fetchProcedure(
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Loading the Procedure failed: ${response.status}`);
 
-  return (await response.json()) as ProcedureDetail;
+  return parseJson(await response.text()) as ProcedureDetail;
 }
 
 /** Without a Profile, every attribute is unknown. */

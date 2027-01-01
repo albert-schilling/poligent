@@ -20,50 +20,54 @@ export type SampleProcedure = Omit<
   "match" | "impactLevel" | "latestStep" | "effects"
 > & { effects: SampleEffect[] };
 
+/** The Criterion that several groups share. */
 const IS_EMPLOYEE: Criterion = { attribute: "employment", operator: "CONTAINS", value: "EMPLOYEE" };
 
-const EMPLOYEES: AffectedGroup = {
-  name: { de: "Arbeitnehmerinnen und Arbeitnehmer", en: "Employees" },
-  criteria: [IS_EMPLOYEE],
-};
-
-const EMPLOYERS: AffectedGroup = {
-  name: { de: "Arbeitgeber", en: "Employers" },
-  criteria: [{ attribute: "employment", operator: "CONTAINS", value: "EMPLOYER" }],
-};
-
-const EMPLOYEES_OF_LARGE_COMPANIES: AffectedGroup = {
-  name: {
-    de: "Beschäftigte in Unternehmen ab 250 Mitarbeitenden",
-    en: "Employees at companies with at least 250 staff",
+/** The Affected groups, each shared by every Procedure that addresses it. */
+const AFFECTED_GROUPS = {
+  employees: {
+    name: { de: "Arbeitnehmerinnen und Arbeitnehmer", en: "Employees" },
+    criteria: [IS_EMPLOYEE],
   },
-  criteria: [IS_EMPLOYEE, { attribute: "companySize", operator: "GTE", value: 250 }],
-};
 
-const PUBLIC_SECTOR_EMPLOYEES: AffectedGroup = {
-  name: { de: "Beschäftigte im öffentlichen Dienst", en: "Employees in the public sector" },
-  criteria: [IS_EMPLOYEE, { attribute: "publicSector", operator: "EQ", value: true }],
-};
+  employers: {
+    name: { de: "Arbeitgeber", en: "Employers" },
+    criteria: [{ attribute: "employment", operator: "CONTAINS", value: "EMPLOYER" }],
+  },
 
-const CARING_EMPLOYEES: AffectedGroup = {
-  name: { de: "Pflegende Beschäftigte", en: "Employees with caring responsibilities" },
-  criteria: [IS_EMPLOYEE, { attribute: "caringForRelatives", operator: "EQ", value: true }],
-};
+  largeCompanyEmployees: {
+    name: {
+      de: "Beschäftigte in Unternehmen ab 250 Mitarbeitenden",
+      en: "Employees at companies with at least 250 staff",
+    },
+    criteria: [IS_EMPLOYEE, { attribute: "companySize", operator: "GTE", value: 250 }],
+  },
 
-const APPRENTICES: AffectedGroup = {
-  name: { de: "Auszubildende", en: "Apprentices" },
-  criteria: [{ attribute: "education", operator: "EQ", value: "APPRENTICE" }],
-};
+  publicSectorEmployees: {
+    name: { de: "Beschäftigte im öffentlichen Dienst", en: "Employees in the public sector" },
+    criteria: [IS_EMPLOYEE, { attribute: "publicSector", operator: "EQ", value: true }],
+  },
 
-const DUAL_STUDENTS: AffectedGroup = {
-  name: { de: "Dual Studierende", en: "Dual students" },
-  criteria: [{ attribute: "education", operator: "EQ", value: "DUAL_STUDENT" }],
-};
+  caringEmployees: {
+    name: { de: "Pflegende Beschäftigte", en: "Employees with caring responsibilities" },
+    criteria: [IS_EMPLOYEE, { attribute: "caringForRelatives", operator: "EQ", value: true }],
+  },
 
-const INTERNS: AffectedGroup = {
-  name: { de: "Personen im Praktikum", en: "Interns" },
-  criteria: [{ attribute: "employment", operator: "CONTAINS", value: "INTERN" }],
-};
+  apprentices: {
+    name: { de: "Auszubildende", en: "Apprentices" },
+    criteria: [{ attribute: "education", operator: "EQ", value: "APPRENTICE" }],
+  },
+
+  dualStudents: {
+    name: { de: "Dual Studierende", en: "Dual students" },
+    criteria: [{ attribute: "education", operator: "EQ", value: "DUAL_STUDENT" }],
+  },
+
+  interns: {
+    name: { de: "Personen im Praktikum", en: "Interns" },
+    criteria: [{ attribute: "employment", operator: "CONTAINS", value: "INTERN" }],
+  },
+} satisfies Record<string, AffectedGroup>;
 
 /** The kinds of Procedure steps in the sample, with their Chamber. */
 const STEPS = {
@@ -170,7 +174,7 @@ export const SAMPLE_PROCEDURES: readonly SampleProcedure[] = (
       ],
       effects: [
         {
-          affectedGroup: EMPLOYEES,
+          affectedGroup: AFFECTED_GROUPS.employees,
           impactLevel: "HIGH",
           quote:
             "Der Arbeitgeber ist verpflichtet, Beginn, Ende und Dauer der täglichen Arbeitszeit der Arbeitnehmer jeweils am Tag der Arbeitsleistung elektronisch aufzuzeichnen.",
@@ -194,14 +198,14 @@ export const SAMPLE_PROCEDURES: readonly SampleProcedure[] = (
       effects: [
         {
           // No Profile attribute says who earns the minimum wage.
-          affectedGroup: EMPLOYEES,
+          affectedGroup: AFFECTED_GROUPS.employees,
           isFullyMapped: false,
           impactLevel: "HIGH",
           quote:
             "Arbeitnehmerinnen und Arbeitnehmer haben Anspruch auf Zahlung eines Arbeitsentgelts mindestens in Höhe des angepassten Mindestlohns.",
         },
         {
-          affectedGroup: EMPLOYERS,
+          affectedGroup: AFFECTED_GROUPS.employers,
           description: {
             de: "Arbeitgeber müssten mindestens den höheren Mindestlohn zahlen.",
             en: "Employers would have to pay at least the higher minimum wage.",
@@ -224,7 +228,7 @@ export const SAMPLE_PROCEDURES: readonly SampleProcedure[] = (
       steps: [["introduction", "2026-02-26"]],
       effects: [
         {
-          affectedGroup: EMPLOYEES_OF_LARGE_COMPANIES,
+          affectedGroup: AFFECTED_GROUPS.largeCompanyEmployees,
           impactLevel: "MEDIUM",
           quote:
             "Beschäftigte haben zur Überprüfung der Einhaltung des Entgeltgleichheitsgebots einen individuellen Auskunftsanspruch.",
@@ -252,7 +256,7 @@ export const SAMPLE_PROCEDURES: readonly SampleProcedure[] = (
       ],
       effects: [
         {
-          affectedGroup: PUBLIC_SECTOR_EMPLOYEES,
+          affectedGroup: AFFECTED_GROUPS.publicSectorEmployees,
           impactLevel: "MEDIUM",
           quote: "Die Elternzeit kann auf mehrere Zeitabschnitte verteilt werden.",
         },
@@ -277,12 +281,12 @@ export const SAMPLE_PROCEDURES: readonly SampleProcedure[] = (
       ],
       effects: [
         {
-          affectedGroup: APPRENTICES,
+          affectedGroup: AFFECTED_GROUPS.apprentices,
           impactLevel: "MEDIUM",
           quote: "Ausbildende haben Auszubildenden eine angemessene Vergütung zu gewähren.",
         },
         {
-          affectedGroup: DUAL_STUDENTS,
+          affectedGroup: AFFECTED_GROUPS.dualStudents,
           impactLevel: "MEDIUM",
           quote: "Satz 1 gilt für dual Studierende entsprechend.",
         },
@@ -306,7 +310,7 @@ export const SAMPLE_PROCEDURES: readonly SampleProcedure[] = (
       effects: [
         {
           // No Profile attribute says who works for an agency.
-          affectedGroup: EMPLOYEES,
+          affectedGroup: AFFECTED_GROUPS.employees,
           isFullyMapped: false,
           impactLevel: "LOW",
           quote: "Die Überlassung von Arbeitnehmern erfolgt vorübergehend.",
@@ -329,7 +333,9 @@ export const SAMPLE_PROCEDURES: readonly SampleProcedure[] = (
       ],
       effects: [
         {
-          affectedGroup: INTERNS,
+          // No Profile attribute says whether an internship is mandatory.
+          affectedGroup: AFFECTED_GROUPS.interns,
+          isFullyMapped: false,
           impactLevel: "LOW",
           quote:
             "Pflichtpraktika sind Praktika, die aufgrund einer Ausbildungsordnung verpflichtend sind.",
@@ -348,7 +354,7 @@ export const SAMPLE_PROCEDURES: readonly SampleProcedure[] = (
       steps: [["introduction", "2025-09-24"]],
       effects: [
         {
-          affectedGroup: CARING_EMPLOYEES,
+          affectedGroup: AFFECTED_GROUPS.caringEmployees,
           impactLevel: "MEDIUM",
           quote:
             "Beschäftigte haben das Recht, der Arbeit fernzubleiben, wenn dies erforderlich ist, um eine bedarfsgerechte Pflege zu organisieren.",

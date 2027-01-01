@@ -60,7 +60,7 @@ flowchart LR
     backend[Backend]
 
     hooks -- "POST /api/procedures/…, /api/chat<br/>in the dev server, tests and stories" --> simulation
-    hooks -- "everything else" --> backend
+    hooks -- "other requests in the dev server,<br/>every request in production" --> backend
 ```
 
 ## Modules

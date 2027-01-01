@@ -31,8 +31,17 @@ export async function* readEvents(body: ReadableStream<BufferSource>): AsyncGene
 
 /** Returns null for a block without data, such as a comment that keeps the connection open. */
 function parseEvent(block: string): ServerEvent | null {
-  const data = Array.from(block.matchAll(/^data: ?(.*)$/gm), ([, line]) => line);
+  // Not a regex with the `m` flag, whose lines also end at U+2028 and U+2029, which a text may hold.
+  const lines = block.split(/\r?\n/);
+  const data = readField(lines, "data");
   if (data.length === 0) return null;
 
-  return { name: /^event: ?(.*)$/m.exec(block)?.[1] ?? "message", data: data.join("\n") };
+  return { name: readField(lines, "event").at(-1) ?? "message", data: data.join("\n") };
+}
+
+/** Returns the value of each line with this field name, without the optional space after the colon. */
+function readField(lines: string[], name: string): string[] {
+  return lines
+    .filter((line) => line.startsWith(`${name}:`))
+    .map((line) => line.slice(name.length + 1).replace(/^ /, ""));
 }
