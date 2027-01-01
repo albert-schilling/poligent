@@ -240,6 +240,55 @@ Since 8c8224d (last canon update).
 - Topic: typescript.md (Findings)
 - Wording: With pnpm and `declaration: true`, stories fail with TS2883 (the inferred type can't be named) unless the project loads a type of the `storybook` package. Add `storybook/test` to `types` in the tsconfig, and include `.storybook/**/*`: a bare `.storybook` matches nothing.
 
+## Nx conformance enforces the module boundaries
+
+- Status: open
+- Source: nx.json, package.json, docs/conventions/nx-monorepo.md
+- Topic: nx-monorepo.md (Rules), replaces "The Nx module boundaries rule in `.oxlintrc.json` enforces it"
+- Wording: `@nx/conformance` enforces the `type:` and `scope:` tags with its rule `enforce-project-boundaries` in `nx.json`. `nx conformance:check` runs in `validate:repo`.
+
+## Every Nx project needs both tags
+
+- Status: open
+- Source: nx.json, docs/conventions/nx-monorepo.md
+- Topic: nx-monorepo.md (Rules)
+- Wording: Every project but the Gradle root gets a `type:` and a `scope:` tag, not only the TypeScript ones: `@nx/conformance` checks every edge of the project graph, also Gradle's and those from `implicitDependencies`. A backend that every client calls is `scope:shared`.
+
+## Boundary constraints ask for a type and a scope
+
+- Status: open
+- Source: nx.json, docs/conventions/nx-monorepo.md
+- Topic: nx-monorepo.md (Findings)
+- Wording: With one constraint per tag, a project with one known tag passes unchecked for the other. So every constraint asks for a known type and a known scope: `"allSourceTags": ["scope:web", "/^type:(app|lib|tool|e2e)$/"]`. A project with a missing or unknown tag then fails once it has a dependency or something depends on it.
+
+## A new client goes into every scope pattern
+
+- Status: open
+- Source: nx.json, docs/conventions/nx-monorepo.md
+- Topic: nx-monorepo.md (Rules)
+- Wording: A new client goes into both scope patterns of the boundary constraints, the one for `app`, `lib` and `tool` and the one for `e2e`, and gets its own `scope:` constraint. Without the pattern, its type goes unchecked and nothing reports it.
+
+## Tag the Gradle root project
+
+- Status: open
+- Source: nx.json, project.json, docs/conventions/nx-monorepo.md
+- Topic: nx-monorepo.md (Findings)
+- Wording: The Gradle root project has the root `.`, so Nx counts files that lie in no other project towards it, such as scripts directly in `tools/`. Don't exclude it from the boundary rule. Tag it `type:root` in a root `project.json`, and give it a constraint that allows `scope:shared` only, which covers its edge to the backend.
+
+## Conformance result file
+
+- Status: open
+- Source: nx.json, docs/conventions/nx-monorepo.md
+- Topic: nx-monorepo.md (Findings)
+- Wording: `@nx/conformance` writes its result to `dist/conformance-result.json` by default. Set `outputPath: false` when nothing reads the file.
+
+## No boundaries check through oxlint
+
+- Status: open
+- Source: docs/conventions/nx-monorepo.md
+- Topic: nx-monorepo.md (Findings)
+- Wording: The oxlint plugin `@nx/oxlint/boundaries-plugin` is experimental, brings in ESLint packages and skips the check when Nx's cached project graph is missing. Use `@nx/conformance` instead.
+
 ## Docker base images by version and digest
 
 - Status: open
