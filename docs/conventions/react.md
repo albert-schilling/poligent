@@ -5,7 +5,7 @@ The web app uses React ([ADR 0001](../adr/0001-kotlin-spring-ai-and-react.md)).
 ## Rules
 
 - Server state lives in the TanStack Query cache. Pushed updates (SSE, websockets) write into existing cache entries with `setQueryData`.
-- Query keys never hold personal data, such as the Profile or a question to the chat, because keys show up in devtools and error messages. Use a random ID that changes with the data, such as `useProfileRevision`, and read the data inside the `queryFn`. A hash can be guessed.
+- Query keys never hold personal data, such as the Profile or a question to the chat, because keys show up in devtools and error messages. Use a counter that goes up with each change of the data, such as `useProfileRevision`, and read the data inside the `queryFn`. A hash can be guessed, and `crypto.randomUUID()` exists only on HTTPS and localhost. A counter starts again with each page load, so it needs a cache that lives in memory only.
 - A streamed answer writes its parts into its own cache entry, in a shape that shows it is incomplete (`result: null`). The cache keeps the parts as a success when the user leaves midway.
 - Local state: `useState` or `useReducer`. Shared state: React Context, or a Zustand store when re-renders must be controlled finely.
 - State whose source is outside React, such as `localStorage`: a small store read through one hook with `useSyncExternalStore`, as `useProfile` does, or a Zustand store. The snapshot is the same object until the data changes.

@@ -364,7 +364,7 @@ Since 8c8224d (last canon update).
 - Status: open
 - Source: docs/conventions/react.md, apps/web/src/procedures/use-procedures.ts
 - Topic: react.md (Rules)
-- Wording: Query keys never hold personal data, because they show up in devtools and error messages. Use a random ID that changes with the data, and read the data inside the `queryFn`. A hash can be guessed.
+- Wording: Query keys never hold personal data, because they show up in devtools and error messages. Use a counter that goes up with each change of the data, and read the data inside the `queryFn`. A hash can be guessed, and `crypto.randomUUID()` exists only on HTTPS and localhost. A counter starts again with each page load, so it needs a cache that lives in memory only.
 
 ## Streamed answers with an explicit end
 

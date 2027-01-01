@@ -17,7 +17,7 @@ export function useProfile() {
   return { profile, updateProfile, deleteProfile };
 }
 
-/** A random ID that changes with the Profile, for the keys of queries that send the Profile. */
-export function useProfileRevision(): string {
+/** A number that goes up with each change of the Profile, for the keys of queries that send it. */
+export function useProfileRevision(): number {
   return useSyncExternalStore(subscribeToProfile, getProfileRevision);
 }
