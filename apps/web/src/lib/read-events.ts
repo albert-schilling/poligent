@@ -31,16 +31,8 @@ export async function* readEvents(body: ReadableStream<BufferSource>): AsyncGene
 
 /** Returns null for a block without data, such as a comment that keeps the connection open. */
 function parseEvent(block: string): ServerEvent | null {
-  const fields = block.split(/\r?\n/).map((line) => {
-    const [, name = "", value = ""] = /^([^:]*):? ?(.*)$/.exec(line) ?? [];
-
-    return { name, value };
-  });
-  const data = fields.filter(({ name }) => name === "data").map(({ value }) => value);
+  const data = Array.from(block.matchAll(/^data: ?(.*)$/gm), ([, line]) => line);
   if (data.length === 0) return null;
 
-  return {
-    name: fields.findLast(({ name }) => name === "event")?.value ?? "message",
-    data: data.join("\n"),
-  };
+  return { name: /^event: ?(.*)$/m.exec(block)?.[1] ?? "message", data: data.join("\n") };
 }
