@@ -117,10 +117,10 @@ describe("answerQuestion", () => {
   });
 
   test.each(["Welche Vorhaben könnten mich betreffen?", "Which bills could affect me?"])(
-    "answers the broad question %j with the Matches still in progress",
+    "answers the broad question %j with the best Matches",
     (question) => {
       expect(ask(question).result).toMatchObject({
-        procedures: [{ id: "working-time" }, { id: "minimum-wage" }, { id: "pay-transparency" }],
+        procedures: [{ id: "working-time" }, { id: "pay-transparency" }, { id: "minimum-wage" }],
       });
     },
   );

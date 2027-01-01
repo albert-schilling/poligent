@@ -55,16 +55,13 @@ export function createSimulationHandlers(
 }
 
 /** Returns a response that sends each event as soon as it is there, as Spring does. */
-export function streamChatEvents(events: AsyncIterator<ChatEvent>): Response {
+export function streamChatEvents(events: AsyncIterable<ChatEvent>): Response {
   const body = new ReadableStream<string>({
-    async pull(controller) {
-      const { done, value } = await events.next();
-
-      if (done) controller.close();
-      else controller.enqueue(`event:${value.name}\ndata:${JSON.stringify(value.data)}\n\n`);
-    },
-    async cancel() {
-      await events.return?.();
+    async start(controller) {
+      for await (const { name, data } of events) {
+        controller.enqueue(`event:${name}\ndata:${JSON.stringify(data)}\n\n`);
+      }
+      controller.close();
     },
   });
 

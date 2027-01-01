@@ -58,7 +58,7 @@ describe("useChatAnswer", () => {
         citations: [{ procedureIds: ["working-time"] }],
         procedures: [{ id: "working-time" }],
       });
-    expect(result.current.data?.text).toMatch(/^Arbeitszeit digital erfassen .* offen\.$/);
+    expect(result.current.data?.text).toMatch(/^Arbeitszeit digital erfassen .* Gruppe\.$/);
   });
 
   test("gives the answer that nothing was found", async () => {

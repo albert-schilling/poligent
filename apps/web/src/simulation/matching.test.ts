@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { Criterion, CriterionResult, Match } from "#/procedures/procedure.ts";
 import type { CompanySize, Profile } from "#/profile/profile.ts";
-import { bestMatch, checkCriterion, matchEffect, matchGroup } from "./matching.ts";
+import { checkCriterion, matchEffect } from "./matching.ts";
 
 describe("checkCriterion", () => {
   test.each<[Criterion, Profile, CriterionResult]>([
@@ -83,28 +83,14 @@ describe("checkCriterion", () => {
   });
 });
 
-test.each<[CriterionResult[], Match]>([
-  [["YES", "YES"], "YES"],
-  [["YES", "UNKNOWN"], "POSSIBLY"],
-  [["UNKNOWN", "NO"], "NO"],
-  [["YES", "NO"], "NO"],
-])("matches a group whose Criteria give %o: %s", (results, match) => {
-  expect(matchGroup(results)).toBe(match);
-});
-
-test.each<[CriterionResult[], Match]>([
-  [["YES"], "POSSIBLY"],
-  [["UNKNOWN"], "POSSIBLY"],
-  [["NO"], "NO"],
-])("matches an Effect that isn't fully mapped and gives %o: %s", (results, match) => {
-  expect(matchEffect(results, false)).toBe(match);
-});
-
-test.each<[Match[], Match]>([
-  [["NO", "POSSIBLY", "YES"], "YES"],
-  [["NO", "POSSIBLY"], "POSSIBLY"],
-  [["NO"], "NO"],
-  [[], "NO"],
-])("takes the best of %o: %s", (matches, match) => {
-  expect(bestMatch(matches)).toBe(match);
+test.each<[CriterionResult[], boolean, Match]>([
+  [["YES", "YES"], true, "YES"],
+  [["YES", "UNKNOWN"], true, "POSSIBLY"],
+  [["UNKNOWN", "NO"], true, "NO"],
+  [["YES", "NO"], true, "NO"],
+  [["YES"], false, "POSSIBLY"],
+  [["UNKNOWN"], false, "POSSIBLY"],
+  [["NO"], false, "NO"],
+])("matches an Effect whose Criteria give %o, fully mapped %s: %s", (results, isMapped, match) => {
+  expect(matchEffect(results, isMapped)).toBe(match);
 });

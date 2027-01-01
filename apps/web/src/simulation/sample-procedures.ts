@@ -113,8 +113,6 @@ type SampleInput = Pick<
   SampleProcedure,
   "id" | "title" | "summary" | "legislativeState" | "officialTitle"
 > & {
-  /** The day of the last change, if it isn't the latest step's. */
-  updatedOn?: string;
   /** Each step's kind and day, oldest first. */
   steps: [[keyof typeof STEPS, string], ...[keyof typeof STEPS, string][]];
   effects: EffectInput[];
@@ -126,7 +124,7 @@ type SampleInput = Pick<
  * link to a domain reserved for examples, so nobody takes an invented quote for a real one.
  */
 function createSample(
-  { effects, steps, updatedOn, entriesIntoForce = [], ...input }: SampleInput,
+  { effects, steps, entriesIntoForce = [], ...input }: SampleInput,
   index: number,
 ): SampleProcedure {
   const documentNumber = `Muster 21/${index + 1}`;
@@ -141,7 +139,7 @@ function createSample(
       occurredOn,
       ...STEPS[kind],
     })),
-    updatedOn: updatedOn ?? steps.at(-1)?.[1] ?? steps[0][1],
+    updatedOn: (steps.at(-1) ?? steps[0])[1],
     effects: effects.map(({ quote, ...effect }) => ({
       description: input.summary,
       isFullyMapped: true,
@@ -347,7 +345,6 @@ export const SAMPLE_PROCEDURES: readonly SampleProcedure[] = (
       },
       officialTitle: "Entwurf eines Gesetzes zur Freistellung für die Pflege von Angehörigen",
       legislativeState: "UNKNOWN",
-      updatedOn: "2025-10-23",
       steps: [["introduction", "2025-09-24"]],
       effects: [
         {

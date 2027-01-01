@@ -19,7 +19,7 @@ let nextReset = Promise.withResolvers<void>();
  * `LOADING` never answers, `ERROR` answers with 503, `EMPTY` has no Procedures, `OFFLINE` has no network.
  * `ANSWERING` stays in the middle of a chat answer, and `CUT_OFF` ends there.
  */
-export type Scenario = "LOADING" | "ERROR" | "EMPTY" | "OFFLINE" | "ANSWERING" | "CUT_OFF";
+type Scenario = "LOADING" | "ERROR" | "EMPTY" | "OFFLINE" | "ANSWERING" | "CUT_OFF";
 
 /** Switches the simulation until the end of the test or story, which resets it. */
 export function simulate(scenario: Scenario): void {
