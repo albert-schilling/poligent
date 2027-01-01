@@ -8,7 +8,8 @@ WORKDIR /src
 # Gradle wrapper and settings first, so this layer stays cached.
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY gradle/ gradle/
-# build.gradle.kts reads it for the license check.
+# The license check in apps/api/build.gradle.kts needs both, also when only the jar is built.
+COPY buildSrc/ buildSrc/
 COPY tools/allowed-licenses.json tools/
 
 COPY apps/api/ apps/api/

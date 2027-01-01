@@ -5,7 +5,7 @@
     "prepare": "lefthook install",
     "validate": "pnpm validate:repo && nx affected -t lint typecheck test build",
     "validate:repo": "oxfmt --check && nx sync:check && nx conformance:check && oxlint tools && vitest run --dir tools && pnpm validate:licenses",
-    "validate:licenses": "node tools/check-licenses.mjs && ./gradlew :api:licensee"
+    "validate:licenses": "node tools/check-licenses.mjs && ./gradlew :buildSrc:check :api:licensee"
   },
   "devDependencies": {
     "@nx/conformance": "24.1.1",

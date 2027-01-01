@@ -26,6 +26,7 @@ The repo is an Nx monorepo for the backend and the web app ([ADR 0002](../adr/00
 - `nx affected` in CI needs the full git history (`fetch-depth: 0`) and `nrwl/nx-set-shas` to find the last green commit on main. That action needs `actions: read`.
 - `nx` and `lefthook` need no install script: Nx's only updates the Nx Cloud client, lefthook's only runs `lefthook install`, which the `prepare` script already does.
 - `@nx/gradle` caches the `licensee` target but doesn't know that it depends on the build file and the allowed licenses, so `nx licensee api` can return an old result. `validate:licenses` calls `./gradlew` directly.
+- Nx counts `buildSrc` to the root project, so a change there triggers no target of the Gradle apps. Its tests and lint run in the repo-wide checks.
 - `@nx/conformance` checks every edge of the project graph, also Gradle's and those from `implicitDependencies`, so all projects need tags. A project that matches no constraint may depend on nothing. With one constraint per tag, though, a project with one known tag passes unchecked for the other. So every constraint but the root project's asks for both a known type and a known scope (`allSourceTags`). A project without dependencies isn't checked until something depends on it.
 - `@nx/conformance` writes its result to `dist/conformance-result.json` by default. `outputPath: false` turns that off, since nothing reads the file.
 - The oxlint plugin `@nx/oxlint/boundaries-plugin` is experimental, brings in ESLint packages and skips the check when Nx's cached project graph is missing.
